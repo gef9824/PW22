@@ -1,0 +1,3 @@
+spring.datasource.url=jdbc:mysql://localhost:3306/biblioteca
+spring.datasource.username=biblioteca_user
+spring.datasource.password=CAMBIAMI
