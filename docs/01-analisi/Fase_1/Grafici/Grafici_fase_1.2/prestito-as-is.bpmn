@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+                  xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+                  id="Definitions_PrestitoAsIs"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:collaboration id="Collaboration_PrestitoAsIs">
+    <bpmn:participant id="Participant_Biblioteca" name="Biblioteca Civica – Prestito (AS-IS)" processRef="Process_PrestitoAsIs" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_PrestitoAsIs" name="Prestito (AS-IS)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Prestito">
+      <bpmn:lane id="Lane_Utente" name="Utente">
+        <bpmn:flowNodeRef>Start_Richiesta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Presenta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Ottenuto</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_FrontOffice" name="Front-office">
+        <bpmn:flowNodeRef>Task_VerificaIscrizione</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TesseraValida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RifiutoTessera</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_RifiutoTessera</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Bibliotecario" name="Bibliotecario">
+        <bpmn:flowNodeRef>Task_CercaPrestitiAperti</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Limite</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RifiutoLimite</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_RifiutoLimite</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Registra</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Consegna</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:dataStoreReference id="DataStore_ExcelIscritti" name="Excel iscritti" />
+    <bpmn:dataStoreReference id="DataStore_RegistroPrestiti" name="Registro prestiti" />
+
+    <bpmn:startEvent id="Start_Richiesta" name="Richiesta di prestito">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:manualTask id="Task_Presenta" name="Presenta volume e tessera al banco">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:manualTask id="Task_VerificaIscrizione" name="Verifica l'iscrizione nel foglio iscritti">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:property id="Property_VerificaIscrizione" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="Assoc_LeggeIscritti">
+        <bpmn:sourceRef>DataStore_ExcelIscritti</bpmn:sourceRef>
+        <bpmn:targetRef>Property_VerificaIscrizione</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:manualTask>
+
+    <bpmn:exclusiveGateway id="Gateway_TesseraValida" name="Tessera valida?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:manualTask id="Task_RifiutoTessera" name="Comunica che la tessera non è valida">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:endEvent id="End_RifiutoTessera" name="Prestito non effettuato">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:manualTask id="Task_CercaPrestitiAperti" name="Cerca nel registro i prestiti aperti dell'utente">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:property id="Property_CercaPrestiti" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="Assoc_LeggeRegistro">
+        <bpmn:sourceRef>DataStore_RegistroPrestiti</bpmn:sourceRef>
+        <bpmn:targetRef>Property_CercaPrestiti</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:manualTask>
+
+    <bpmn:exclusiveGateway id="Gateway_Limite" name="Limite prestiti raggiunto?">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:manualTask id="Task_RifiutoLimite" name="Comunica il raggiungimento del limite">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:endEvent id="End_RifiutoLimite" name="Prestito non effettuato">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:manualTask id="Task_Registra" name="Registra a mano copia, utente e scadenza">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_ScriveRegistro">
+        <bpmn:targetRef>DataStore_RegistroPrestiti</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:manualTask>
+
+    <bpmn:manualTask id="Task_Consegna" name="Consegna il volume e comunica la scadenza">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:endEvent id="End_Ottenuto" name="Volume ottenuto in prestito">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Richiesta" targetRef="Task_Presenta" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Presenta" targetRef="Task_VerificaIscrizione" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_VerificaIscrizione" targetRef="Gateway_TesseraValida" />
+    <bpmn:sequenceFlow id="Flow_4" name="No" sourceRef="Gateway_TesseraValida" targetRef="Task_RifiutoTessera" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_RifiutoTessera" targetRef="End_RifiutoTessera" />
+    <bpmn:sequenceFlow id="Flow_6" name="Sì" sourceRef="Gateway_TesseraValida" targetRef="Task_CercaPrestitiAperti" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_CercaPrestitiAperti" targetRef="Gateway_Limite" />
+    <bpmn:sequenceFlow id="Flow_8" name="Sì" sourceRef="Gateway_Limite" targetRef="Task_RifiutoLimite" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_RifiutoLimite" targetRef="End_RifiutoLimite" />
+    <bpmn:sequenceFlow id="Flow_10" name="No" sourceRef="Gateway_Limite" targetRef="Task_Registra" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_Registra" targetRef="Task_Consegna" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_Consegna" targetRef="End_Ottenuto" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_PrestitoAsIs">
+    <bpmndi:BPMNPlane id="Plane_PrestitoAsIs" bpmnElement="Collaboration_PrestitoAsIs">
+
+      <bpmndi:BPMNShape id="Participant_Biblioteca_di" bpmnElement="Participant_Biblioteca" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1290" height="700" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Utente_di" bpmnElement="Lane_Utente" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1260" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_FrontOffice_di" bpmnElement="Lane_FrontOffice" isHorizontal="true">
+        <dc:Bounds x="190" y="240" width="1260" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Bibliotecario_di" bpmnElement="Lane_Bibliotecario" isHorizontal="true">
+        <dc:Bounds x="190" y="420" width="1260" height="360" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Richiesta_di" bpmnElement="Start_Richiesta">
+        <dc:Bounds x="232" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="205" y="185" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Presenta_di" bpmnElement="Task_Presenta">
+        <dc:Bounds x="300" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="DataStore_ExcelIscritti_di" bpmnElement="DataStore_ExcelIscritti">
+        <dc:Bounds x="355" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="340" y="362" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VerificaIscrizione_di" bpmnElement="Task_VerificaIscrizione" bioc:stroke="#d32f2f" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#d32f2f">
+        <dc:Bounds x="460" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TesseraValida_di" bpmnElement="Gateway_TesseraValida" isMarkerVisible="true">
+        <dc:Bounds x="610" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="595" y="283" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RifiutoTessera_di" bpmnElement="Task_RifiutoTessera">
+        <dc:Bounds x="710" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_RifiutoTessera_di" bpmnElement="End_RifiutoTessera">
+        <dc:Bounds x="842" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="815" y="355" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_RifiutoLimite_di" bpmnElement="Task_RifiutoLimite">
+        <dc:Bounds x="825" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_RifiutoLimite_di" bpmnElement="End_RifiutoLimite">
+        <dc:Bounds x="982" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="955" y="505" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CercaPrestitiAperti_di" bpmnElement="Task_CercaPrestitiAperti" bioc:stroke="#d32f2f" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#d32f2f">
+        <dc:Bounds x="700" y="580" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Limite_di" bpmnElement="Gateway_Limite" isMarkerVisible="true">
+        <dc:Bounds x="850" y="595" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="825" y="652" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Registra_di" bpmnElement="Task_Registra">
+        <dc:Bounds x="950" y="580" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Consegna_di" bpmnElement="Task_Consegna">
+        <dc:Bounds x="1100" y="580" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStore_RegistroPrestiti_di" bpmnElement="DataStore_RegistroPrestiti" bioc:stroke="#d32f2f" bioc:fill="#fff8f8" color:background-color="#fff8f8" color:border-color="#d32f2f">
+        <dc:Bounds x="850" y="690" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="832" y="747" width="86" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="End_Ottenuto_di" bpmnElement="End_Ottenuto">
+        <dc:Bounds x="1282" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1325" y="146" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="268" y="160" /><di:waypoint x="300" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="160" /><di:waypoint x="510" y="160" /><di:waypoint x="510" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="560" y="330" /><di:waypoint x="610" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="660" y="330" /><di:waypoint x="710" y="330" />
+        <bpmndi:BPMNLabel><dc:Bounds x="676" y="312" width="15" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="810" y="330" /><di:waypoint x="842" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="635" y="355" /><di:waypoint x="635" y="620" /><di:waypoint x="700" y="620" />
+        <bpmndi:BPMNLabel><dc:Bounds x="642" y="470" width="12" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="800" y="620" /><di:waypoint x="850" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="875" y="595" /><di:waypoint x="875" y="520" />
+        <bpmndi:BPMNLabel><dc:Bounds x="882" y="550" width="12" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="925" y="480" /><di:waypoint x="982" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="900" y="620" /><di:waypoint x="950" y="620" />
+        <bpmndi:BPMNLabel><dc:Bounds x="915" y="602" width="15" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1050" y="620" /><di:waypoint x="1100" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1200" y="620" /><di:waypoint x="1300" y="620" /><di:waypoint x="1300" y="178" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Assoc_LeggeIscritti_di" bpmnElement="Assoc_LeggeIscritti">
+        <di:waypoint x="405" y="330" /><di:waypoint x="460" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_LeggeRegistro_di" bpmnElement="Assoc_LeggeRegistro">
+        <di:waypoint x="850" y="715" /><di:waypoint x="750" y="715" /><di:waypoint x="750" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_ScriveRegistro_di" bpmnElement="Assoc_ScriveRegistro">
+        <di:waypoint x="1000" y="660" /><di:waypoint x="1000" y="715" /><di:waypoint x="900" y="715" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

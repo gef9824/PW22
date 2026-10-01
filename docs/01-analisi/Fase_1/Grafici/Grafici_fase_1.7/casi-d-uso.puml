@@ -1,0 +1,153 @@
+' Diagrammi dei casi d'uso - Biblioteca Civica
+' Un diagramma per processo. Generazione: java -jar plantuml.jar casi-d-uso.puml
+
+@startuml uc-1-catalogo
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #4A6A8A
+}
+skinparam ArrowColor #555555
+title Catalogo
+
+actor "Bibliotecario" as Bibliotecario
+actor "Visitatore" as Visitatore
+actor "Utente" as Utente
+
+rectangle "Piattaforma Biblioteca Civica" {
+  usecase "UC-02\nGestire titoli e copie" as UC02
+  usecase "UC-01\nRicercare e consultare\nun titolo" as UC01
+}
+
+Visitatore -- UC01
+Utente -- UC01
+Bibliotecario -- UC02
+@enduml
+
+@startuml uc-2-prestiti
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #4A6A8A
+}
+skinparam ArrowColor #555555
+title Prestiti
+
+actor "Utente" as Utente
+actor "Operatore" as Operatore
+
+rectangle "Piattaforma Biblioteca Civica" {
+  usecase "UC-05\nConsultare i propri prestiti\ne lo storico letture" as UC05
+  usecase "UC-03\nRegistrare un prestito" as UC03
+  usecase "UC-04\nRegistrare una restituzione" as UC04
+  usecase "UC-06\nConsultare i prestiti\nin ritardo" as UC06
+  usecase "UC-16\nCercare e consultare\nla scheda di un utente" as UC16
+}
+
+Utente -- UC05
+Operatore -- UC03
+Operatore -- UC04
+Operatore -- UC06
+UC03 ..> UC16 : <<include>>
+@enduml
+
+@startuml uc-3-spazi
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #4A6A8A
+}
+skinparam ArrowColor #555555
+title Prenotazione degli spazi
+
+actor "Utente" as Utente
+actor "Visitatore" as Visitatore
+actor "Operatore" as Operatore
+actor "Sistema\n(tempo)" as Sistema
+actor "Amministratore" as Amministratore
+
+rectangle "Piattaforma Biblioteca Civica" {
+  usecase "UC-08\nPrenotare uno spazio" as UC08
+  usecase "UC-07\nConsultare la disponibilità\ndegli spazi" as UC07
+  usecase "UC-09\nConsultare o annullare\nle proprie prenotazioni" as UC09
+  usecase "UC-10\nRegistrare il check-in" as UC10
+  usecase "UC-11\nChiudere le prenotazioni\nsenza check-in" as UC11
+  usecase "UC-12\nConfigurare sale e posti" as UC12
+}
+
+Visitatore -- UC07
+Utente -- UC07
+Utente -- UC08
+Utente -- UC09
+Operatore -- UC10
+Sistema -- UC11
+Amministratore -- UC12
+UC08 .right.> UC07 : <<include>>
+@enduml
+
+@startuml uc-4-utenze
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #4A6A8A
+}
+skinparam ArrowColor #555555
+title Utenze e tesseramento
+
+actor "Visitatore" as Visitatore
+actor "Utente" as Utente
+actor "Operatore" as Operatore
+actor "Bibliotecario" as Bibliotecario
+actor "Amministratore" as Amministratore
+
+Bibliotecario -|> Operatore
+
+rectangle "Piattaforma Biblioteca Civica" {
+  usecase "UC-13\nInviare una preiscrizione" as UC13
+  usecase "UC-17\nConsultare e modificare\nil proprio profilo" as UC17
+  usecase "UC-18\nAccedere e uscire\ndalla piattaforma" as UC18
+  usecase "UC-14\nAttivare la tessera" as UC14
+  usecase "UC-15\nRinnovare la tessera" as UC15
+  usecase "UC-16\nCercare e consultare\nla scheda di un utente" as UC16
+  usecase "UC-19\nGestire gli account\ndel personale e i ruoli" as UC19
+}
+
+Visitatore -- UC13
+Utente -- UC17
+Utente -- UC18
+Operatore -- UC18
+Operatore -- UC14
+Operatore -- UC15
+Operatore -- UC16
+Amministratore -- UC18
+Amministratore -- UC19
+UC14 ..> UC16 : <<include>>
+@enduml
+
+@startuml uc-5-dashboard
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F5F9FF
+  BorderColor #4A6A8A
+}
+skinparam ArrowColor #555555
+title Cruscotto amministrativo
+
+actor "Amministratore" as Amministratore
+
+rectangle "Piattaforma Biblioteca Civica" {
+  usecase "UC-20\nConsultare la dashboard" as UC20
+}
+
+Amministratore -- UC20
+@enduml

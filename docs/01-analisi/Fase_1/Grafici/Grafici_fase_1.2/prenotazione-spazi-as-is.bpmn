@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+                  xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+                  id="Definitions_PrenotazioneAsIs"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:collaboration id="Collaboration_PrenotazioneAsIs">
+    <bpmn:participant id="Participant_Biblioteca" name="Biblioteca Civica – Prenotazione degli spazi (AS-IS)" processRef="Process_PrenotazioneAsIs" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_PrenotazioneAsIs" name="Prenotazione degli spazi (AS-IS)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Prenotazione">
+      <bpmn:lane id="Lane_Utente" name="Utente">
+        <bpmn:flowNodeRef>Start_Necessita</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Richiede</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NonConfermata</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Confermata</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_FrontOffice" name="Front-office">
+        <bpmn:flowNodeRef>Task_Riceve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConsultaAgenda</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Disponibile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Indisponibilita</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Annota</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Conferma</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:dataStoreReference id="DataStore_Agenda" name="Agenda cartacea" />
+
+    <bpmn:startEvent id="Start_Necessita" name="Necessità di uno spazio">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:manualTask id="Task_Richiede" name="Richiede spazio, data e fascia oraria">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:manualTask id="Task_Riceve" name="Riceve la richiesta di persona, per telefono o email">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:manualTask id="Task_ConsultaAgenda" name="Consulta l'agenda cartacea">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:property id="Property_ConsultaAgenda" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="Assoc_LeggeAgenda">
+        <bpmn:sourceRef>DataStore_Agenda</bpmn:sourceRef>
+        <bpmn:targetRef>Property_ConsultaAgenda</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:manualTask>
+
+    <bpmn:exclusiveGateway id="Gateway_Disponibile" name="Spazio disponibile?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:manualTask id="Task_Indisponibilita" name="Comunica l'indisponibilità o propone un'alternativa">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:endEvent id="End_NonConfermata" name="Richiesta non confermata">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:manualTask id="Task_Annota" name="Annota la prenotazione nell'agenda">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_ScriveAgenda">
+        <bpmn:targetRef>DataStore_Agenda</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:manualTask>
+
+    <bpmn:manualTask id="Task_Conferma" name="Comunica la conferma all'utente">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:manualTask>
+
+    <bpmn:endEvent id="End_Confermata" name="Prenotazione confermata">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Necessita" targetRef="Task_Richiede" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Richiede" targetRef="Task_Riceve" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Riceve" targetRef="Task_ConsultaAgenda" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ConsultaAgenda" targetRef="Gateway_Disponibile" />
+    <bpmn:sequenceFlow id="Flow_5" name="No" sourceRef="Gateway_Disponibile" targetRef="Task_Indisponibilita" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Indisponibilita" targetRef="End_NonConfermata" />
+    <bpmn:sequenceFlow id="Flow_7" name="Sì" sourceRef="Gateway_Disponibile" targetRef="Task_Annota" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Annota" targetRef="Task_Conferma" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Conferma" targetRef="End_Confermata" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_PrenotazioneAsIs">
+    <bpmndi:BPMNPlane id="Plane_PrenotazioneAsIs" bpmnElement="Collaboration_PrenotazioneAsIs">
+
+      <bpmndi:BPMNShape id="Participant_Biblioteca_di" bpmnElement="Participant_Biblioteca" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1140" height="500" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Utente_di" bpmnElement="Lane_Utente" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1110" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_FrontOffice_di" bpmnElement="Lane_FrontOffice" isHorizontal="true">
+        <dc:Bounds x="190" y="240" width="1110" height="340" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Necessita_di" bpmnElement="Start_Necessita">
+        <dc:Bounds x="232" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="205" y="185" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Richiede_di" bpmnElement="Task_Richiede">
+        <dc:Bounds x="300" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NonConfermata_di" bpmnElement="End_NonConfermata">
+        <dc:Bounds x="892" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="935" y="146" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Confermata_di" bpmnElement="End_Confermata">
+        <dc:Bounds x="1142" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1185" y="146" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_Riceve_di" bpmnElement="Task_Riceve">
+        <dc:Bounds x="460" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConsultaAgenda_di" bpmnElement="Task_ConsultaAgenda" bioc:stroke="#d32f2f" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#d32f2f">
+        <dc:Bounds x="610" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Disponibile_di" bpmnElement="Gateway_Disponibile" isMarkerVisible="true">
+        <dc:Bounds x="760" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="740" y="270" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Indisponibilita_di" bpmnElement="Task_Indisponibilita">
+        <dc:Bounds x="860" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Annota_di" bpmnElement="Task_Annota" bioc:stroke="#d32f2f" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#d32f2f">
+        <dc:Bounds x="860" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Conferma_di" bpmnElement="Task_Conferma">
+        <dc:Bounds x="1010" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStore_Agenda_di" bpmnElement="DataStore_Agenda" bioc:stroke="#d32f2f" bioc:fill="#fff8f8" color:background-color="#fff8f8" color:border-color="#d32f2f">
+        <dc:Bounds x="635" y="455" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="540" y="473" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="268" y="160" /><di:waypoint x="300" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="160" /><di:waypoint x="510" y="160" /><di:waypoint x="510" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="560" y="330" /><di:waypoint x="610" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="710" y="330" /><di:waypoint x="760" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="810" y="330" /><di:waypoint x="860" y="330" />
+        <bpmndi:BPMNLabel><dc:Bounds x="826" y="312" width="15" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="910" y="290" /><di:waypoint x="910" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="785" y="355" /><di:waypoint x="785" y="480" /><di:waypoint x="860" y="480" />
+        <bpmndi:BPMNLabel><dc:Bounds x="792" y="410" width="12" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="960" y="480" /><di:waypoint x="1010" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1110" y="480" /><di:waypoint x="1160" y="480" /><di:waypoint x="1160" y="178" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Assoc_LeggeAgenda_di" bpmnElement="Assoc_LeggeAgenda">
+        <di:waypoint x="660" y="455" /><di:waypoint x="660" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_ScriveAgenda_di" bpmnElement="Assoc_ScriveAgenda">
+        <di:waypoint x="910" y="520" /><di:waypoint x="910" y="545" /><di:waypoint x="660" y="545" /><di:waypoint x="660" y="505" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
