@@ -1,0 +1,208 @@
+@startuml classi-servizi
+title Biblioteca Civica – Controller, servizi e repository per modulo
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+}
+skinparam package {
+  BorderColor #8AA0B8
+  FontColor #1F3A5F
+}
+hide empty members
+left to right direction
+
+package "comune" {
+  class RegolaDiBusinessViolataException <<409>> {
+    codice : CodiceErrore
+  }
+  class RisorsaNonTrovataException <<404>>
+  class GestoreErrori <<@RestControllerAdvice>>
+  class ErroreDto {
+    codice
+    messaggio
+    istante
+    percorso
+  }
+  class "Clock (Europe/Rome)" as Clock <<bean>>
+}
+
+package "tesseramento" {
+  class UtenteController <<@RestController>>
+  class UtenteService <<@Service>> {
+    preiscrivi(richiesta) : Utente
+    registraAlloSportello(richiesta) : Utente
+    cerca(testo) : Page<Utente>
+    scheda(id) : Utente
+    aggiornaProfilo(id, richiesta) : Utente
+    caricaPerAggiornamento(id) : Utente
+  }
+  class TesseraService <<@Service>> {
+    situazione(utenteId) : SituazioneTessera
+    verificaValida(utenteId)
+    attiva(utenteId) : Tessera
+    rinnova(utenteId) : Tessera
+  }
+  class AccountPersonaleService <<@Service>> {
+    crea(richiesta) : Utente
+    assegnaRuoli(utenteId, ruoli)
+    disattiva(utenteId)
+  }
+  interface UtenteRepository {
+    findByEmail(email)
+    findByCodiceFiscale(cf)
+    cercaPerCognome(testo)
+    findByIdForUpdate(id)
+  }
+  interface TesseraRepository {
+    findByUtenteId(utenteId)
+  }
+  interface RuoloRepository
+}
+
+package "sicurezza" {
+  class AutenticazioneController <<@RestController>>
+  class AutenticazioneService <<@Service>> {
+    accedi(email, password) : Jwt
+    cambiaPassword(utenteId, attuale, nuova)
+  }
+  class CookieBearerTokenResolver
+  class SecurityConfig <<@Configuration>>
+}
+
+package "catalogo" {
+  class TitoloController <<@RestController>>
+  class TitoloService <<@Service>> {
+    cerca(criteri, pagina) : Page<TitoloDto>
+    dettaglio(id) : TitoloDettaglioDto
+    crea(richiesta) : Titolo
+    modifica(id, richiesta) : Titolo
+  }
+  class CopiaService <<@Service>> {
+    aggiungi(titoloId, codiceInventario) : Copia
+    trovaPerInventario(codice) : Copia
+    ritira(copiaId)
+  }
+  interface TitoloRepository {
+    cercaPerTesto(termini, criterio)
+    findByIsbn(isbn)
+  }
+  interface CopiaRepository <<query native su prestito, sola lettura>> {
+    contaDisponibili(titoloId)
+    findByCodiceInventario(codice)
+    haPrestitoAperto(copiaId)
+  }
+  interface AutoreRepository
+  interface GenereRepository
+}
+
+package "prestiti" {
+  class PrestitoController <<@RestController>>
+  class PrestitoService <<@Service>> {
+    registra(utenteId, codiceInventario) : Prestito
+    restituisci(codiceInventario, ritiraCopia) : Prestito
+    prestitoAperto(codiceInventario) : Prestito
+    inCorsoEInRitardo() : List<Prestito>
+    iMieiPrestiti(utenteId) : PrestitiUtenteDto
+  }
+  interface PrestitoRepository {
+    contaAperti(utenteId)
+    esisteInRitardoOltre(utenteId, soglia)
+    findApertoPerCopia(copiaId)
+    findInRitardo(oggi)
+    findByUtenteId(utenteId)
+  }
+}
+
+package "prenotazioni" {
+  class PrenotazioneController <<@RestController>>
+  class DisponibilitaController <<@RestController>>
+  class SpazioController <<@RestController>>
+  class PrenotazioneService <<@Service>> {
+    prenota(utenteId, risorsaId, inizio) : Prenotazione
+    annulla(prenotazioneId, utenteId)
+    registraCheckIn(prenotazioneId)
+    leMiePrenotazioni(utenteId)
+    chiudiScadute() : int
+  }
+  class DisponibilitaService <<@Service>> {
+    risorseLibere(spazioId, fascia) : List<Risorsa>
+  }
+  class SpazioService <<@Service>> {
+    configura(richiesta)
+    attivaRisorsa(id, attiva)
+  }
+  class ChiusuraPrenotazioniJob <<@Scheduled al secondo 0>> {
+    esegui()
+  }
+  interface PrenotazioneRepository {
+    contaNelGiorno(utenteId, giorno)
+    esisteOccupante(risorsaId, fascia, ora)
+    findByIdForUpdate(id)
+    chiudiScadute(limite) : int
+  }
+  interface RisorsaRepository
+  interface SpazioRepository
+}
+
+package "reportistica" {
+  class ReportController <<@RestController>>
+  class ReportService <<@Service, sola lettura>> {
+    utentiAttivi(periodo)
+    prestitiPerMese(periodo)
+    prestitiInRitardo()
+    occupazione(periodo)
+    mancataPresentazione(periodo)
+    titoliPiuPrestati(periodo)
+    nuoveIscrizioni(periodo)
+  }
+  interface ReportRepository <<query native>>
+}
+
+UtenteController --> UtenteService
+UtenteController --> TesseraService
+UtenteController --> AccountPersonaleService
+UtenteService --> UtenteRepository
+UtenteService --> TesseraService
+TesseraService --> TesseraRepository
+AccountPersonaleService --> UtenteRepository
+AccountPersonaleService --> RuoloRepository
+AutenticazioneController --> AutenticazioneService
+AutenticazioneService --> UtenteService
+
+TitoloController --> TitoloService
+TitoloService --> TitoloRepository
+TitoloService --> CopiaRepository
+TitoloService --> AutoreRepository
+TitoloService --> GenereRepository
+CopiaService --> CopiaRepository
+
+PrestitoController --> PrestitoService
+PrestitoService --> PrestitoRepository
+PrestitoService --> UtenteService
+PrestitoService --> TesseraService
+PrestitoService --> CopiaService
+
+PrenotazioneController --> PrenotazioneService
+DisponibilitaController --> DisponibilitaService
+SpazioController --> SpazioService
+PrenotazioneService --> PrenotazioneRepository
+PrenotazioneService --> RisorsaRepository
+PrenotazioneService --> UtenteService
+PrenotazioneService --> TesseraService
+DisponibilitaService --> PrenotazioneRepository
+DisponibilitaService --> RisorsaRepository
+SpazioService --> RisorsaRepository
+SpazioService --> SpazioRepository
+ChiusuraPrenotazioniJob --> PrenotazioneService
+
+ReportController --> ReportService
+ReportService --> ReportRepository
+
+GestoreErrori ..> RegolaDiBusinessViolataException
+GestoreErrori ..> RisorsaNonTrovataException
+GestoreErrori ..> ErroreDto
+@enduml

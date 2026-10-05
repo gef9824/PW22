@@ -1,0 +1,141 @@
+@startuml st-1-tessera
+title ST-1 - Situazione della tessera (stato memorizzato e stato calcolato)
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+hide empty description
+
+state "ASSENTE\n(nessuna riga in tessera)" as ASSENTE
+state "IN_ATTESA\n(stato memorizzato)" as IN_ATTESA
+state "ATTIVA e valida\n(stato memorizzato ATTIVA,\noggi <= data_scadenza)" as VALIDA
+state "ATTIVA ma scaduta\n(calcolata: oggi > data_scadenza)" as SCADUTA
+
+[*] --> ASSENTE : account creato (personale, o utente\nprima della preiscrizione)
+ASSENTE --> IN_ATTESA : preiscrizione online (UC-13, RB-01)
+ASSENTE --> VALIDA : registrazione allo sportello (UC-14, RB-02)\nattivazione contestuale
+IN_ATTESA --> VALIDA : operatore attiva la tessera (UC-14)\ndata_prima_attivazione = data_inizio_validita = oggi
+VALIDA --> SCADUTA : trascorre l'ultimo giorno di validità\n(nessuna scrittura: lo stato si calcola)
+SCADUTA --> VALIDA : operatore rinnova (RF-UTE-08)\ndata_inizio_validita = oggi
+VALIDA --> VALIDA : rinnovo anticipato\ndata_inizio_validita = oggi (C-07)
+
+note top of VALIDA
+  Prestiti e prenotazioni consentiti (RB-04).
+  data_scadenza = data_inizio_validita + 12 mesi (M-10)
+end note
+note bottom of SCADUTA
+  Prestiti e prenotazioni rifiutati (409 TESSERA_NON_VALIDA).
+  Restituzione, consultazione del profilo e dei propri prestiti restano consentite (RB-11).
+end note
+note bottom of IN_ATTESA
+  Come ASSENTE: nessun prestito né prenotazione (RB-01).
+  Nessuna scadenza: la validità decorre dall'attivazione.
+end note
+@enduml
+
+@startuml st-2-prenotazione
+title ST-2 - Stati della prenotazione
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+hide empty description
+
+state CONFERMATA
+state ANNULLATA
+state UTILIZZATA
+state MANCATA_PRESENTAZIONE
+
+[*] --> CONFERMATA : prenota (UC-08)\nRB-04, RB-13…RB-16
+CONFERMATA --> ANNULLATA : annulla (UC-09)\nora < inizio fascia - 119 min (RB-17)\nsolo il titolare
+CONFERMATA --> UTILIZZATA : check-in (UC-10)\nora < inizio fascia + 16 min (RB-18, RB-19)\noperatore o bibliotecario
+CONFERMATA --> MANCATA_PRESENTAZIONE : job di chiusura (UC-11)\ninizio fascia <= ora - 16 min (RB-19)
+ANNULLATA --> [*]
+UTILIZZATA --> [*]
+MANCATA_PRESENTAZIONE --> [*]
+
+note right of CONFERMATA
+  Solo CONFERMATA e UTILIZZATA occupano la risorsa (RB-16, slot_occupato).
+  Tutte le transizioni avvengono con la riga bloccata (FOR UPDATE)
+  o con un UPDATE condizionato a stato = 'CONFERMATA'.
+end note
+note bottom of ANNULLATA
+  Stati finali: nessuna transizione di uscita.
+  ANNULLATA libera la risorsa e non conta per RB-15.
+end note
+@enduml
+
+@startuml st-3-prestito
+title ST-3 - Ciclo di vita del prestito (stato calcolato dalle date)
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+hide empty description
+
+state "IN CORSO\n(data_restituzione NULL,\noggi <= data_scadenza)" as CORSO
+state "IN RITARDO\n(oggi > data_scadenza)" as RITARDO
+state "IN RITARDO OLTRE 15 GIORNI\n(oggi - data_scadenza > 15)\nblocca i nuovi prestiti (RB-10)" as BLOCCO
+state "CHIUSO\n(data_restituzione valorizzata)" as CHIUSO
+
+[*] --> CORSO : registra (UC-03)\ndata_scadenza = data_inizio + 30 giorni (RB-09)
+CORSO --> RITARDO : trascorre il giorno di scadenza
+RITARDO --> BLOCCO : il ritardo supera 15 giorni\n(dal 16° giorno di ritardo)
+CORSO --> CHIUSO : restituisci (UC-04)
+RITARDO --> CHIUSO : restituisci (UC-04)\nsempre consentita (RB-11)
+BLOCCO --> CHIUSO : restituisci (UC-04)\nil blocco cessa
+CHIUSO --> [*]
+
+note right of CORSO
+  Nessuno stato è memorizzato: «aperto» = data_restituzione IS NULL.
+  Un solo prestito aperto per copia (RB-07, colonna copia_in_prestito).
+  Massimo 5 prestiti aperti per utente (RB-08).
+end note
+note bottom of CHIUSO
+  Resta nello storico letture (UC-05).
+  Se segnalato danneggiato, la copia passa a ritirata (ST-4).
+end note
+@enduml
+
+@startuml st-4-copia
+title ST-4 - Disponibilità della copia (stato memorizzato: ritirata; «in prestito» calcolato)
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+hide empty description
+
+state "DISPONIBILE\n(ritirata = false,\nnessun prestito aperto)" as DISP
+state "IN PRESTITO\n(ritirata = false,\nesiste un prestito aperto)" as PREST
+state "RITIRATA\n(ritirata = true)" as RIT
+
+[*] --> DISP : aggiungi copia (RF-CAT-03)
+DISP --> PREST : registra prestito (UC-03)
+PREST --> DISP : restituzione\ncopia in buone condizioni (UC-04)
+PREST --> RIT : restituzione con volume danneggiato\nritiraCopia = true (UC-04, 3a)
+DISP --> RIT : bibliotecario ritira la copia\n(danneggiata o smarrita)
+RIT --> [*]
+
+note right of RIT
+  Stato finale: nessun prestito possibile (RB-06).
+  Nessuna cancellazione fisica: la riga resta per lo storico.
+  Il ritiro di una copia in prestito non è consentito:
+  prima va registrata la restituzione (C-09).
+end note
+@enduml

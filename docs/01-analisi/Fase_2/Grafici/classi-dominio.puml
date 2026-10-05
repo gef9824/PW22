@@ -1,0 +1,169 @@
+@startuml classi-dominio
+title Biblioteca Civica – Classi di dominio (entità JPA, enumerazioni e oggetto Fascia)
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+}
+skinparam package {
+  BorderColor #8AA0B8
+  FontColor #1F3A5F
+}
+hide empty members
+left to right direction
+
+package "tesseramento" {
+  class Utente {
+    id : Long
+    nome : String
+    cognome : String
+    dataNascita : LocalDate
+    codiceFiscale : String
+    email : String
+    passwordHash : String
+    cambioPasswordRichiesto : boolean
+    attivo : boolean
+    creatoIl : LocalDateTime
+    haRuolo(nome : NomeRuolo) : boolean
+  }
+  class Ruolo {
+    id : Integer
+    nome : NomeRuolo
+  }
+  class Tessera {
+    id : Long
+    stato : StatoTessera
+    dataPrimaAttivazione : LocalDate
+    dataInizioValidita : LocalDate
+    /dataScadenza : LocalDate
+    creataIl : LocalDateTime
+    valida(oggi : LocalDate) : boolean
+    scaduta(oggi : LocalDate) : boolean
+    situazione(oggi : LocalDate) : SituazioneTessera
+    attiva(oggi : LocalDate)
+    rinnova(oggi : LocalDate)
+  }
+  enum NomeRuolo {
+    UTENTE
+    OPERATORE
+    BIBLIOTECARIO
+    AMMINISTRATORE
+  }
+  enum StatoTessera {
+    IN_ATTESA
+    ATTIVA
+  }
+  enum SituazioneTessera {
+    ASSENTE
+    IN_ATTESA
+    VALIDA
+    SCADUTA
+  }
+}
+
+package "catalogo" {
+  class Genere {
+    id : Integer
+    nome : String
+  }
+  class Autore {
+    id : Long
+    cognome : String
+    nome : String
+  }
+  class Titolo {
+    id : Long
+    isbn : String
+    titolo : String
+    editore : String
+    annoPubblicazione : Integer
+  }
+  class Copia {
+    id : Long
+    codiceInventario : String
+    ritirata : boolean
+    ritira()
+  }
+}
+
+package "prestiti" {
+  class Prestito {
+    id : Long
+    dataInizio : LocalDate
+    /dataScadenza : LocalDate
+    dataRestituzione : LocalDate
+    aperto() : boolean
+    inRitardo(oggi : LocalDate) : boolean
+    giorniDiRitardo(oggi : LocalDate) : long
+    blocca(oggi : LocalDate) : boolean
+    chiudi(oggi : LocalDate)
+  }
+}
+
+package "prenotazioni" {
+  class Spazio {
+    id : Integer
+    nome : String
+    tipo : TipoSpazio
+  }
+  class Risorsa {
+    id : Integer
+    codice : String
+    capienza : Integer
+    attiva : boolean
+  }
+  class Prenotazione {
+    id : Long
+    inizioFascia : LocalDateTime
+    stato : StatoPrenotazione
+    creataIl : LocalDateTime
+    annullataIl : LocalDateTime
+    checkInIl : LocalDateTime
+    fascia() : Fascia
+    annulla(ora : LocalDateTime)
+    registraCheckIn(ora : LocalDateTime)
+    chiudiPerMancataPresentazione()
+  }
+  class Fascia <<oggetto valore>> {
+    inizio : LocalDateTime
+    {static} di(inizio : LocalDateTime) : Fascia
+    fine() : LocalDateTime
+    iniziata(ora : LocalDateTime) : boolean
+    nellaFinestra(ora : LocalDateTime) : boolean
+    limiteCheckIn() : LocalDateTime
+    checkInValido(ora : LocalDateTime) : boolean
+    annullabile(ora : LocalDateTime) : boolean
+  }
+  enum TipoSpazio {
+    SALA_LETTURA
+    SALA_STUDIO
+    SALA_GRUPPI
+  }
+  enum StatoPrenotazione {
+    CONFERMATA
+    ANNULLATA
+    UTILIZZATA
+    MANCATA_PRESENTAZIONE
+  }
+}
+
+Utente "*" -- "*" Ruolo : ha
+Tessera "0..1" --> "1" Utente : appartiene a
+Prestito "*" --> "1" Utente
+Prestito "*" --> "1" Copia
+Copia "*" --> "1" Titolo
+Titolo "*" -- "*" Autore : scritto da
+Titolo "*" --> "1" Genere
+Prenotazione "*" --> "1" Utente
+Prenotazione "*" --> "1" Risorsa
+Risorsa "*" --> "1" Spazio
+Prenotazione ..> Fascia : calcola
+Ruolo ..> NomeRuolo
+Tessera ..> StatoTessera
+Tessera ..> SituazioneTessera
+Spazio ..> TipoSpazio
+Prenotazione ..> StatoPrenotazione
+@enduml

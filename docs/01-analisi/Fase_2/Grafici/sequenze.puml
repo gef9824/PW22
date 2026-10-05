@@ -1,0 +1,344 @@
+' Diagrammi di sequenza - Biblioteca Civica (passo 2.3)
+' Cinque diagrammi. Generazione: java -jar plantuml.jar sequenze.puml
+' I percorsi e i codici applicativi non fissati in 2.1 sono indicativi: si definiscono in 2.4.
+
+@startuml sd-1-registra-prestito
+title SD-1 – Registrare un prestito (UC-03)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #F5F9FF
+skinparam ParticipantBorderColor #4A6A8A
+skinparam SequenceGroupBackgroundColor #FFFFFF
+hide footbox
+
+actor "Operatore" as Op
+participant "Browser\n(JavaScript)" as B
+participant "Filtro di sicurezza\n(Spring Security)" as F
+participant "PrestitoController" as C
+participant "PrestitoService\n@Transactional" as S
+participant "UtenteService /\nTesseraService" as U
+participant "CopiaService" as CS
+participant "PrestitoRepository" as R
+database "MySQL" as DB
+
+Op -> B : inserisce utente e codice di inventario
+B -> F : POST /api/v1/prestiti\n{utenteId, codiceInventario} + cookie JWT + token CSRF
+alt token assente, scaduto o non valido
+  F --> B : 401
+else ruolo diverso da OPERATORE/BIBLIOTECARIO, o password provvisoria da cambiare
+  F --> B : 403 (CAMBIO_PASSWORD_RICHIESTO se provvisoria)
+end
+F -> C : richiesta autorizzata
+alt JSON o campi non validi
+  C --> B : 400
+end
+C -> S : registra(utenteId, codiceInventario)
+activate S
+S -> U : caricaPerAggiornamento(utenteId)
+U -> DB : SELECT ... FROM utente WHERE id = ? FOR UPDATE
+note right: serializza le richieste\ndello stesso utente (RB-08)
+alt utente inesistente
+  S --> C : RisorsaNonTrovataException
+  C --> B : 404
+end
+S -> U : verificaValida(utenteId)
+U -> DB : SELECT ... FROM tessera WHERE utente_id = ?
+alt tessera assente, in attesa o scaduta (RB-04)
+  S --> C : RegolaDiBusinessViolataException
+  C --> B : 409 TESSERA_NON_VALIDA
+end
+S -> R : esisteInRitardoOltre(utenteId, oggi − 15 giorni)
+R -> DB : SELECT EXISTS (prestiti aperti con scadenza < soglia)
+alt ritardo oltre 15 giorni (RB-10)
+  C --> B : 409
+end
+S -> R : contaAperti(utenteId)
+R -> DB : SELECT COUNT(*) ... data_restituzione IS NULL
+alt già 5 prestiti aperti (RB-08)
+  C --> B : 409 LIMITE_PRESTITI_RAGGIUNTO
+end
+S -> CS : trovaPerInventario(codiceInventario)
+alt copia inesistente
+  C --> B : 404
+else copia ritirata dal servizio (RB-06)
+  C --> B : 409
+end
+S -> R : findApertoPerCopia(copiaId)
+alt copia già in prestito (RB-07)
+  C --> B : 409
+end
+S -> R : save(new Prestito(utente, copia, oggi))
+R -> DB : INSERT INTO prestito
+alt violazione di uq_prestito_copia_aperto\n(richiesta concorrente sulla stessa copia, RNF-06)
+  DB --> R : errore di duplicato
+  S --> C : DataIntegrityViolationException\n→ rollback
+  C --> B : 409
+else inserimento riuscito
+  S -> R : rilegge la riga (data_scadenza è generata)
+  S --> C : prestito registrato
+  deactivate S
+  note right of S : commit: il blocco sulla riga\ndell'utente viene rilasciato
+  C --> B : 201 Created {scadenza}
+  B --> Op : prestito registrato, scadenza a 30 giorni
+end
+note over S, DB : "oggi" e gli altri istanti vengono dal Clock iniettato (Europe/Rome), mai da NOW().
+@enduml
+
+@startuml sd-2-registra-restituzione
+title SD-2 – Registrare una restituzione (UC-04)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #F5F9FF
+skinparam ParticipantBorderColor #4A6A8A
+hide footbox
+
+actor "Operatore" as Op
+participant "Browser\n(JavaScript)" as B
+participant "Filtro di sicurezza" as F
+participant "PrestitoController" as C
+participant "PrestitoService\n@Transactional" as S
+participant "CopiaService" as CS
+participant "PrestitoRepository" as R
+database "MySQL" as DB
+
+Op -> B : inserisce il codice di inventario
+B -> F : GET /api/v1/prestiti/aperti?codiceInventario=...
+F -> C : (401 / 403 come in SD-1)
+C -> S : prestitoAperto(codiceInventario)
+S -> CS : trovaPerInventario(codiceInventario)
+S -> R : findApertoPerCopia(copiaId)
+alt copia inesistente
+  C --> B : 404
+else nessun prestito aperto per la copia
+  C --> B : 409 (UC-04, flusso 2a)
+else prestito aperto
+  C --> B : 200 {utente, scadenza, giorni di ritardo}
+end
+Op -> B : verifica il volume e conferma\n(eventualmente "danneggiato")
+B -> F : POST /api/v1/prestiti/restituzioni\n{codiceInventario, ritiraCopia}
+F -> C : richiesta autorizzata
+C -> S : restituisci(codiceInventario, ritiraCopia)
+activate S
+note right of S : nessun controllo sulla tessera né sul blocco\nper ritardo: la restituzione è sempre consentita (RB-11)
+S -> CS : trovaPerInventario(codiceInventario)
+alt copia inesistente
+  C --> B : 404
+end
+S -> R : findApertoPerCopia(copiaId) con SELECT ... FOR UPDATE
+note right of R : il blocco sulla riga del prestito serializza\ndue restituzioni simultanee della stessa copia (C-05)
+alt nessun prestito aperto (richiesta ripetuta o concorrente)
+  S --> C : RegolaDiBusinessViolataException
+  C --> B : 409
+else prestito aperto
+  S -> R : prestito.chiudi(oggi)
+  R -> DB : UPDATE prestito SET data_restituzione = oggi
+  opt volume danneggiato (ritiraCopia)
+    S -> CS : ritira(copiaId)
+    CS -> DB : UPDATE copia SET ritirata = TRUE
+  end
+  S --> C : prestito chiuso
+  deactivate S
+  C --> B : 200
+  B --> Op : restituzione registrata
+end
+note over S, DB : Con la restituzione cessa anche l'eventuale blocco per ritardo (RB-10),\nche si calcola sui prestiti aperti e non è memorizzato.
+@enduml
+
+@startuml sd-3-prenota-spazio
+title SD-3 – Prenotare uno spazio (UC-08)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #F5F9FF
+skinparam ParticipantBorderColor #4A6A8A
+hide footbox
+
+actor "Utente" as Ut
+participant "Browser\n(JavaScript)" as B
+participant "Filtro di sicurezza" as F
+participant "PrenotazioneController" as C
+participant "PrenotazioneService\n@Transactional" as S
+participant "UtenteService /\nTesseraService" as U
+participant "PrenotazioneRepository /\nRisorsaRepository" as R
+database "MySQL" as DB
+
+Ut -> B : sceglie data, fascia e risorsa tra quelle libere (UC-07)
+B -> F : POST /api/v1/prenotazioni\n{risorsaId, inizioFascia} + cookie JWT + token CSRF
+alt token non valido / ruolo diverso da UTENTE
+  F --> B : 401 / 403
+end
+F -> C : richiesta autorizzata\n(l'utente è il titolare del token)
+alt JSON o campi non validi
+  C --> B : 400
+end
+C -> S : prenota(utenteId, risorsaId, inizioFascia)
+activate S
+S -> S : Fascia.di(inizioFascia)
+alt non è un'ora piena, fuori dalle 9–19 o domenica (RB-13)
+  C --> B : 409
+end
+alt fascia già iniziata (RB-14)
+  C --> B : 409 FASCIA_GIA_INIZIATA
+else oltre i 7 giorni successivi (RB-14)
+  C --> B : 409
+end
+S -> U : caricaPerAggiornamento(utenteId)
+U -> DB : SELECT ... FROM utente WHERE id = ? FOR UPDATE
+note right of DB : primo accesso al database della transazione:\nlo snapshot di lettura nasce dopo il blocco (C-05)
+S -> R : trova la risorsa
+alt risorsa inesistente
+  C --> B : 404
+else risorsa non attiva (RF-SAL-06)
+  C --> B : 409
+end
+S -> U : verificaValida(utenteId)
+alt tessera non valida (RB-04)
+  C --> B : 409 TESSERA_NON_VALIDA
+end
+S -> R : contaNelGiorno(utenteId, giorno della fascia)
+R -> DB : SELECT COUNT(*) ... stato <> 'ANNULLATA'
+alt già 4 prenotazioni non annullate in quel giorno (RB-15)
+  C --> B : 409
+end
+S -> R : esisteOccupante(risorsaId, fascia, ora)
+alt risorsa già prenotata (RB-16)
+  C --> B : 409
+end
+S -> R : save(new Prenotazione(utente, risorsa, fascia))
+R -> DB : INSERT INTO prenotazione (stato = CONFERMATA)
+alt violazione di uq_prenotazione_slot\n(richiesta concorrente, RNF-06)
+  DB --> R : errore di duplicato
+  S --> C : DataIntegrityViolationException\n→ rollback
+  C --> B : 409 (l'interfaccia torna all'elenco delle risorse libere)
+else inserimento riuscito
+  S --> C : prenotazione confermata
+  deactivate S
+  C --> B : 201 Created
+  B --> Ut : prenotazione confermata
+end
+note over S, DB : Il controllo della fascia non usa il database e precede il blocco; il blocco dell'utente è la prima lettura sul database.\nRB-15 conta le prenotazioni del giorno della fascia (M-05).
+@enduml
+
+@startuml sd-4-annulla-e-check-in
+title SD-4 – Annullare una prenotazione (UC-09) e registrare il check-in (UC-10)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #F5F9FF
+skinparam ParticipantBorderColor #4A6A8A
+hide footbox
+
+actor "Utente" as Ut
+actor "Operatore" as Op
+participant "Browser\n(JavaScript)" as B
+participant "PrenotazioneController\n(dopo il filtro di sicurezza)" as C
+participant "PrenotazioneService\n@Transactional" as S
+participant "TesseraService" as T
+participant "PrenotazioneRepository" as R
+database "MySQL" as DB
+
+group Annullamento (RB-17)
+  Ut -> B : annulla la prenotazione
+  B -> C : POST /api/v1/prenotazioni/{id}/annullamento
+  alt non autenticato / ruolo non UTENTE
+    C --> B : 401 / 403
+  end
+  C -> S : annulla(prenotazioneId, utenteId)
+  activate S
+  S -> R : findByIdForUpdate(prenotazioneId)
+  R -> DB : SELECT ... FROM prenotazione WHERE id = ? FOR UPDATE
+  alt prenotazione inesistente
+    C --> B : 404
+  else prenotazione di un altro utente (RNF-02)
+    C --> B : 403
+  end
+  S -> T : verificaValida(utenteId)
+  alt tessera non valida (matrice 1.4)
+    C --> B : 409 TESSERA_NON_VALIDA
+  end
+  alt stato diverso da CONFERMATA
+    C --> B : 409
+  else limite superato: ora ≥ inizio fascia − 119 minuti (RB-17)\n(per le 10:00: rifiutato dalle 08:01:00)
+    C --> B : 409
+  else annullamento consentito
+    S -> R : prenotazione.annulla(ora)
+    R -> DB : UPDATE prenotazione SET stato = 'ANNULLATA', annullata_il = ora
+    S --> C : annullata
+    deactivate S
+    C --> B : 200
+    B --> Ut : prenotazione annullata, la risorsa torna libera
+  end
+end
+
+group Check-in (RB-18, RB-19)
+  Op -> B : registra l'arrivo dell'utente
+  B -> C : POST /api/v1/prenotazioni/{id}/check-in
+  alt non autenticato / ruolo non OPERATORE/BIBLIOTECARIO
+    C --> B : 401 / 403
+  end
+  C -> S : registraCheckIn(prenotazioneId)
+  activate S
+  S -> R : findByIdForUpdate(prenotazioneId)
+  R -> DB : SELECT ... FOR UPDATE
+  note right: il blocco impedisce al job di SD-5\ndi chiudere la stessa riga nello stesso istante
+  alt prenotazione inesistente
+    C --> B : 404
+  else stato diverso da CONFERMATA (già utilizzata, annullata o chiusa)
+    C --> B : 409
+  else ora ≥ inizio fascia + 16 minuti: il check-in è scaduto (hh:16:00, RB-19)
+    C --> B : 409
+  else check-in valido (fino a hh:15:59)
+    S -> R : prenotazione.registraCheckIn(ora)
+    R -> DB : UPDATE prenotazione SET stato = 'UTILIZZATA', check_in_il = ora
+    S --> C : utilizzata
+    deactivate S
+    C --> B : 200
+    B --> Op : check-in registrato
+  end
+end
+note over S, DB : Se il check-in è consentito prima dell'inizio della fascia è un punto del passo 2.4: qui vale solo il limite superiore.
+@enduml
+
+@startuml sd-5-chiusura-automatica
+title SD-5 – Chiusura delle prenotazioni senza check-in (UC-11, attore Sistema)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #F5F9FF
+skinparam ParticipantBorderColor #4A6A8A
+hide footbox
+
+participant "Pianificatore\n(Spring @Scheduled)" as P
+participant "ChiusuraPrenotazioniJob" as J
+participant "PrenotazioneService\n@Transactional" as S
+participant "Clock\n(Europe/Rome)" as K
+participant "PrenotazioneRepository" as R
+database "MySQL" as DB
+
+loop al secondo 0 di ogni minuto (cron = "0 * * * * *")
+  P -> J : esegui()
+  J -> S : chiudiScadute()
+  activate S
+  S -> K : now()
+  K --> S : ora (es. 10:16:00)
+  S -> S : limite = ora − 16 minuti (10:00:00)
+  S -> R : chiudiScadute(limite)
+  R -> DB : UPDATE prenotazione SET stato = 'MANCATA_PRESENTAZIONE'\nWHERE stato = 'CONFERMATA' AND inizio_fascia <= limite
+  note right: le righe bloccate da un check-in\nin corso vengono attese: il check-in vince\nse è stato accettato prima di hh:16:00
+  DB --> R : n righe modificate
+  R --> S : n
+  S --> J : n
+  deactivate S
+  alt n > 0
+    J -> J : registra nel log il numero di prenotazioni chiuse
+  else n = 0
+    J -> J : nessuna modifica (idempotente)
+  end
+end
+alt errore (database non raggiungibile)
+  J -> J : registra l'errore nel log\nil minuto successivo riprova con lo stesso criterio
+end
+note over P, DB : Le risorse tornano libere: la query di disponibilità non conta più le confermate scadute (Q-08),\nanche nel breve intervallo prima dell'esecuzione del job. Una sola istanza dell'applicazione (2.1, §2.1.8).
+@enduml

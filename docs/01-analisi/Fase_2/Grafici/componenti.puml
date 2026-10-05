@@ -74,6 +74,7 @@ rectangle "catalogo\n(Titolo, Autore, Genere, Copia)" as cat
 sicurezza --> tess : carica utente e ruolo
 prest --> tess : tessera valida,\nblocco, limite 5
 prest --> cat : copia disponibile
+cat ..> prest : sola lettura sulla tabella prestito\n(query native, nessuna classe importata)
 pren --> tess : tessera valida,\nlimite 4 al giorno
 rep ..> prest : query aggregate
 rep ..> pren : query aggregate
@@ -87,6 +88,6 @@ end note
 note as N
   Tutti i moduli usano il pacchetto "comune"
   (Clock, eccezioni, formato errori, DTO base).
-  Nessuna dipendenza circolare.
+  Nessuna dipendenza circolare tra le classi.
 end note
 @enduml
