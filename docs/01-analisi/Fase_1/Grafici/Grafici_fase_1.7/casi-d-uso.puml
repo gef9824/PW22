@@ -101,34 +101,37 @@ skinparam usecase {
 }
 skinparam ArrowColor #555555
 title Utenze e tesseramento
-
 actor "Visitatore" as Visitatore
 actor "Utente" as Utente
+actor "Amministratore" as Amministratore
 actor "Operatore" as Operatore
 actor "Bibliotecario" as Bibliotecario
-actor "Amministratore" as Amministratore
 
-Bibliotecario -|> Operatore
+Bibliotecario -up-|> Operatore
 
 rectangle "Piattaforma Biblioteca Civica" {
   usecase "UC-13\nInviare una preiscrizione" as UC13
   usecase "UC-17\nConsultare e modificare\nil proprio profilo" as UC17
   usecase "UC-18\nAccedere e uscire\ndalla piattaforma" as UC18
+  usecase "UC-21\nCambiare la password" as UC21
+  usecase "UC-19\nGestire gli account\ndel personale e i ruoli" as UC19
   usecase "UC-14\nAttivare la tessera" as UC14
   usecase "UC-15\nRinnovare la tessera" as UC15
   usecase "UC-16\nCercare e consultare\nla scheda di un utente" as UC16
-  usecase "UC-19\nGestire gli account\ndel personale e i ruoli" as UC19
 }
 
 Visitatore -- UC13
 Utente -- UC17
 Utente -- UC18
+Utente -- UC21
+Amministratore -- UC18
+Amministratore -- UC21
+Amministratore -- UC19
 Operatore -- UC18
+Operatore -- UC21
 Operatore -- UC14
 Operatore -- UC15
 Operatore -- UC16
-Amministratore -- UC18
-Amministratore -- UC19
 UC14 ..> UC16 : <<include>>
 @enduml
 

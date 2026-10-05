@@ -105,7 +105,7 @@
       <bpmn:incoming>Flow_10</bpmn:incoming>
     </bpmn:endEvent>
 
-    <bpmn:intermediateCatchEvent id="Timer_Termine" name="15 minuti dall'inizio della fascia senza check-in">
+    <bpmn:intermediateCatchEvent id="Timer_Termine" name="Nessun check-in entro il minuto 15 della fascia">
       <bpmn:incoming>Flow_11</bpmn:incoming>
       <bpmn:outgoing>Flow_12</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerDef_Termine" />
