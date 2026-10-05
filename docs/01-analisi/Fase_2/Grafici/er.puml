@@ -1,0 +1,222 @@
+@startuml er-concettuale
+title Biblioteca Civica – Modello concettuale (entità e relazioni)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+}
+hide circle
+hide empty members
+
+entity "Ruolo" as ruolo {
+  * nome
+}
+entity "Utente" as utente {
+  * codice fiscale
+  --
+  nome, cognome, data di nascita,
+  email, password, attivo
+}
+entity "Tessera" as tessera {
+  stato
+  --
+  data prima attivazione,
+  data inizio validità, data scadenza
+}
+entity "Titolo" as titolo {
+  * titolo
+  --
+  ISBN (opzionale), editore, anno
+}
+entity "Autore" as autore {
+  cognome, nome
+}
+entity "Genere" as genere {
+  * nome
+}
+entity "Copia" as copia {
+  * codice inventario
+  --
+  ritirata dal servizio
+}
+entity "Prestito" as prestito {
+  data inizio
+  --
+  data scadenza, data restituzione
+}
+entity "Spazio" as spazio {
+  * nome
+  --
+  tipo (lettura, studio, gruppi)
+}
+entity "Risorsa" as risorsa {
+  * codice (nello spazio)
+  --
+  capienza, attiva
+}
+entity "Prenotazione" as prenotazione {
+  inizio fascia
+  --
+  stato, creata il,
+  annullata il, check-in il
+}
+
+utente  }o--o{ ruolo        : "ha"
+utente  ||--o| tessera      : "possiede"
+utente  ||--o{ prestito     : "richiede"
+copia   ||--o{ prestito     : "è prestata con"
+titolo  ||--o{ copia        : "ha"
+titolo  }o--o{ autore       : "è scritto da"
+genere  ||--o{ titolo       : "classifica"
+spazio  ||--|{ risorsa      : "contiene"
+utente  ||--o{ prenotazione : "effettua"
+risorsa ||--o{ prenotazione : "è prenotata con"
+
+note bottom of prestito
+  Aperto finché la data di restituzione è vuota:
+  una copia ha al più un prestito aperto (RB-07).
+end note
+note bottom of prenotazione
+  La fascia oraria non è un'entità: è l'istante di inizio.
+  Una risorsa ha al più una prenotazione confermata o
+  utilizzata per fascia (RB-16).
+end note
+@enduml
+
+@startuml er-logico
+title Biblioteca Civica – Modello logico (tabelle MySQL)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 80
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+}
+hide circle
+hide empty members
+
+entity "ruolo" as ruolo {
+  * id : TINYINT <<PK>>
+  --
+  * nome : VARCHAR(20) <<UK>>
+}
+entity "utente_ruolo" as ur {
+  * utente_id : INT <<PK,FK>>
+  * ruolo_id : TINYINT <<PK,FK>>
+}
+entity "utente" as utente {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(60)
+  * cognome : VARCHAR(60)
+  * data_nascita : DATE
+  * codice_fiscale : CHAR(16) <<UK>>
+  * email : VARCHAR(254) <<UK>>
+  * password_hash : VARCHAR(100)
+  * cambio_password_richiesto : BOOLEAN
+  * attivo : BOOLEAN
+  * creato_il : DATETIME
+}
+entity "tessera" as tessera {
+  * id : INT <<PK>>
+  --
+  * utente_id : INT <<FK,UK>>
+  * stato : ENUM(IN_ATTESA, ATTIVA)
+  data_prima_attivazione : DATE
+  data_inizio_validita : DATE
+  data_scadenza : DATE <<generata>>
+  * creata_il : DATETIME
+}
+
+entity "prestito" as prestito {
+  * id : INT <<PK>>
+  --
+  * utente_id : INT <<FK>>
+  * copia_id : INT <<FK>>
+  * data_inizio : DATE
+  data_scadenza : DATE <<generata>>
+  data_restituzione : DATE
+  copia_in_prestito : INT <<generata, UK>>
+}
+entity "copia" as copia {
+  * id : INT <<PK>>
+  --
+  * titolo_id : INT <<FK>>
+  * codice_inventario : VARCHAR(20) <<UK>>
+  * ritirata : BOOLEAN
+}
+entity "titolo" as titolo {
+  * id : INT <<PK>>
+  --
+  isbn : CHAR(13) <<UK>>
+  * titolo : VARCHAR(255)
+  editore : VARCHAR(120)
+  anno_pubblicazione : SMALLINT
+  * genere_id : SMALLINT <<FK>>
+}
+entity "titolo_autore" as ta {
+  * titolo_id : INT <<PK,FK>>
+  * autore_id : INT <<PK,FK>>
+}
+entity "autore" as autore {
+  * id : INT <<PK>>
+  --
+  * cognome : VARCHAR(80)
+  nome : VARCHAR(80)
+}
+entity "genere" as genere {
+  * id : SMALLINT <<PK>>
+  --
+  * nome : VARCHAR(60) <<UK>>
+}
+
+entity "prenotazione" as prenotazione {
+  * id : INT <<PK>>
+  --
+  * utente_id : INT <<FK>>
+  * risorsa_id : SMALLINT <<FK>>
+  * inizio_fascia : DATETIME
+  * stato : ENUM(CONFERMATA, ANNULLATA,\n    UTILIZZATA, MANCATA_PRESENTAZIONE)
+  * creata_il : DATETIME
+  annullata_il : DATETIME
+  check_in_il : DATETIME
+  slot_occupato : TINYINT <<generata>>
+  ..
+  UK (risorsa_id, inizio_fascia, slot_occupato)
+}
+entity "risorsa" as risorsa {
+  * id : SMALLINT <<PK>>
+  --
+  * spazio_id : TINYINT <<FK>>
+  * codice : VARCHAR(20)
+  * capienza : SMALLINT
+  * attiva : BOOLEAN
+  ..
+  UK (spazio_id, codice)
+}
+entity "spazio" as spazio {
+  * id : TINYINT <<PK>>
+  --
+  * nome : VARCHAR(60) <<UK>>
+  * tipo : ENUM(SALA_LETTURA, SALA_STUDIO,\n    SALA_GRUPPI)
+}
+
+ruolo  ||--o{ ur
+utente ||--o{ ur
+utente ||--o| tessera
+utente ||--o{ prestito
+copia  ||--o{ prestito
+titolo ||--o{ copia
+titolo ||--o{ ta
+autore ||--o{ ta
+genere ||--o{ titolo
+utente ||--o{ prenotazione
+risorsa ||--o{ prenotazione
+spazio ||--|{ risorsa
+@enduml

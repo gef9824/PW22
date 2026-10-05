@@ -1,0 +1,92 @@
+@startuml componenti-livelli
+title Piattaforma Biblioteca Civica – Architettura a livelli
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Visitatore\nUtente\nOperatore\nBibliotecario\nAmministratore" as Attori
+
+node "Browser" as Browser {
+  component "Pagine HTML\n(Thymeleaf + Bootstrap)" as Pagine
+  component "JavaScript\n(fetch verso le API)" as JS
+}
+
+node "Applicazione Spring Boot (monolite modulare)" as App {
+
+  package "Livello web" as Web {
+    component "PageController\n(restituisce le pagine Thymeleaf)" as PC
+    component "REST Controller\n/api/v1/..." as RC
+    component "Gestione errori\n(@RestControllerAdvice)" as GE
+  }
+
+  package "Sicurezza" as Sic {
+    component "BearerTokenAuthenticationFilter\n(Spring Security)" as JF
+    component "CookieBearerTokenResolver\n(legge il JWT dal cookie)" as CR
+    component "JwtDecoder + JwtAuthenticationConverter\n(firma, scadenza, ruoli)" as JD
+    component "SecurityConfig\n(regole per URL + gerarchia ruoli)" as SC
+    component "JwtEncoder\n(emette il token al login)" as JE
+  }
+
+  package "Livello servizi (logica applicativa)" as Serv {
+    component "Servizi di dominio\n(@Transactional)\nregole RB-xx" as SV
+    component "Pianificatore\n(@Scheduled)\nchiusura prenotazioni senza check-in" as PJ
+  }
+
+  package "Livello persistenza" as Pers {
+    component "Repository\n(Spring Data JPA)" as RP
+    component "Hibernate + pool HikariCP" as HB
+  }
+}
+
+database "MySQL 8 (InnoDB)\nvincoli, indici, transazioni" as DB
+
+Attori --> Browser
+Pagine --> JS
+Browser --> PC : GET pagine
+Browser --> JF : richieste API\n(cookie JWT)
+JF ..> CR : legge il cookie
+JF --> JD : verifica il token
+JD --> SC
+SC --> RC : richiesta autorizzata
+RC ..> JE : login
+RC --> SV
+RC ..> GE : eccezioni
+SV --> RP
+PJ --> SV
+RP --> HB
+HB --> DB : JDBC / SQL
+@enduml
+
+@startuml componenti-moduli
+title Piattaforma Biblioteca Civica – Moduli e dipendenze (pacchetto it.biblioteca)
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+
+rectangle "reportistica\n(solo lettura)" as rep
+rectangle "prestiti\n(Prestito)" as prest
+rectangle "prenotazioni\n(Spazio, Risorsa, Prenotazione)" as pren
+rectangle "sicurezza\n(JwtEncoder/JwtDecoder,\nSecurityConfig)" as sicurezza
+rectangle "tesseramento\n(Utente, Ruolo, Tessera)" as tess
+rectangle "catalogo\n(Titolo, Autore, Genere, Copia)" as cat
+
+sicurezza --> tess : carica utente e ruolo
+prest --> tess : tessera valida,\nblocco, limite 5
+prest --> cat : copia disponibile
+pren --> tess : tessera valida,\nlimite 4 al giorno
+rep ..> prest : query aggregate
+rep ..> pren : query aggregate
+rep ..> cat : query aggregate
+rep ..> tess : query aggregate
+
+note bottom of rep
+  Nessuna scrittura: solo query di lettura aggregate.
+end note
+
+note as N
+  Tutti i moduli usano il pacchetto "comune"
+  (Clock, eccezioni, formato errori, DTO base).
+  Nessuna dipendenza circolare.
+end note
+@enduml
