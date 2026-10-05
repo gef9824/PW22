@@ -68,7 +68,7 @@ CREATE TABLE tessera (
   utente_id               INT UNSIGNED NOT NULL,
   stato                   ENUM('IN_ATTESA','ATTIVA') NOT NULL DEFAULT 'IN_ATTESA',
   data_prima_attivazione  DATE NULL,    -- non cambia con i rinnovi (KPI nuove iscrizioni)
-  data_inizio_validita    DATE NULL,    -- attivazione o ultimo rinnovo (RB-04)
+  data_inizio_validita    DATE NULL,    -- inizio dell'ultimo periodo di 12 mesi (RB-04): attivazione; rinnovo di tessera scaduta = data del rinnovo; rinnovo di tessera valida = scadenza precedente (puo' essere una data futura)
   data_scadenza           DATE GENERATED ALWAYS AS (DATE_ADD(data_inizio_validita, INTERVAL 12 MONTH)) STORED,
   creata_il               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

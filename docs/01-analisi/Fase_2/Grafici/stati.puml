@@ -20,8 +20,8 @@ ASSENTE --> IN_ATTESA : preiscrizione online (UC-13, RB-01)
 ASSENTE --> VALIDA : registrazione allo sportello (UC-14, RB-02)\nattivazione contestuale
 IN_ATTESA --> VALIDA : operatore attiva la tessera (UC-14)\ndata_prima_attivazione = data_inizio_validita = oggi
 VALIDA --> SCADUTA : trascorre l'ultimo giorno di validità\n(nessuna scrittura: lo stato si calcola)
-SCADUTA --> VALIDA : operatore rinnova (RF-UTE-08)\ndata_inizio_validita = oggi
-VALIDA --> VALIDA : rinnovo anticipato\ndata_inizio_validita = oggi (C-07)
+SCADUTA --> VALIDA : operatore rinnova (RF-UTE-08)\ndata_inizio_validita = oggi (C-07)
+VALIDA --> VALIDA : rinnovo anticipato\ndata_inizio_validita = data_scadenza:\nai giorni residui si sommano 12 mesi (C-07)
 
 note top of VALIDA
   Prestiti e prenotazioni consentiti (RB-04).
