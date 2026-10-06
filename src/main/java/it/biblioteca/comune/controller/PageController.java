@@ -7,8 +7,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import it.biblioteca.tesseramento.entity.NomeRuolo;
-
 /**
  * Unico {@code PageController} (2.1 §2.1.3, decisione del passo 3.3): restituisce solo il guscio HTML delle pagine di
  * 2.5, non chiama i servizi e non contiene regole. I template stanno in {@code templates/<modulo>/}; chi puo' aprire
@@ -26,8 +24,8 @@ public class PageController {
     /** Pagina iniziale di ciascun ruolo (G-04). */
     @GetMapping("/")
     public String home() {
-        Set<NomeRuolo> ruoli = ruoli();
-        return "redirect:" + MenuNavigazione.paginaIniziale(ruoli == null ? Set.of() : ruoli);
+        Set<String> ruoli = ruoli();
+        return "redirect:" + MenuNavigazione.paginaIniziale(ruoli == null ? Set.<String>of() : ruoli);
     }
 
     /** S-01. */
@@ -39,7 +37,7 @@ public class PageController {
     /** S-02: serve al visitatore; chi ha gia' effettuato l'accesso va alla sua pagina iniziale. */
     @GetMapping("/preiscrizione")
     public String preiscrizione() {
-        Set<NomeRuolo> ruoli = ruoli();
+        Set<String> ruoli = ruoli();
         if (ruoli != null) {
             return "redirect:" + MenuNavigazione.paginaIniziale(ruoli);
         }
@@ -52,7 +50,7 @@ public class PageController {
         return "sicurezza/password";
     }
 
-    private Set<NomeRuolo> ruoli() {
+    private Set<String> ruoli() {
         return ModelloGuscio.ruoliDi(SecurityContextHolder.getContext().getAuthentication(), roleHierarchy);
     }
 }

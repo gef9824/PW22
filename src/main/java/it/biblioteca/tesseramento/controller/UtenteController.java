@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import it.biblioteca.comune.dto.Pagina;
-import it.biblioteca.sicurezza.service.ServizioToken;
+import it.biblioteca.comune.controller.UtenteCorrente;
 import it.biblioteca.tesseramento.dto.DatiAnagraficiRichiesta;
 import it.biblioteca.tesseramento.dto.PreiscrizioneRichiesta;
 import it.biblioteca.tesseramento.dto.PreiscrizioneRisposta;
@@ -98,12 +98,12 @@ public class UtenteController {
     /** EP-12: l'utente e' sempre quello del token (API-03). */
     @GetMapping("/me/profilo")
     public ProfiloDto profilo(@AuthenticationPrincipal Jwt jwt) {
-        return utenteService.profilo(ServizioToken.utenteId(jwt));
+        return utenteService.profilo(UtenteCorrente.id(jwt));
     }
 
     /** EP-13: solo l'email (API-12). */
     @PutMapping("/me/profilo")
     public ProfiloDto modificaProfilo(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProfiloRichiesta richiesta) {
-        return utenteService.cambiaEmail(ServizioToken.utenteId(jwt), richiesta);
+        return utenteService.cambiaEmail(UtenteCorrente.id(jwt), richiesta);
     }
 }

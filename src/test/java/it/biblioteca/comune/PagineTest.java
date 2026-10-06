@@ -2,7 +2,6 @@ package it.biblioteca.comune;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -17,7 +16,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import it.biblioteca.comune.controller.MenuNavigazione;
-import it.biblioteca.tesseramento.entity.NomeRuolo;
 import it.biblioteca.test.ClienteHttp;
 import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
@@ -55,36 +53,36 @@ class PagineTest {
 
     @Test
     void ilMenuSegueLeRegoleDiG03() {
-        List<String> visitatore = etichette(EnumSet.noneOf(NomeRuolo.class));
+        List<String> visitatore = etichette(Set.<String>of());
         assertThat(visitatore).containsExactly("Catalogo", "Spazi");
 
-        assertThat(etichette(EnumSet.of(NomeRuolo.UTENTE))).containsExactly("Catalogo", "Spazi",
+        assertThat(etichette(Set.of("UTENTE"))).containsExactly("Catalogo", "Spazi",
                 "Le mie prenotazioni", "I miei prestiti", "Il mio profilo");
 
         // il bibliotecario arriva con OPERATORE gia' espanso dalla gerarchia: voci dell'operatore piu' titoli e copie
-        assertThat(etichette(EnumSet.of(NomeRuolo.OPERATORE, NomeRuolo.BIBLIOTECARIO)))
+        assertThat(etichette(Set.of("OPERATORE", "BIBLIOTECARIO")))
                 .containsExactly("Catalogo", "Spazi", "Banco prestiti", "Prestiti in corso", "Check-in", "Utenti",
                         "Titoli e copie");
 
         // l'amministratore NON ha le voci dell'operatore
-        assertThat(etichette(EnumSet.of(NomeRuolo.AMMINISTRATORE))).containsExactly("Catalogo", "Spazi",
+        assertThat(etichette(Set.of("AMMINISTRATORE"))).containsExactly("Catalogo", "Spazi",
                 "Gestione spazi", "Personale", "Dashboard");
 
         // piu' ruoli: unione delle voci (D-08)
-        assertThat(etichette(EnumSet.of(NomeRuolo.UTENTE, NomeRuolo.OPERATORE, NomeRuolo.AMMINISTRATORE)))
+        assertThat(etichette(Set.of("UTENTE", "OPERATORE", "AMMINISTRATORE")))
                 .contains("Le mie prenotazioni", "Banco prestiti", "Dashboard");
     }
 
     @Test
     void laPaginaInizialeDipendeDalRuolo() {
         assertThat(MenuNavigazione.paginaIniziale(Set.of())).isEqualTo("/catalogo");
-        assertThat(MenuNavigazione.paginaIniziale(EnumSet.of(NomeRuolo.UTENTE))).isEqualTo("/catalogo");
-        assertThat(MenuNavigazione.paginaIniziale(EnumSet.of(NomeRuolo.OPERATORE, NomeRuolo.BIBLIOTECARIO)))
+        assertThat(MenuNavigazione.paginaIniziale(Set.of("UTENTE"))).isEqualTo("/catalogo");
+        assertThat(MenuNavigazione.paginaIniziale(Set.of("OPERATORE", "BIBLIOTECARIO")))
                 .isEqualTo("/prestiti/registra");
-        assertThat(MenuNavigazione.paginaIniziale(EnumSet.of(NomeRuolo.AMMINISTRATORE))).isEqualTo("/dashboard");
+        assertThat(MenuNavigazione.paginaIniziale(Set.of("AMMINISTRATORE"))).isEqualTo("/dashboard");
     }
 
-    private static List<String> etichette(Set<NomeRuolo> ruoli) {
+    private static List<String> etichette(Set<String> ruoli) {
         return MenuNavigazione.perRuoli(ruoli).stream().map(MenuNavigazione.Voce::etichetta).toList();
     }
 

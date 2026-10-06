@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.WebUtils;
 
+import it.biblioteca.comune.controller.UtenteCorrente;
 import it.biblioteca.tesseramento.entity.NomeRuolo;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -99,7 +100,7 @@ public class ServizioToken {
     }
 
     public static Integer utenteId(Jwt jwt) {
-        return Integer.valueOf(jwt.getSubject());
+        return UtenteCorrente.id(jwt);
     }
 
     public ResponseCookie cookie(String token, HttpServletRequest richiesta) {

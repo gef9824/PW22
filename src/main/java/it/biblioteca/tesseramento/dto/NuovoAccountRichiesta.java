@@ -6,7 +6,7 @@ import java.util.List;
 import it.biblioteca.comune.validation.CodiceFiscaleValido;
 import it.biblioteca.comune.validation.DataNascitaValida;
 import it.biblioteca.comune.validation.EmailValida;
-import it.biblioteca.comune.validation.RuoliPersonaleValidi;
+import it.biblioteca.tesseramento.validation.RuoliPersonaleValidi;
 import it.biblioteca.tesseramento.entity.NomeRuolo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

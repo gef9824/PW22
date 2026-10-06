@@ -1,4 +1,4 @@
-package it.biblioteca.comune.validation;
+package it.biblioteca.tesseramento.validation;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
