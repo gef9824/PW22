@@ -112,7 +112,7 @@ S -> R : findApertoPerCopia(copiaId)
 alt copia inesistente
   C --> B : 404
 else nessun prestito aperto per la copia
-  C --> B : 409 (UC-04, flusso 2a)
+  C --> B : 404 PRESTITO_APERTO_NON_TROVATO\n(UC-04, flusso 2a)
 else prestito aperto
   C --> B : 200 {utente, scadenza, giorni di ritardo}
 end
@@ -287,9 +287,11 @@ group Check-in (RB-18, RB-19)
     C --> B : 404
   else stato diverso da CONFERMATA (già utilizzata, annullata o chiusa)
     C --> B : 409
+  else ora < inizio fascia: il check-in non è ancora aperto (RB-19)
+    C --> B : 409 CHECKIN_NON_ANCORA_APERTO
   else ora ≥ inizio fascia + 16 minuti: il check-in è scaduto (hh:16:00, RB-19)
-    C --> B : 409
-  else check-in valido (fino a hh:15:59)
+    C --> B : 409 CHECKIN_SCADUTO
+  else check-in valido (da hh:00:00 a hh:15:59)
     S -> R : prenotazione.registraCheckIn(ora)
     R -> DB : UPDATE prenotazione SET stato = 'UTILIZZATA', check_in_il = ora
     S --> C : utilizzata
@@ -298,7 +300,7 @@ group Check-in (RB-18, RB-19)
     B --> Op : check-in registrato
   end
 end
-note over S, DB : Se il check-in è consentito prima dell'inizio della fascia è un punto del passo 2.4: qui vale solo il limite superiore.
+note over S, DB : Il check-in è ammesso dall'inizio della fascia (hh:00:00) fino a hh:15:59 (RB-19, API-16).
 @enduml
 
 @startuml sd-5-chiusura-automatica

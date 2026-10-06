@@ -56,7 +56,7 @@ state MANCATA_PRESENTAZIONE
 
 [*] --> CONFERMATA : prenota (UC-08)\nRB-04, RB-13…RB-16
 CONFERMATA --> ANNULLATA : annulla (UC-09)\nora < inizio fascia - 119 min (RB-17)\nsolo il titolare
-CONFERMATA --> UTILIZZATA : check-in (UC-10)\nora < inizio fascia + 16 min (RB-18, RB-19)\noperatore o bibliotecario
+CONFERMATA --> UTILIZZATA : check-in (UC-10)\ninizio fascia <= ora < inizio + 16 min (RB-18, RB-19)\noperatore o bibliotecario
 CONFERMATA --> MANCATA_PRESENTAZIONE : job di chiusura (UC-11)\ninizio fascia <= ora - 16 min (RB-19)
 ANNULLATA --> [*]
 UTILIZZATA --> [*]
