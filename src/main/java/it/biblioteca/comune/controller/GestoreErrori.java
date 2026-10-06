@@ -23,6 +23,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import it.biblioteca.comune.dto.ErroreDto;
 import it.biblioteca.comune.dto.ErroreDto.CampoErrore;
+import it.biblioteca.comune.exception.AccessoRifiutatoException;
 import it.biblioteca.comune.exception.CodiceErrore;
 import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
 import it.biblioteca.comune.exception.RisorsaNonTrovataException;
@@ -62,6 +63,11 @@ public class GestoreErrori {
 
     @ExceptionHandler(RisorsaNonTrovataException.class)
     public ResponseEntity<ErroreDto> risorsaNonTrovata(RisorsaNonTrovataException e, HttpServletRequest richiesta) {
+        return risposta(e.getCodice(), e.getMessage(), richiesta, null);
+    }
+
+    @ExceptionHandler(AccessoRifiutatoException.class)
+    public ResponseEntity<ErroreDto> accessoRifiutato(AccessoRifiutatoException e, HttpServletRequest richiesta) {
         return risposta(e.getCodice(), e.getMessage(), richiesta, null);
     }
 
