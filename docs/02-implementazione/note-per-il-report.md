@@ -20,6 +20,10 @@ Documento di lavoro, aggiornato a ogni passo della Fase 3. Raccoglie ciò che se
 | In locale l'applicazione gira in HTTP: il cookie del token non è `Secure` (lo diventa con HTTPS). Se `BIBLIOTECA_JWT_KEY` manca, nel profilo `local` si genera una chiave e i token non sopravvivono al riavvio | A-02 | 3.3 |
 | Prova nel browser: solo Chrome in modalità headless, solo controlli automatici (nessuna prova a occhio, nessun altro browser, nessun lettore di schermo) | nuovo | 3.3 |
 | Misure di prestazione da un solo computer | — | — |
+| La ricerca per titolo e per autore usa l'indice FULLTEXT di InnoDB: i termini di meno di 3 caratteri o nella lista predefinita (inglese) di InnoDB sono scartati e restituiti in `terminiIgnorati`; si cerca solo per prefisso di parola (non a metà parola) e senza ordinamento per pertinenza. Le parole italiane comuni di 3 o più caratteri («del», «della», «per», «con») non sono ignorate e restano termini obbligatori | API-18, 2.2 §2.2.8 | 3.4 |
+| Il criterio ISBN accetta solo ISBN di 13 cifre (trattini e spazi ignorati): un ISBN-10 dà 400 | decisione 3.4 | 3.4 |
+| La disponibilità dei titoli si calcola a ogni richiesta (nessuna cache); il ritiro di una copia non blocca la riga e, in caso di ritiro e prestito simultanei, può risultare una copia ritirata con un prestito aperto (la restituzione lo chiude comunque) | C-09 | 3.4 |
+| `Location` di EP-24 e EP-25 punta a risorse senza lettura per id (non esistono `GET /autori/{id}` e `GET /generi/{id}`) | API-04 | 3.4 |
 | Non realizzati: copertine (RF-CAT-05), lista d'attesa (RF-CAT-06), rinnovo dei prestiti (RF-PRE-05) | Fase 1 | — |
 
 ## Difetti trovati dai test durante il passo 3.3 (per il capitolo di test)
@@ -31,14 +35,22 @@ Documento di lavoro, aggiornato a ogni passo della Fase 3. Raccoglie ciò che se
 | `comune` importava classi di `tesseramento`, e `tesseramento` importava `sicurezza` (ciclo con `sicurezza`) | Controllo delle dipendenze tra moduli | Pagine e menu con i nomi dei ruoli come testo, `UtenteCorrente` in `comune`, validazione dei ruoli in `tesseramento`; test `DipendenzeTraModuliTest` |
 | `ruolo.id` (`TINYINT UNSIGNED`) non accettato da Hibernate come `Integer` (V-03) | `ddl-auto=validate` | `Byte` |
 | Dati dimostrativi: `titolo.anno_pubblicazione` ≥ 1450 rifiuta la data del 1321 della Commedia | Caricamento dello script | Anno della prima stampa (1472) |
+| `istante` degli errori (e ogni `LocalDateTime`) usciva con i microsecondi, contro `AAAA-MM-GGThh:mm:ss` di API-01 | Prova di formato del passo 3.4 (V-16) | Serializzatore dedicato in `ConfigurazioneJson` |
+| La ricerca per autore impiegava 6,7 s su 18.000 titoli e 7.000 autori: il piano di MySQL per `t.id IN (SELECT … MATCH …)` con `ORDER BY … LIMIT` era sbagliato (gli stessi conteggi, senza ordinamento, 3 ms) | Misura sull'applicazione con i dati sintetici, prima di chiudere il passo | Tabella derivata con `DISTINCT` al posto di `IN`: 19 ms. Prova di regressione `RicercaPrestazioniTest` |
 
 ## Verifiche programmate chiuse nel passo 3.3
 
 V-03 (colonne `ENUM` con `@Enumerated(STRING)`, `CHAR`, `TINYINT UNSIGNED`: tutte accettate da `ddl-auto=validate`, salvo `ruolo.id` che richiede `Byte`), V-04 e V-05 (colonna generata `tessera.data_scadenza` in sola lettura e riletta con `@Generated` dopo inserimento e aggiornamento), V-06 sul MySQL vero per `uq_utente_cf`, `uq_utente_email`, `uq_tessera_utente`, V-08 (entità di tesseramento), V-10 (rinnovo: scaduta, valida, giorno della scadenza, in attesa, assente, senza tetto, 29 febbraio), V-13 (preiscrizione solo da anonimo), V-14 (CSRF con cookie, anche su accesso e preiscrizione, provato in Chrome), V-17 (password mai nei log a livello DEBUG e TRACE), V-20 (menu e guscio in un solo frammento) e, per le pagine S-01, S-02, S-18, V-22 (campo data `AAAA-MM-GG`) e V-23 (nessuna richiesta fuori da localhost).
+
+## Verifiche programmate chiuse nel passo 3.4
+
+V-15 (`Pagina<T>` con le sole cinque chiavi di API-06, senza i campi di `Page` di Spring; EP-20 aggiunge `terminiIgnorati`), V-16 (date `AAAA-MM-GG`, istanti `AAAA-MM-GGThh:mm:ss` senza frazioni e senza fuso, provato con il `JsonMapper` vero; i DTO del catalogo non hanno campi data, l'anno di pubblicazione e' un numero), V-03 e V-08 per le entita' del catalogo (`genere.id` e `titolo.anno_pubblicazione` `SMALLINT` come `Short`, `titolo.isbn` `CHAR(13)`), V-06 dal vivo anche per `uq_titolo_isbn`, `uq_copia_inventario` e `uq_genere_nome`, V-18 (OpenAPI non adottato: la specifica e' 2.4 e la matrice di accesso dei test e' letta dal documento).
 
 ## Evidenze sperimentali per INF/01
 
 - **Blocco della riga dell'utente (C-05).** `UtenteRepository.findByIdForUpdate` è `SELECT … FOR UPDATE` come prima lettura della transazione. Prova: due rinnovi simultanei della stessa tessera (`ServiziTesseramentoTest`) danno 12 + 12 + 12 mesi, nessun aggiornamento perso.
 - **Indici UNIQUE e nomi dei vincoli.** MySQL riporta il nome del vincolo nel messaggio (`for key 'genere.uq_genere_nome'`); `GestoreErrori` lo traduce nel 409 giusto.
 - **Colonne generate.** `tessera.data_scadenza` = inizio + 12 mesi con `DATE_ADD(.., INTERVAL 12 MONTH)`; il calcolo in Java (`plusMonths(12)`) coincide anche il 29 febbraio e a fine mese.
+- **Piano di esecuzione e FULLTEXT (RNF-05).** La stessa ricerca per autore (`+rossi*`, 450 titoli su 18.000) costa 3 ms con una tabella derivata e 6,7 s con `IN (SELECT … MATCH …)` quando c'e' un ordinamento con LIMIT. Dopo la correzione i 95° percentili lato server (applicazione, dati sintetici, 20 ripetizioni): titolo 34 ms, autore 25 ms, autore solo disponibili 55 ms, ISBN 5 ms, genere 15 ms, titolo solo disponibili 82 ms. Misure del passo 3.4, da ripetere in Fase 4.
+- **Concorrenza sui vincoli di unicita'.** Otto richieste simultanee con lo stesso ISBN, o lo stesso codice di inventario, danno un solo 201 e sette 409, per tre giri: tutti i 42 conflitti sono arrivati dall'indice univoco del database (`uq_titolo_isbn`, `uq_copia_inventario`), perche' le richieste hanno superato insieme il controllo anticipato del servizio. Nessun 500.
 - **Dati di prova.** 18.000 titoli, 25.000 copie, 3.500 iscritti (1.200 attivi, il 34%), 14.000 prestiti e 12.000 prenotazioni si caricano in circa 6 secondi (`dati-sintetici.sql`); 7,7 MB di dati e 7,0 MB di indici.
