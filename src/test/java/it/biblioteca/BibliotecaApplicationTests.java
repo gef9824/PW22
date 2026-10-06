@@ -1,9 +1,13 @@
 package it.biblioteca;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-@SpringBootTest
+import it.biblioteca.test.DatabaseDiTest;
+
+/** Avvia l'applicazione sul database di test (ddl-auto=validate). Si salta se BIBLIOTECA_TEST_DB_URL non e' impostata. */
+@DatabaseDiTest
+@EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
 class BibliotecaApplicationTests {
 
 	@Test

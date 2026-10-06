@@ -1,0 +1,158 @@
+package it.biblioteca.comune.controller;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.time.Clock;
+import java.time.Instant;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import it.biblioteca.comune.config.ConfigurazioneTempo;
+import it.biblioteca.comune.exception.CodiceErrore;
+import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
+import it.biblioteca.comune.exception.RisorsaNonTrovataException;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+class GestoreErroriTest {
+
+    private MockMvc mvc;
+
+    @BeforeEach
+    void prepara() {
+        Clock fisso = Clock.fixed(Instant.parse("2026-10-06T08:30:00Z"), ConfigurazioneTempo.FUSO);
+        LocalValidatorFactoryBean validatore = new LocalValidatorFactoryBean();
+        validatore.afterPropertiesSet();
+        mvc = MockMvcBuilders.standaloneSetup(new ControllerDiProva())
+                .setControllerAdvice(new GestoreErrori(fisso))
+                .setValidator(validatore)
+                .build();
+    }
+
+    @Test
+    void risorsaNonTrovataRispondeConIlFormatoUnico404() throws Exception {
+        mvc.perform(get("/prova/404"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codice").value("UTENTE_NON_TROVATO"))
+                .andExpect(jsonPath("$.messaggio").value("Utente inesistente."))
+                .andExpect(jsonPath("$.istante").value("2026-10-06T10:30:00"))
+                .andExpect(jsonPath("$.percorso").value("/prova/404"))
+                .andExpect(jsonPath("$.campi").doesNotExist());
+    }
+
+    @Test
+    void regolaViolataRispondeConIlCodiceDelServizio409() throws Exception {
+        mvc.perform(get("/prova/409"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value("TESSERA_NON_VALIDA"))
+                .andExpect(jsonPath("$.messaggio").value("Tessera scaduta il 01/02/2026."));
+    }
+
+    @Test
+    void corpoNonValidoDa400ConElencoDeiCampi() throws Exception {
+        mvc.perform(post("/prova/corpo").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\":\"\",\"cognome\":\"" + "x".repeat(61) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"))
+                .andExpect(jsonPath("$.campi.length()").value(2))
+                .andExpect(jsonPath("$.campi[?(@.campo=='nome')]").exists())
+                .andExpect(jsonPath("$.campi[?(@.campo=='cognome')]").exists());
+    }
+
+    @Test
+    void jsonIllegibileDa400() throws Exception {
+        mvc.perform(post("/prova/corpo").contentType(MediaType.APPLICATION_JSON).content("{non json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"))
+                .andExpect(jsonPath("$.campi").isEmpty());
+    }
+
+    @Test
+    void parametroDiTipoErratoDa400() throws Exception {
+        mvc.perform(get("/prova/numero").param("n", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campi[0].campo").value("n"));
+    }
+
+    @Test
+    void parametroMancanteDa400() throws Exception {
+        mvc.perform(get("/prova/numero"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campi[0].campo").value("n"));
+    }
+
+    @Test
+    void ogniVincoloDiUnicitaTraduceNelSuo409() throws Exception {
+        String[][] attesi = {
+                { "uq_utente_cf", "CODICE_FISCALE_GIA_REGISTRATO" },
+                { "uq_utente_email", "EMAIL_GIA_REGISTRATA" },
+                { "uq_genere_nome", "GENERE_GIA_PRESENTE" },
+                { "uq_titolo_isbn", "ISBN_GIA_PRESENTE" },
+                { "uq_copia_inventario", "CODICE_INVENTARIO_GIA_PRESENTE" },
+                { "uq_prestito_copia_aperto", "COPIA_GIA_IN_PRESTITO" },
+                { "uq_spazio_nome", "SPAZIO_GIA_PRESENTE" },
+                { "uq_risorsa_codice", "RISORSA_GIA_PRESENTE" },
+                { "uq_prenotazione_slot", "RISORSA_GIA_PRENOTATA" } };
+        for (String[] atteso : attesi) {
+            mvc.perform(get("/prova/vincolo").param("nome", atteso[0]))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.codice").value(atteso[1]));
+        }
+    }
+
+    @Test
+    void vincoloSconosciutoNonDiventaUn409() {
+        org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+                () -> mvc.perform(get("/prova/vincolo").param("nome", "uq_tessera_utente")));
+    }
+
+    @RestController
+    @RequestMapping("/prova")
+    static class ControllerDiProva {
+
+        record Corpo(@NotBlank String nome, @Size(max = 60) String cognome) {
+        }
+
+        @GetMapping("/404")
+        void nonTrovato() {
+            throw new RisorsaNonTrovataException(CodiceErrore.UTENTE_NON_TROVATO);
+        }
+
+        @GetMapping("/409")
+        void regola() {
+            throw new RegolaDiBusinessViolataException(CodiceErrore.TESSERA_NON_VALIDA,
+                    "Tessera scaduta il 01/02/2026.");
+        }
+
+        @PostMapping("/corpo")
+        void corpo(@Valid @RequestBody Corpo corpo) {
+        }
+
+        @GetMapping("/numero")
+        void numero(@org.springframework.web.bind.annotation.RequestParam int n) {
+        }
+
+        @GetMapping("/vincolo")
+        void vincolo(@org.springframework.web.bind.annotation.RequestParam String nome) {
+            throw new DataIntegrityViolationException("violazione",
+                    new SQLIntegrityConstraintViolationException(
+                            "Duplicate entry 'x' for key 'tabella." + nome + "'"));
+        }
+    }
+}

@@ -1,0 +1,158 @@
+package it.biblioteca.comune.controller;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import it.biblioteca.comune.dto.ErroreDto;
+import it.biblioteca.comune.dto.ErroreDto.CampoErrore;
+import it.biblioteca.comune.exception.CodiceErrore;
+import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
+import it.biblioteca.comune.exception.RisorsaNonTrovataException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+
+/**
+ * Unico punto in cui le eccezioni diventano risposte (C-10). Produce sempre un {@link ErroreDto};
+ * 401 e 403 nascono dal filtro di sicurezza e usano lo stesso formato.
+ */
+@RestControllerAdvice
+public class GestoreErrori {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GestoreErrori.class);
+
+    /** Nome del vincolo di unicita' del database (V-06) -> codice 409. */
+    private static final Map<String, CodiceErrore> VINCOLI = new LinkedHashMap<>();
+
+    static {
+        VINCOLI.put("uq_utente_cf", CodiceErrore.CODICE_FISCALE_GIA_REGISTRATO);
+        VINCOLI.put("uq_utente_email", CodiceErrore.EMAIL_GIA_REGISTRATA);
+        VINCOLI.put("uq_genere_nome", CodiceErrore.GENERE_GIA_PRESENTE);
+        VINCOLI.put("uq_titolo_isbn", CodiceErrore.ISBN_GIA_PRESENTE);
+        VINCOLI.put("uq_copia_inventario", CodiceErrore.CODICE_INVENTARIO_GIA_PRESENTE);
+        VINCOLI.put("uq_prestito_copia_aperto", CodiceErrore.COPIA_GIA_IN_PRESTITO);
+        VINCOLI.put("uq_spazio_nome", CodiceErrore.SPAZIO_GIA_PRESENTE);
+        VINCOLI.put("uq_risorsa_codice", CodiceErrore.RISORSA_GIA_PRESENTE);
+        VINCOLI.put("uq_prenotazione_slot", CodiceErrore.RISORSA_GIA_PRENOTATA);
+    }
+
+    private final Clock clock;
+
+    public GestoreErrori(Clock clock) {
+        this.clock = clock;
+    }
+
+    @ExceptionHandler(RisorsaNonTrovataException.class)
+    public ResponseEntity<ErroreDto> risorsaNonTrovata(RisorsaNonTrovataException e, HttpServletRequest richiesta) {
+        return risposta(e.getCodice(), e.getMessage(), richiesta, null);
+    }
+
+    @ExceptionHandler(RegolaDiBusinessViolataException.class)
+    public ResponseEntity<ErroreDto> regolaViolata(RegolaDiBusinessViolataException e,
+            HttpServletRequest richiesta) {
+        return risposta(e.getCodice(), e.getMessage(), richiesta, null);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErroreDto> corpoNonValido(MethodArgumentNotValidException e,
+            HttpServletRequest richiesta) {
+        List<CampoErrore> campi = new ArrayList<>();
+        for (FieldError errore : e.getBindingResult().getFieldErrors()) {
+            campi.add(new CampoErrore(errore.getField(), errore.getDefaultMessage()));
+        }
+        for (ObjectError errore : e.getBindingResult().getGlobalErrors()) {
+            campi.add(new CampoErrore(errore.getObjectName(), errore.getDefaultMessage()));
+        }
+        return richiestaNonValida(richiesta, campi);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErroreDto> parametriNonValidi(HandlerMethodValidationException e,
+            HttpServletRequest richiesta) {
+        List<CampoErrore> campi = new ArrayList<>();
+        e.getParameterValidationResults().forEach(risultato -> {
+            String nome = risultato.getMethodParameter().getParameterName();
+            risultato.getResolvableErrors().forEach(errore -> {
+                String campo = errore instanceof FieldError fe ? fe.getField() : nome;
+                campi.add(new CampoErrore(campo, errore.getDefaultMessage()));
+            });
+        });
+        return richiestaNonValida(richiesta, campi);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErroreDto> vincoliViolati(ConstraintViolationException e, HttpServletRequest richiesta) {
+        List<CampoErrore> campi = e.getConstraintViolations().stream()
+                .map(v -> new CampoErrore(v.getPropertyPath().toString(), v.getMessage()))
+                .toList();
+        return richiestaNonValida(richiesta, campi);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErroreDto> corpoIllegibile(HttpMessageNotReadableException e,
+            HttpServletRequest richiesta) {
+        return richiestaNonValida(richiesta, List.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroreDto> tipoErrato(MethodArgumentTypeMismatchException e,
+            HttpServletRequest richiesta) {
+        return richiestaNonValida(richiesta, List.of(new CampoErrore(e.getName(), "Valore non valido.")));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErroreDto> parametroMancante(MissingServletRequestParameterException e,
+            HttpServletRequest richiesta) {
+        return richiestaNonValida(richiesta, List.of(new CampoErrore(e.getParameterName(), "Parametro mancante.")));
+    }
+
+    /**
+     * Una violazione di unicita' sfuggita ai controlli del servizio (concorrenza, V-09) diventa il 409 del vincolo
+     * violato. Un vincolo non previsto non e' un errore del chiamante: l'eccezione prosegue come errore del server.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroreDto> integritaViolata(DataIntegrityViolationException e,
+            HttpServletRequest richiesta) {
+        String messaggio = e.getMostSpecificCause().getMessage();
+        if (messaggio != null) {
+            String minuscolo = messaggio.toLowerCase();
+            for (Map.Entry<String, CodiceErrore> vincolo : VINCOLI.entrySet()) {
+                if (minuscolo.contains(vincolo.getKey())) {
+                    LOG.debug("Vincolo {} violato, risposta {}", vincolo.getKey(), vincolo.getValue());
+                    CodiceErrore codice = vincolo.getValue();
+                    return risposta(codice, codice.messaggioPredefinito(), richiesta, null);
+                }
+            }
+        }
+        throw e;
+    }
+
+    private ResponseEntity<ErroreDto> richiestaNonValida(HttpServletRequest richiesta, List<CampoErrore> campi) {
+        CodiceErrore codice = CodiceErrore.RICHIESTA_NON_VALIDA;
+        return risposta(codice, codice.messaggioPredefinito(), richiesta, campi);
+    }
+
+    private ResponseEntity<ErroreDto> risposta(CodiceErrore codice, String messaggio, HttpServletRequest richiesta,
+            List<CampoErrore> campi) {
+        ErroreDto corpo = new ErroreDto(codice.name(), messaggio, LocalDateTime.now(clock),
+                richiesta.getRequestURI(), campi);
+        return ResponseEntity.status(codice.stato()).body(corpo);
+    }
+}

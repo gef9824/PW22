@@ -1,3 +1,7 @@
-spring.datasource.url=jdbc:mysql://localhost:3306/biblioteca
-spring.datasource.username=biblioteca_user
-spring.datasource.password=CAMBIAMI
+# Copia questo file in application-local.properties (ignorato da Git) solo se vuoi sovrascrivere
+# i valori di application.properties. Di norma bastano le variabili d'ambiente:
+#   BIBLIOTECA_DB_URL, BIBLIOTECA_DB_UTENTE, BIBLIOTECA_DB_PASSWORD, BIBLIOTECA_JWT_KEY
+# Un valore scritto qui prevale sulla variabile d'ambiente. Non scrivere password vere in questo esempio.
+#spring.datasource.url=jdbc:mysql://localhost:3306/biblioteca
+#spring.datasource.username=biblioteca_user
+#spring.datasource.password=CAMBIAMI
