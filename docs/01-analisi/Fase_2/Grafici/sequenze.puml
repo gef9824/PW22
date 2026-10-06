@@ -116,7 +116,7 @@ else nessun prestito aperto per la copia
 else prestito aperto
   C --> B : 200 {utente, scadenza, giorni di ritardo}
 end
-Op -> B : verifica il volume e conferma\n(eventualmente "danneggiato")
+Op -> B : verifica il volume e conferma\n(eventualmente "danneggiato" o "smarrito")
 B -> F : POST /api/v1/prestiti/restituzioni\n{codiceInventario, ritiraCopia}
 F -> C : richiesta autorizzata
 C -> S : restituisci(codiceInventario, ritiraCopia)
@@ -134,7 +134,7 @@ alt nessun prestito aperto (richiesta ripetuta o concorrente)
 else prestito aperto
   S -> R : prestito.chiudi(oggi)
   R -> DB : UPDATE prestito SET data_restituzione = oggi
-  opt volume danneggiato (ritiraCopia)
+  opt volume danneggiato o smarrito (ritiraCopia)
     S -> CS : ritira(copiaId)
     CS -> DB : UPDATE copia SET ritirata = TRUE
   end

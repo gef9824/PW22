@@ -105,7 +105,7 @@ note right of CORSO
 end note
 note bottom of CHIUSO
   Resta nello storico letture (UC-05).
-  Se segnalato danneggiato, la copia passa a ritirata (ST-4).
+  Se il volume è danneggiato o smarrito, la copia passa a ritirata (ST-4).
 end note
 @enduml
 
@@ -128,14 +128,15 @@ state "RITIRATA\n(ritirata = true)" as RIT
 [*] --> DISP : aggiungi copia (RF-CAT-03)
 DISP --> PREST : registra prestito (UC-03)
 PREST --> DISP : restituzione\ncopia in buone condizioni (UC-04)
-PREST --> RIT : restituzione con volume danneggiato\nritiraCopia = true (UC-04, 3a)
+PREST --> RIT : restituzione con volume danneggiato\no smarrito: ritiraCopia = true (UC-04, 3a)
 DISP --> RIT : bibliotecario ritira la copia\n(danneggiata o smarrita)
 RIT --> [*]
 
 note right of RIT
   Stato finale: nessun prestito possibile (RB-06).
   Nessuna cancellazione fisica: la riga resta per lo storico.
-  Il ritiro di una copia in prestito non è consentito:
-  prima va registrata la restituzione (C-09).
+  Una copia in prestito non si ritira da sola (409):
+  smarrimento e danno si registrano come restituzione
+  con ritiro della copia (C-09).
 end note
 @enduml
