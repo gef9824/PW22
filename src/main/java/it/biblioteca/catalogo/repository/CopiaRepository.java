@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import it.biblioteca.catalogo.entity.Copia;
+import jakarta.persistence.LockModeType;
 
 /**
  * Le query native leggono la tabella {@code prestito} in sola lettura (2.3, C-01): {@code catalogo} non importa classi
@@ -25,6 +27,18 @@ public interface CopiaRepository extends JpaRepository<Copia, Integer> {
 
     @Query("select c from Copia c join fetch c.titolo where c.id = :id")
     Optional<Copia> findConTitoloById(@Param("id") Integer id);
+
+    /**
+     * Blocco della riga della copia ({@code SELECT ... FOR UPDATE}), dal codice di inventario. Senza join con il titolo:
+     * non si bloccano altre tabelle. Serve a serializzare prestito, restituzione e ritiro della stessa copia (C-05).
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Copia c where c.codiceInventario = :codice")
+    Optional<Copia> findByCodiceInventarioForUpdate(@Param("codice") String codice);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Copia c where c.id = :id")
+    Optional<Copia> findByIdForUpdate(@Param("id") Integer id);
 
     /** Q-03: copie disponibili di un titolo (non ritirate e senza prestito aperto), RB-06. */
     @Query(value = "SELECT COUNT(*) FROM copia c WHERE c.titolo_id = :titoloId AND NOT c.ritirata "

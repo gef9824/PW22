@@ -147,6 +147,28 @@ public class UtenteService {
                 .orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.UTENTE_NON_TROVATO));
     }
 
+    /**
+     * Blocca la riga dell'utente senza leggere altro (C-05): per i metodi che subito dopo bloccano un'altra riga
+     * (PrestitoService). Se l'utente non esiste: 404 {@code UTENTE_NON_TROVATO}. Transazione gia' aperta (MANDATORY).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void bloccaRiga(Integer id) {
+        utenti.bloccaRiga(id).orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.UTENTE_NON_TROVATO));
+    }
+
+    /** Un utente e' un account con il ruolo UTENTE: gli altri sono come inesistenti (404). */
+    @Transactional(readOnly = true)
+    public void verificaUtente(Integer id) {
+        if (utenti.contaConRuolo(id, NomeRuolo.UTENTE) == 0) {
+            throw new RisorsaNonTrovataException(CodiceErrore.UTENTE_NON_TROVATO);
+        }
+    }
+
+    /** Riferimento all'utente senza leggerlo, per associarlo a una nuova riga. */
+    public Utente riferimento(Integer id) {
+        return utenti.getReferenceById(id);
+    }
+
     // ------------------------------------------------------------------ letture
 
     /** UC-16: ricerca per codice fiscale esatto, email esatta o inizio del cognome (EP-06). */

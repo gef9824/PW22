@@ -26,7 +26,7 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-31): ogni endpoint per ciascuno dei
+ * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-36): ogni endpoint per ciascuno dei
  * cinque attori, con l'esito atteso <b>Sì</b> (la chiamata supera i controlli di accesso e arriva alla validazione o al
  * servizio, qualunque ne sia l'esito), <b>401</b> ({@code NON_AUTENTICATO}) o <b>403</b> ({@code ACCESSO_NEGATO}).
  * I casi sono generati dalla tabella sotto, che e' la copia della matrice. Gli endpoint dei moduli successivi
@@ -76,7 +76,12 @@ class MatriceAccessoTest {
             new Riga("EP-28", "GET", "/titoli/9999/copie", null, "401", "403", "403", S, "403"),
             new Riga("EP-29", "POST", "/titoli/9999/copie", "{}", "401", "403", "403", S, "403"),
             new Riga("EP-30", "POST", "/copie/9999/ritiro", null, "401", "403", "403", S, "403"),
-            new Riga("EP-31", "GET", "/copie?codiceInventario=NON-ESISTE", null, "401", "403", S, S, "403"));
+            new Riga("EP-31", "GET", "/copie?codiceInventario=NON-ESISTE", null, "401", "403", S, S, "403"),
+            new Riga("EP-32", "POST", "/prestiti", "{}", "401", "403", S, S, "403"),
+            new Riga("EP-33", "GET", "/prestiti/aperti?codiceInventario=NON-ESISTE", null, "401", "403", S, S, "403"),
+            new Riga("EP-34", "POST", "/prestiti/restituzioni", "{}", "401", "403", S, S, "403"),
+            new Riga("EP-35", "GET", "/prestiti", null, "401", "403", S, S, "403"),
+            new Riga("EP-36", "GET", "/me/prestiti", null, "401", S, "403", "403", "403"));
 
     private static final Map<Attore, String> ACCOUNT = new EnumMap<>(Map.of(
             Attore.UTENTE, "giulia.ferrari@utenti.example",
@@ -178,10 +183,10 @@ class MatriceAccessoTest {
 
     @org.junit.jupiter.api.Test
     void laTabellaCopreGliEndpointImplementatiPerCinqueAttori() {
-        assertThat(MATRICE).hasSize(31);
+        assertThat(MATRICE).hasSize(36);
         assertThat(MATRICE).allSatisfy(r -> assertThat(r.esiti()).hasSize(5));
         long negate = MATRICE.stream().flatMap(r -> Stream.of(r.esiti())).filter(e -> !e.equals(S)).count();
-        // celle negate per EP-01…EP-31 secondo 2.4 §2.4.6: 31 × 5 = 155 celle, 92 negate (401 o 403)
-        assertThat(negate).isEqualTo(92);
+        // celle negate per EP-01…EP-36 secondo 2.4 §2.4.6: 36 × 5 = 180 celle, 108 negate (401 o 403)
+        assertThat(negate).isEqualTo(108);
     }
 }

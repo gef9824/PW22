@@ -36,6 +36,30 @@ class DipendenzeTraModuliTest {
 
     private static final Pattern IMPORT = Pattern.compile("^import (?:static )?it\\.biblioteca\\.(\\w+)\\.", Pattern.MULTILINE);
 
+    /**
+     * 2.1 §2.1.7: {@code TesseraService.verificaValida} e' l'unico punto in cui si controlla la tessera. Nel codice di
+     * produzione l'errore {@code TESSERA_NON_VALIDA} e la regola {@code Tessera.valida} compaiono solo li' (e nella
+     * definizione dei codici e dell'entita'): i moduli dei processi non duplicano il controllo.
+     */
+    @Test
+    void ilControlloDellaTesseraSiTrovaSoloInTesseraService() throws IOException {
+        List<String> fuoriPosto = new ArrayList<>();
+        try (Stream<Path> file = Files.walk(Path.of("src/main/java/it/biblioteca"))) {
+            for (Path sorgente : file.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String nome = sorgente.getFileName().toString();
+                if (nome.equals("TesseraService.java") || nome.equals("Tessera.java") || nome.equals("CodiceErrore.java")) {
+                    continue;
+                }
+                String testo = Files.readString(sorgente, StandardCharsets.UTF_8);
+                if (testo.contains("TESSERA_NON_VALIDA") || Pattern.compile("\\.valida\\(").matcher(testo).find()
+                        || testo.contains("StatoTessera.ATTIVA")) {
+                    fuoriPosto.add(nome);
+                }
+            }
+        }
+        assertThat(fuoriPosto).as("controlli della tessera fuori da TesseraService").isEmpty();
+    }
+
     @Test
     void ogniModuloImportaSoloDaiModuliAmmessi() throws IOException {
         Path radice = Path.of("src/main/java/it/biblioteca");

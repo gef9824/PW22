@@ -32,6 +32,17 @@ public interface UtenteRepository extends JpaRepository<Utente, Integer> {
     @Query("select u from Utente u where u.id = :id")
     Optional<Utente> findByIdForUpdate(@Param("id") Integer id);
 
+    /**
+     * Blocca solo la riga dell'utente ({@code SELECT id ... FOR UPDATE}) senza caricare l'entita': la lettura non fa partire
+     * altre interrogazioni (come quella dei ruoli) prima del blocco successivo (C-05, PrestitoService).
+     */
+    @Query(value = "SELECT id FROM utente WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Integer> bloccaRiga(@Param("id") Integer id);
+
+    /** Conta le righe di utente con quell'id e quel ruolo (0 o 1). */
+    @Query("select count(u) from Utente u join u.ruoli r where u.id = :id and r.nome = :ruolo")
+    long contaConRuolo(@Param("id") Integer id, @Param("ruolo") NomeRuolo ruolo);
+
     /** Gli utenti attivi con un dato ruolo, bloccati in ordine di id (API-14: ultimo amministratore). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from Utente u where u.attivo = true "

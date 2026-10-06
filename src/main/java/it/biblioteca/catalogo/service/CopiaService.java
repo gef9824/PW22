@@ -2,9 +2,11 @@ package it.biblioteca.catalogo.service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.biblioteca.catalogo.dto.CopiaDto;
@@ -50,14 +52,25 @@ public class CopiaService {
     }
 
     /**
-     * EP-30 (C-09): una copia con un prestito aperto non si ritira da sola, prima si registra la restituzione. Il
-     * controllo non e' bloccante: se un prestito e un ritiro arrivano nello stesso istante puo' risultare una copia
-     * ritirata con prestito aperto, che la restituzione chiude comunque. Chiamato anche dalla restituzione con ritiro
-     * (EP-34), nella stessa transazione e dopo la chiusura del prestito.
+     * Blocca la riga della copia dal codice di inventario, se esiste (C-05). Va chiamato subito dopo il blocco della
+     * riga dell'utente, prima di ogni altra lettura: cosi' prestito, restituzione e ritiro della stessa copia si
+     * serializzano e le letture successive vedono quanto gia' confermato. L'assenza non e' un errore qui: la segnala
+     * il chiamante nel punto previsto dalla sequenza (404 {@code COPIA_NON_TROVATA}). Transazione gia' aperta.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Copia> bloccaPerCodice(String codiceInventario) {
+        return copie.findByCodiceInventarioForUpdate(codiceInventario.strip());
+    }
+
+    /**
+     * EP-30 (C-09). La riga della copia e' bloccata per prima: un prestito e un ritiro simultanei sulla stessa copia si
+     * mettono in fila, e il secondo vede l'esito del primo (copia ritirata, oppure prestito aperto). Una copia con un
+     * prestito aperto non si ritira da sola, prima si registra la restituzione. Chiamato anche dalla restituzione con
+     * ritiro (EP-34), nella stessa transazione e dopo la chiusura del prestito.
      */
     @Transactional
     public CopiaDto ritira(Integer copiaId) {
-        Copia copia = copie.findConTitoloById(copiaId)
+        Copia copia = copie.findByIdForUpdate(copiaId)
                 .orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.COPIA_NON_TROVATA));
         copia.ritira(); // 409 COPIA_RITIRATA se lo e' gia'; se piu' sotto scatta l'altro 409 la transazione e' annullata
         if (copie.contaPrestitiAperti(copiaId) > 0) {
