@@ -108,7 +108,8 @@ class GestoreErroriTest {
                 { "uq_prestito_copia_aperto", "COPIA_GIA_IN_PRESTITO" },
                 { "uq_spazio_nome", "SPAZIO_GIA_PRESENTE" },
                 { "uq_risorsa_codice", "RISORSA_GIA_PRESENTE" },
-                { "uq_prenotazione_slot", "RISORSA_GIA_PRENOTATA" } };
+                { "uq_prenotazione_slot", "RISORSA_GIA_PRENOTATA" },
+                { "uq_tessera_utente", "TESSERA_GIA_ATTIVA" } };
         for (String[] atteso : attesi) {
             mvc.perform(get("/prova/vincolo").param("nome", atteso[0]))
                     .andExpect(status().isConflict())
@@ -119,7 +120,7 @@ class GestoreErroriTest {
     @Test
     void vincoloSconosciutoNonDiventaUn409() {
         org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
-                () -> mvc.perform(get("/prova/vincolo").param("nome", "uq_tessera_utente")));
+                () -> mvc.perform(get("/prova/vincolo").param("nome", "uq_sconosciuto")));
     }
 
     @RestController

@@ -51,6 +51,7 @@ public class GestoreErrori {
         VINCOLI.put("uq_spazio_nome", CodiceErrore.SPAZIO_GIA_PRESENTE);
         VINCOLI.put("uq_risorsa_codice", CodiceErrore.RISORSA_GIA_PRESENTE);
         VINCOLI.put("uq_prenotazione_slot", CodiceErrore.RISORSA_GIA_PRENOTATA);
+        VINCOLI.put("uq_tessera_utente", CodiceErrore.TESSERA_GIA_ATTIVA);
     }
 
     private final Clock clock;
