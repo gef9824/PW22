@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accesso – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><a class="btn btn-outline-light btn-sm me-2" href="s01-accesso.html">Accedi</a><a class="btn btn-light btn-sm" href="s02-preiscrizione.html">Preiscriviti</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Accedi</h1><p class="page-sub">Entra con l'email e la password del tuo account.</p><div class="row justify-content-center"><div class="col-12 col-md-8 col-lg-5"><div class="alert alert-err" role="alert">Email o password non corrette.</div><form class="card card-body" novalidate><div class="mb-3"><label class="form-label req" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="giulia.ferri@example.it" autocomplete="username"></div><div class="mb-3"><label class="form-label req" for="password">Password</label><input class="form-control" id="password" name="password" type="password" value="••••••••••" autocomplete="current-password"></div><button class="btn btn-primary w-100" type="submit">Accedi</button><p class="mt-3 mb-0 text-center">Non hai un account? <a href="s02-preiscrizione.html">Invia la preiscrizione</a></p></form></div></div>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

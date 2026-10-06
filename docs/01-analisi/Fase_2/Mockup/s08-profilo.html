@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mio profilo – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s07-miei-prestiti.html">I miei prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s06-mie-prenotazioni.html">Le mie prenotazioni</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><a class="sessione me-3 text-decoration-none" href="s08-profilo.html">Giulia Ferri <small>(Utente)</small></a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Il mio profilo</h1><p class="page-sub">I dati anagrafici si correggono allo sportello; l'email la cambi qui.</p><div class="row g-4"><div class="col-12 col-lg-5"><div class="card tessera-card valida mb-3"><div class="card-body"><h2 class="h6 text-muted mb-1">Tessera</h2><p class="mb-1"><span class="stato stato-ok">Valida</span></p><p class="mb-1 fs-5 fw-semibold">Valida fino al 14 marzo 2027</p><p class="mb-0 text-muted">Attivata il 15 marzo 2026. Per rinnovarla passa allo sportello.</p></div></div><div class="card"><div class="card-header">Dati anagrafici</div><div class="card-body"><dl class="row mb-0"><dt class="col-sm-5">Nome</dt><dd class="col-sm-7">Giulia</dd><dt class="col-sm-5">Cognome</dt><dd class="col-sm-7">Ferri</dd><dt class="col-sm-5">Data di nascita</dt><dd class="col-sm-7">21/06/1990</dd><dt class="col-sm-5">Codice fiscale</dt><dd class="col-sm-7">FRRGLI90H61F839K</dd></dl></div></div></div><div class="col-12 col-lg-7"><form class="card card-body mb-3" novalidate><h2 class="h6">Email</h2><div class="mb-3"><label class="form-label req" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="giulia.ferri@example.it" ></div><button class="btn btn-primary" type="submit">Salva l'email</button></form><div class="card"><div class="card-body"><h2 class="h6">Password</h2><p class="text-muted">La password si cambia in una pagina a parte, uguale per tutto il personale e per gli utenti.</p><a class="btn btn-outline-primary" href="s18-cambio-password.html">Cambia la password</a></div></div></div></div>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

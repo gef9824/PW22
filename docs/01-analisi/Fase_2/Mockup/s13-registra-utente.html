@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registra un utente – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s09-banco-prestiti.html">Banco prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s10-prestiti-in-corso.html">Prestiti in corso</a></li>
+        <li class="nav-item"><a class="nav-link" href="s11-check-in.html">Check-in</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s12-utenti.html" aria-current="page">Utenti</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Marco Bianchi <small>(Operatore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Registra un utente allo sportello</h1><p class="page-sub">Per chi non usa i servizi online. La tessera è attivata subito.</p><div class="row g-4"><div class="col-12 col-lg-7"><form class="card card-body" novalidate><div class="row"><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="nome">Nome</label><input class="form-control" id="nome" name="nome" type="text" value="Franca" ></div></div><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="cognome">Cognome</label><input class="form-control" id="cognome" name="cognome" type="text" value="De Luca" ></div></div></div><div class="row"><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="dataNascita">Data di nascita</label><input class="form-control" id="dataNascita" name="dataNascita" type="date" value="1957-11-02" ></div></div><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="codiceFiscale">Codice fiscale</label><input class="form-control" id="codiceFiscale" name="codiceFiscale" type="text" value="DLCFNC57S42F839B" ></div></div></div><div class="mb-3"><label class="form-label req" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="franca.deluca@example.it" aria-describedby="email-d" ><div class="form-text" id="email-d">L'email serve per l'accesso online.</div></div><button class="btn btn-primary" type="submit">Registra e attiva la tessera</button></form></div><div class="col-12 col-lg-5"><section class="card tessera-card valida" aria-labelledby="h-esito"><div class="card-body"><h2 class="h5" id="h-esito">Utente registrato</h2><p class="mb-1"><span class="stato stato-ok">Tessera valida</span></p><p>Tessera attiva fino al <strong>12 ottobre 2027</strong>.</p><div class="border rounded p-3 bg-light mb-2"><div class="text-muted">Password provvisoria</div><div class="fs-4 fw-bold font-monospace">k7Q-m4Zx-p9T</div></div><div class="alert alert-warn" role="status">Consegnala all'utente adesso: non verrà più mostrata. Al primo accesso dovrà sceglierne una nuova.</div></div></section></div></div>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

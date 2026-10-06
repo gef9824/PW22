@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestiti in corso – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s09-banco-prestiti.html">Banco prestiti</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s10-prestiti-in-corso.html" aria-current="page">Prestiti in corso</a></li>
+        <li class="nav-item"><a class="nav-link" href="s11-check-in.html">Check-in</a></li>
+        <li class="nav-item"><a class="nav-link" href="s12-utenti.html">Utenti</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Marco Bianchi <small>(Operatore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Prestiti in corso</h1><p class="page-sub">Tutti i prestiti aperti, in ordine di scadenza.</p><div class="d-flex flex-wrap gap-3 align-items-end mb-3"><ul class="nav nav-pills"><li class="nav-item"><a class="nav-link" href="#">Tutti gli aperti (412)</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Solo in ritardo (23)</a></li></ul></div><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Utente</th><th scope="col">Titolo</th><th scope="col">Copia</th><th scope="col">Dal</th><th scope="col">Scadenza</th><th scope="col">Ritardo</th></tr></thead><tbody><tr><td data-label="Utente">Davide Greco</td><td data-label="Titolo">Il giorno della civetta</td><td data-label="Copia">BC-003301</td><td data-label="Dal">18/08/2026</td><td data-label="Scadenza">17/09/2026</td><td data-label="Ritardo"><span class="stato stato-err">25 giorni: utente bloccato</span></td></tr><tr><td data-label="Utente">Chiara Neri</td><td data-label="Titolo">Cent'anni di solitudine</td><td data-label="Copia">BC-001988</td><td data-label="Dal">29/08/2026</td><td data-label="Scadenza">28/09/2026</td><td data-label="Ritardo"><span class="stato stato-err">14 giorni</span></td></tr><tr><td data-label="Utente">Giulia Ferri</td><td data-label="Titolo">Il barone rampante</td><td data-label="Copia">BC-010082</td><td data-label="Dal">02/09/2026</td><td data-label="Scadenza">02/10/2026</td><td data-label="Ritardo"><span class="stato stato-err">10 giorni</span></td></tr><tr><td data-label="Utente">Sara Villa</td><td data-label="Titolo">La coscienza di Zeno</td><td data-label="Copia">BC-006120</td><td data-label="Dal">08/09/2026</td><td data-label="Scadenza">08/10/2026</td><td data-label="Ritardo"><span class="stato stato-warn">4 giorni</span></td></tr><tr><td data-label="Utente">Mario Costa</td><td data-label="Titolo">Gomorra</td><td data-label="Copia">BC-009045</td><td data-label="Dal">10/09/2026</td><td data-label="Scadenza">10/10/2026</td><td data-label="Ritardo"><span class="stato stato-warn">2 giorni</span></td></tr></tbody></table><nav aria-label="Pagine dei risultati"><ul class="pagination flex-wrap"><li class="page-item disabled"><a class="page-link" href="#">Precedente</a></li><li class="page-item active" aria-current="page"><a class="page-link" href="#">1</a></li><li class="page-item"><a class="page-link" href="#">2</a></li><li class="page-item"><a class="page-link" href="#">3</a></li><li class="page-item"><a class="page-link" href="#">4</a></li><li class="page-item"><a class="page-link" href="#">5</a></li><li class="page-item"><a class="page-link" href="#">Successiva</a></li></ul></nav>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

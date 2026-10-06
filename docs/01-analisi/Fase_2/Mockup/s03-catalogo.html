@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogo – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link active" href="s03-catalogo.html" aria-current="page">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><a class="btn btn-outline-light btn-sm me-2" href="s01-accesso.html">Accedi</a><a class="btn btn-light btn-sm" href="s02-preiscrizione.html">Preiscriviti</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Catalogo</h1><p class="page-sub">Cerca tra 18.000 titoli. Il prestito si richiede allo sportello.</p><form class="card card-body mb-3"><div class="row g-3 align-items-end"><div class="col-12 col-md-3"><div class="mb-3"><label class="form-label" for="criterio">Cerca per</label><select class="form-select" id="criterio" name="criterio"><option selected>Titolo</option><option>Autore</option><option>ISBN</option><option>Genere</option></select></div></div><div class="col-12 col-md-5"><div class="mb-3"><label class="form-label req" for="q">Parole da cercare</label><input class="form-control" id="q" name="q" type="text" value="nome della rosa" ></div></div><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="genereId">Genere</label><select class="form-select" id="genereId" name="genereId"><option selected>Tutti i generi</option><option>Romanzo storico</option><option>Narrativa</option><option>Saggistica</option><option>Ragazzi</option></select></div></div></div><div class="row g-3 align-items-center"><div class="col-12 col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="soloDisponibili" checked><label class="form-check-label fw-normal" for="soloDisponibili">Solo titoli con copie disponibili</label></div></div><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="ordina">Ordina per</label><select class="form-select" id="ordina" name="ordina"><option selected>Titolo</option><option>Anno di pubblicazione</option><option>Disponibilità</option></select></div></div><div class="col-12 col-md-4 text-md-end"><button class="btn btn-primary" type="submit">Cerca</button></div></div></form><div class="alert alert-info2" role="status">Il termine «di» è troppo corto ed è stato ignorato nella ricerca.</div><p class="fw-semibold" aria-live="polite">37 risultati</p><article class="titolo-card"><div class="d-md-flex justify-content-between gap-3"><div><h2><a href="s04-scheda-titolo.html">Il nome della rosa</a></h2><div>Umberto Eco</div><div class="text-muted">Bompiani, 2012 · ISBN 9788845274183</div></div><div class="mt-2 mt-md-0 text-md-end"><span class="stato stato-neutro">Romanzo storico</span><div class="mt-1"><span class="stato stato-ok">2 di 3 copie disponibili</span></div></div></div></article><article class="titolo-card"><div class="d-md-flex justify-content-between gap-3"><div><h2><a href="s04-scheda-titolo.html">Il nome della rosa (edizione illustrata)</a></h2><div>Umberto Eco</div><div class="text-muted">La nave di Teseo, 2020 · ISBN 9788834603970</div></div><div class="mt-2 mt-md-0 text-md-end"><span class="stato stato-neutro">Romanzo storico</span><div class="mt-1"><span class="stato stato-err">Nessuna copia disponibile</span></div></div></div></article><article class="titolo-card"><div class="d-md-flex justify-content-between gap-3"><div><h2><a href="s04-scheda-titolo.html">Postille a «Il nome della rosa»</a></h2><div>Umberto Eco</div><div class="text-muted">Bompiani, 2015 · ISBN 9788845277221</div></div><div class="mt-2 mt-md-0 text-md-end"><span class="stato stato-neutro">Saggistica</span><div class="mt-1"><span class="stato stato-ok">1 di 1 copia disponibile</span></div></div></div></article><article class="titolo-card"><div class="d-md-flex justify-content-between gap-3"><div><h2><a href="s04-scheda-titolo.html">La rosa del deserto</a></h2><div>Giulia Tarantino</div><div class="text-muted">Einaudi, 2018 · ISBN 9788806238421</div></div><div class="mt-2 mt-md-0 text-md-end"><span class="stato stato-neutro">Narrativa</span><div class="mt-1"><span class="stato stato-ok">1 di 2 copie disponibili</span></div></div></div></article><article class="titolo-card"><div class="d-md-flex justify-content-between gap-3"><div><h2><a href="s04-scheda-titolo.html">Il segreto della rosa</a></h2><div>Pietro Lanza</div><div class="text-muted">Mondadori, 2009 · ISBN 9788804588221</div></div><div class="mt-2 mt-md-0 text-md-end"><span class="stato stato-neutro">Narrativa</span><div class="mt-1"><span class="stato stato-err">Nessuna copia disponibile</span></div></div></div></article><nav aria-label="Pagine dei risultati"><ul class="pagination flex-wrap"><li class="page-item disabled"><a class="page-link" href="#">Precedente</a></li><li class="page-item active" aria-current="page"><a class="page-link" href="#">1</a></li><li class="page-item"><a class="page-link" href="#">2</a></li><li class="page-item"><a class="page-link" href="#">3</a></li><li class="page-item"><a class="page-link" href="#">4</a></li><li class="page-item"><a class="page-link" href="#">Successiva</a></li></ul></nav>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

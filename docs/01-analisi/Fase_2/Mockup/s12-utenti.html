@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utenti – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s09-banco-prestiti.html">Banco prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s10-prestiti-in-corso.html">Prestiti in corso</a></li>
+        <li class="nav-item"><a class="nav-link" href="s11-check-in.html">Check-in</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s12-utenti.html" aria-current="page">Utenti</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Marco Bianchi <small>(Operatore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Utenti</h1><p class="page-sub">Cerca un utente e apri la sua scheda per attivare o rinnovare la tessera.</p><form class="card card-body mb-3"><div class="row g-2 align-items-end"><div class="col-12 col-md"><div class="mb-3"><label class="form-label" for="q">Cerca</label><input class="form-control" id="q" name="q" type="text" value="Ferri" aria-describedby="q-d" ><div class="form-text" id="q-d">Codice fiscale (16 caratteri), email o inizio del cognome (almeno 2 caratteri).</div></div></div><div class="col-12 col-md-auto mb-3"><button class="btn btn-primary" type="submit">Cerca</button> <a class="btn btn-outline-primary" href="s13-registra-utente.html">Registra un utente</a></div></div></form><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Nome</th><th scope="col">Codice fiscale</th><th scope="col">Email</th><th scope="col">Tessera</th><th scope="col">Azioni</th></tr></thead><tbody><tr><td data-label="Nome">Ferri Giulia</td><td data-label="Codice fiscale">FRRGLI90H61F839K</td><td data-label="Email">giulia.ferri@example.it</td><td data-label="Tessera"><span class="stato stato-ok">Valida fino al 14/03/2027</span></td><td class="azioni"><a class="btn btn-outline-primary btn-sm" href="#scheda">Apri</a></td></tr><tr><td data-label="Nome">Ferri Matteo</td><td data-label="Codice fiscale">FRRMTT85A12H501Z</td><td data-label="Email">m.ferri@example.it</td><td data-label="Tessera"><span class="stato stato-err">Scaduta il 02/10/2026</span></td><td class="azioni"><a class="btn btn-outline-primary btn-sm" href="#scheda">Apri</a></td></tr><tr><td data-label="Nome">Ferrini Luca</td><td data-label="Codice fiscale">FRRLCU99T05L219P</td><td data-label="Email">l.ferrini@example.it</td><td data-label="Tessera"><span class="stato stato-warn">In attesa di attivazione</span></td><td class="azioni"><a class="btn btn-outline-primary btn-sm" href="#scheda">Apri</a></td></tr></tbody></table><section class="card tessera-card scaduta mt-4" id="scheda" aria-labelledby="h-scheda"><div class="card-body"><div class="d-md-flex justify-content-between"><div><h2 class="h5" id="h-scheda">Matteo Ferri</h2><p class="text-muted mb-2">Nato il 12/01/1985 · FRRMTT85A12H501Z · m.ferri@example.it</p></div><div><span class="stato stato-err">Tessera scaduta il 02/10/2026</span></div></div><div class="d-flex flex-wrap gap-2 mb-3"><span class="stato stato-neutro">1 prestito aperto</span><span class="stato stato-ok">Nessun blocco per ritardo</span></div><p class="mb-3">Rinnovando oggi la tessera varrà fino al <strong>12 ottobre 2027</strong>. Se la tessera fosse ancora valida, ai giorni residui si sommerebbero 12 mesi.</p><button class="btn btn-primary me-2" type="button">Rinnova la tessera</button><a class="btn btn-outline-primary" href="#">Correggi i dati anagrafici</a></div></section>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personale – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s15-gestione-spazi.html">Gestione spazi</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s16-personale.html" aria-current="page">Personale</a></li>
+        <li class="nav-item"><a class="nav-link" href="s17-dashboard.html">Dashboard</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Paola Greco <small>(Amministratore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Personale</h1><p class="page-sub">Gli account del personale e i loro ruoli.</p><div class="alert alert-err" role="alert">Deve restare almeno un amministratore attivo.</div><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Nome</th><th scope="col">Email</th><th scope="col">Ruoli</th><th scope="col">Stato</th><th scope="col">Azioni</th></tr></thead><tbody><tr><td data-label="Nome">Paola Greco</td><td data-label="Email">p.greco@bibliotecacivica.example</td><td data-label="Ruoli"><span class="stato stato-info">Amministratore</span></td><td data-label="Stato"><span class="stato stato-ok">Attivo</span></td><td class="azioni"><button class="btn btn-outline-primary btn-sm">Ruoli</button><button class="btn btn-outline-danger btn-sm">Disattiva</button></td></tr><tr><td data-label="Nome">Elena Conti</td><td data-label="Email">e.conti@bibliotecacivica.example</td><td data-label="Ruoli"><span class="stato stato-info">Bibliotecario</span></td><td data-label="Stato"><span class="stato stato-ok">Attivo</span></td><td class="azioni"><button class="btn btn-outline-primary btn-sm">Ruoli</button><button class="btn btn-outline-danger btn-sm">Disattiva</button></td></tr><tr><td data-label="Nome">Marco Bianchi</td><td data-label="Email">m.bianchi@bibliotecacivica.example</td><td data-label="Ruoli"><span class="stato stato-info">Operatore</span> <span class="stato stato-neutro">Utente</span></td><td data-label="Stato"><span class="stato stato-ok">Attivo</span></td><td class="azioni"><button class="btn btn-outline-primary btn-sm">Ruoli</button><button class="btn btn-outline-danger btn-sm">Disattiva</button></td></tr><tr><td data-label="Nome">Anna Serra</td><td data-label="Email">a.serra@bibliotecacivica.example</td><td data-label="Ruoli"><span class="stato stato-info">Operatore</span></td><td data-label="Stato"><span class="stato stato-neutro">Disattivato</span></td><td class="azioni"><button class="btn btn-outline-primary btn-sm">Ruoli</button><button class="btn btn-primary btn-sm">Riattiva</button></td></tr></tbody></table><form class="card card-body" novalidate><h2 class="h5">Nuovo account del personale</h2><div class="row"><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="nome">Nome</label><input class="form-control" id="nome" name="nome" type="text" value="" ></div></div><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="cognome">Cognome</label><input class="form-control" id="cognome" name="cognome" type="text" value="" ></div></div></div><div class="row"><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="dataNascita">Data di nascita</label><input class="form-control" id="dataNascita" name="dataNascita" type="date" value="" ></div></div><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="codiceFiscale">Codice fiscale</label><input class="form-control" id="codiceFiscale" name="codiceFiscale" type="text" value="" ></div></div></div><div class="mb-3"><label class="form-label req" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="" ></div><fieldset class="mb-3"><legend class="form-label fs-6">Ruoli</legend><div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-Utente"><label class="form-check-label fw-normal" for="r-Utente">Utente</label></div><div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-Operatore" checked><label class="form-check-label fw-normal" for="r-Operatore">Operatore</label></div><div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-Bibliotecario"><label class="form-check-label fw-normal" for="r-Bibliotecario">Bibliotecario</label></div><div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-Amministratore"><label class="form-check-label fw-normal" for="r-Amministratore">Amministratore</label></div><div class="form-text">Il bibliotecario ha anche le funzioni dell'operatore.</div></fieldset><p class="text-muted">Il sistema genera una password provvisoria e la mostra una sola volta.</p><button class="btn btn-primary" type="submit">Crea l'account</button></form>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

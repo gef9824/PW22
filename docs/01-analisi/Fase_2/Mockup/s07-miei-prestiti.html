@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I miei prestiti – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s07-miei-prestiti.html" aria-current="page">I miei prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s06-mie-prenotazioni.html">Le mie prenotazioni</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><a class="sessione me-3 text-decoration-none" href="s08-profilo.html">Giulia Ferri <small>(Utente)</small></a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">I miei prestiti</h1><p class="page-sub">Prestiti in corso e storico delle tue letture. Hai 3 prestiti aperti su 5.</p><ul class="nav nav-tabs mb-3"><li class="nav-item"><a class="nav-link active" aria-current="page" href="#">In corso (3)</a></li><li class="nav-item"><a class="nav-link" href="#">Storico letture (18)</a></li></ul><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Titolo</th><th scope="col">Copia</th><th scope="col">Dal</th><th scope="col">Scade il</th><th scope="col">Stato</th></tr></thead><tbody><tr><td data-label="Titolo">Il nome della rosa</td><td data-label="Copia">BC-000123</td><td data-label="Dal">13/09/2026</td><td data-label="Scade il">13/10/2026</td><td data-label="Stato"><span class="stato stato-warn">In corso: restano 1 giorno</span></td></tr><tr><td data-label="Titolo">Se questo è un uomo</td><td data-label="Copia">BC-004417</td><td data-label="Dal">28/09/2026</td><td data-label="Scade il">28/10/2026</td><td data-label="Stato"><span class="stato stato-ok">In corso</span></td></tr><tr><td data-label="Titolo">Il barone rampante</td><td data-label="Copia">BC-010082</td><td data-label="Dal">02/09/2026</td><td data-label="Scade il">02/10/2026</td><td data-label="Stato"><span class="stato stato-err">In ritardo di 10 giorni</span></td></tr></tbody></table><div class="alert alert-warn" role="status">Hai un prestito in ritardo: con più di 15 giorni di ritardo non potrai ottenere nuovi prestiti. La restituzione è sempre possibile.</div><h2 class="h5 mt-4">Ultime letture concluse</h2><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Titolo</th><th scope="col">Copia</th><th scope="col">Dal</th><th scope="col">Restituito il</th></tr></thead><tbody><tr><td data-label="Titolo">Le città invisibili</td><td data-label="Copia">BC-002250</td><td data-label="Dal">04/08/2026</td><td data-label="Restituito il">29/08/2026</td></tr><tr><td data-label="Titolo">Il sentiero dei nidi di ragno</td><td data-label="Copia">BC-007611</td><td data-label="Dal">10/07/2026</td><td data-label="Restituito il">05/08/2026</td></tr></tbody></table><nav aria-label="Pagine dei risultati"><ul class="pagination flex-wrap"><li class="page-item disabled"><a class="page-link" href="#">Precedente</a></li><li class="page-item active" aria-current="page"><a class="page-link" href="#">1</a></li><li class="page-item"><a class="page-link" href="#">2</a></li><li class="page-item"><a class="page-link" href="#">3</a></li><li class="page-item"><a class="page-link" href="#">Successiva</a></li></ul></nav>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

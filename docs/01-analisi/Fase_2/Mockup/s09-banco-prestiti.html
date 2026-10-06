@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco prestiti – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s09-banco-prestiti.html" aria-current="page">Banco prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s10-prestiti-in-corso.html">Prestiti in corso</a></li>
+        <li class="nav-item"><a class="nav-link" href="s11-check-in.html">Check-in</a></li>
+        <li class="nav-item"><a class="nav-link" href="s12-utenti.html">Utenti</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Marco Bianchi <small>(Operatore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Banco prestiti</h1><p class="page-sub">Registra un prestito o una restituzione partendo dal codice di inventario del volume.</p><div class="row g-4"><div class="col-12 col-xl-6"><section class="card h-100" aria-labelledby="h-prestito"><div class="card-body"><h2 class="h5" id="h-prestito">Registra un prestito</h2><form class="mb-3" novalidate><div class="row g-2 align-items-end"><div class="col"><div class="mb-3"><label class="form-label" for="codice">Codice di inventario</label><input class="form-control" id="codice" name="codice" type="text" value="BC-000124" ></div></div><div class="col-auto mb-3"><button class="btn btn-outline-primary" type="submit">Cerca copia</button></div></div></form><div class="border rounded p-3 mb-3 bg-light"><div class="fw-semibold">Il nome della rosa</div><div class="text-muted">Umberto Eco · Bompiani 2012</div><div class="mt-1"><span class="stato stato-ok">Copia disponibile</span></div></div><form novalidate><div class="row g-2 align-items-end"><div class="col"><div class="mb-3"><label class="form-label" for="q">Cerca l'utente</label><input class="form-control" id="q" name="q" type="text" value="Ferri" aria-describedby="q-d" ><div class="form-text" id="q-d">Codice fiscale, email o inizio del cognome.</div></div></div><div class="col-auto mb-3"><button class="btn btn-outline-primary" type="submit">Cerca utente</button></div></div></form><div class="border rounded p-3 mb-3"><div class="fw-semibold">Giulia Ferri</div><div class="text-muted">FRRGLI90H61F839K</div><div class="mt-2 d-flex flex-wrap gap-2"><span class="stato stato-ok">Tessera valida fino al 14/03/2027</span><span class="stato stato-neutro">3 prestiti aperti su 5</span></div></div><p class="mb-3">Scadenza del prestito: <strong>11 novembre 2026</strong> (30 giorni).</p><button class="btn btn-primary" type="button">Registra il prestito</button></div></section></div><div class="col-12 col-xl-6"><section class="card h-100" aria-labelledby="h-rest"><div class="card-body"><h2 class="h5" id="h-rest">Registra una restituzione</h2><div class="alert alert-ok" role="status">Restituzione registrata: «Se questo è un uomo» (BC-004417), Alessia Romano.</div><form class="mb-3" novalidate><div class="row g-2 align-items-end"><div class="col"><div class="mb-3"><label class="form-label" for="codiceRest">Codice di inventario</label><input class="form-control" id="codiceRest" name="codiceRest" type="text" value="BC-010082" ></div></div><div class="col-auto mb-3"><button class="btn btn-outline-primary" type="submit">Cerca prestito</button></div></div></form><div class="border rounded p-3 mb-3 bg-light"><div class="fw-semibold">Il barone rampante</div><div class="text-muted">Prestito a Giulia Ferri dal 02/09/2026</div><div class="mt-2 d-flex flex-wrap gap-2"><span class="stato stato-err">In ritardo di 10 giorni (scadeva il 02/10/2026)</span></div></div><div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="ritira"><label class="form-check-label fw-normal" for="ritira">Il volume è danneggiato o smarrito: ritira la copia dal servizio</label></div><button class="btn btn-primary" type="button">Registra la restituzione</button></div></section></div></div>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

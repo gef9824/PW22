@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le mie prenotazioni – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s07-miei-prestiti.html">I miei prestiti</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s06-mie-prenotazioni.html" aria-current="page">Le mie prenotazioni</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><a class="sessione me-3 text-decoration-none" href="s08-profilo.html">Giulia Ferri <small>(Utente)</small></a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Le mie prenotazioni</h1><p class="page-sub">Prenotazioni future e passate. Si annulla fino a 2 ore prima dell'inizio.</p><div class="alert alert-ok" role="status">Prenotazione annullata: il posto S-09 della Sala studio è di nuovo libero.</div><h2 class="h5">Da fare</h2><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Quando</th><th scope="col">Dove</th><th scope="col">Stato</th><th scope="col">Azioni</th></tr></thead><tbody><tr><td data-label="Quando">Oggi, 12 ott · 11:00–12:00</td><td data-label="Dove">Sala studio · S-05</td><td data-label="Stato"><span class="stato stato-ok">Confermata</span></td><td class="azioni"><span class="text-muted me-2">Non annullabile: il limite era le 9:00</span><button class="btn btn-outline-danger btn-sm" disabled>Annulla</button></td></tr><tr><td data-label="Quando">Oggi, 12 ott · 15:00–16:00</td><td data-label="Dove">Sala lettura · P-21</td><td data-label="Stato"><span class="stato stato-ok">Confermata</span></td><td class="azioni"><span class="text-muted me-2">Annullabile fino alle 13:00 di oggi</span><button class="btn btn-outline-danger btn-sm">Annulla</button></td></tr><tr><td data-label="Quando">Mar, 13 ott · 11:00–12:00</td><td data-label="Dove">Sala lettura · P-12</td><td data-label="Stato"><span class="stato stato-ok">Confermata</span></td><td class="azioni"><span class="text-muted me-2">Annullabile fino alle 09:00 del 13/10</span><button class="btn btn-outline-danger btn-sm">Annulla</button></td></tr></tbody></table><h2 class="h5 mt-4">Passate</h2><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Quando</th><th scope="col">Dove</th><th scope="col">Stato</th><th scope="col"> </th></tr></thead><tbody><tr><td data-label="Quando">Ven, 9 ott · 10:00–11:00</td><td data-label="Dove">Sala lettura · P-03</td><td data-label="Stato"><span class="stato stato-neutro">Utilizzata</span></td><td class="azioni"></td></tr><tr><td data-label="Quando">Gio, 8 ott · 16:00–17:00</td><td data-label="Dove">Sala per gruppi · G-01</td><td data-label="Stato"><span class="stato stato-neutro">Annullata</span></td><td class="azioni"></td></tr><tr><td data-label="Quando">Mer, 7 ott · 9:00–10:00</td><td data-label="Dove">Sala studio · S-11</td><td data-label="Stato"><span class="stato stato-warn">Mancata presentazione</span></td><td class="azioni"></td></tr></tbody></table><a class="btn btn-primary" href="s05-prenotazione.html">Nuova prenotazione</a>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

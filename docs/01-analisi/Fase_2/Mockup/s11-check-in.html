@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check-in – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s09-banco-prestiti.html">Banco prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s10-prestiti-in-corso.html">Prestiti in corso</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s11-check-in.html" aria-current="page">Check-in</a></li>
+        <li class="nav-item"><a class="nav-link" href="s12-utenti.html">Utenti</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Marco Bianchi <small>(Operatore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Check-in delle prenotazioni</h1><p class="page-sub">Il check-in si registra dall'inizio della fascia fino a 15 minuti dopo; poi la prenotazione decade.</p><form class="card card-body mb-3"><div class="row g-3 align-items-end"><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="data">Giorno</label><input class="form-control" id="data" name="data" type="date" value="2026-10-12" ></div></div><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="spazioId">Spazio</label><select class="form-select" id="spazioId" name="spazioId"><option selected>Tutti gli spazi</option><option>Sala lettura</option><option>Sala studio</option><option>Sala per gruppi</option></select></div></div><div class="col-12 col-md-4 mb-3"><button class="btn btn-primary" type="submit">Mostra</button></div></div></form><div class="alert alert-info2" role="status">Sono le 10:07. Per la fascia delle 10:00 il check-in è possibile ancora per 9 minuti (fino alle 10:15).</div><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Fascia</th><th scope="col">Risorsa</th><th scope="col">Utente</th><th scope="col">Situazione</th><th scope="col">Azione</th></tr></thead><tbody><tr><td data-label="Fascia">10:00</td><td data-label="Risorsa">Sala lettura · P-03</td><td data-label="Utente">Luca Marino</td><td data-label="Situazione"><span class="stato stato-ok">Check-in aperto fino alle 10:15</span></td><td class="azioni"><button class="btn btn-primary btn-sm">Registra il check-in</button></td></tr><tr><td data-label="Fascia">10:00</td><td data-label="Risorsa">Sala lettura · P-14</td><td data-label="Utente">Alessia Romano</td><td data-label="Situazione"><span class="stato stato-ok">Check-in aperto fino alle 10:15</span></td><td class="azioni"><button class="btn btn-primary btn-sm">Registra il check-in</button></td></tr><tr><td data-label="Fascia">10:00</td><td data-label="Risorsa">Sala per gruppi · G-01</td><td data-label="Utente">Chiara Neri</td><td data-label="Situazione"><span class="stato stato-ok">Check-in aperto fino alle 10:15</span></td><td class="azioni"><button class="btn btn-primary btn-sm">Registra il check-in</button></td></tr><tr><td data-label="Fascia">11:00</td><td data-label="Risorsa">Sala studio · S-05</td><td data-label="Utente">Giulia Ferri</td><td data-label="Situazione"><span class="stato stato-neutro">Apre alle 11:00</span></td><td class="azioni"><button class="btn btn-primary btn-sm" disabled>Registra il check-in</button></td></tr><tr><td data-label="Fascia">11:00</td><td data-label="Risorsa">Sala lettura · P-30</td><td data-label="Utente">Mario Costa</td><td data-label="Situazione"><span class="stato stato-neutro">Apre alle 11:00</span></td><td class="azioni"><button class="btn btn-primary btn-sm" disabled>Registra il check-in</button></td></tr><tr><td data-label="Fascia">15:00</td><td data-label="Risorsa">Sala lettura · P-21</td><td data-label="Utente">Giulia Ferri</td><td data-label="Situazione"><span class="stato stato-neutro">Apre alle 15:00</span></td><td class="azioni"><button class="btn btn-primary btn-sm" disabled>Registra il check-in</button></td></tr></tbody></table><p class="text-muted">Le prenotazioni delle fasce già scadute non compaiono: il sistema le ha chiuse come «mancata presentazione».</p>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

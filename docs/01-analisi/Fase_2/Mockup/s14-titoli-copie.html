@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titoli e copie – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s09-banco-prestiti.html">Banco prestiti</a></li>
+        <li class="nav-item"><a class="nav-link" href="s10-prestiti-in-corso.html">Prestiti in corso</a></li>
+        <li class="nav-item"><a class="nav-link" href="s11-check-in.html">Check-in</a></li>
+        <li class="nav-item"><a class="nav-link" href="s12-utenti.html">Utenti</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s14-titoli-copie.html" aria-current="page">Titoli e copie</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Elena Conti <small>(Bibliotecario)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Titoli e copie</h1><p class="page-sub">Modifica la scheda di un titolo e gestisci le sue copie.</p><form class="card card-body mb-4"><div class="row g-2 align-items-end"><div class="col-12 col-md"><div class="mb-3"><label class="form-label" for="qTitolo">Cerca il titolo da modificare</label><input class="form-control" id="qTitolo" name="qTitolo" type="text" value="nome della rosa" ></div></div><div class="col-12 col-md-auto mb-3"><button class="btn btn-outline-primary" type="submit">Cerca</button> <a class="btn btn-primary" href="#">Nuovo titolo</a></div></div></form><div class="row g-4"><div class="col-12 col-xl-6"><form class="card card-body" novalidate><h2 class="h5">Scheda del titolo</h2><div class="mb-3"><label class="form-label req" for="titolo">Titolo</label><input class="form-control" id="titolo" name="titolo" type="text" value="Il nome della rosa" ></div><div class="mb-3"><label class="form-label req" for="autori">Autori</label><div class="d-flex flex-wrap gap-2 mb-2"><span class="stato stato-info">Umberto Eco</span></div><input class="form-control" id="autori" type="text" placeholder="Cerca un autore da aggiungere"><div class="form-text">Se l'autore non esiste, crealo qui sotto.</div></div><div class="row"><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label" for="editore">Editore</label><input class="form-control" id="editore" name="editore" type="text" value="Bompiani" ></div></div><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label" for="anno">Anno di pubblicazione</label><input class="form-control" id="anno" name="anno" type="number" value="2012" ></div></div></div><div class="row"><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label" for="isbn">ISBN</label><input class="form-control" id="isbn" name="isbn" type="text" value="9788845274183" aria-describedby="isbn-d" ><div class="form-text" id="isbn-d">13 cifre.</div></div></div><div class="col-12 col-md-6"><div class="mb-3"><label class="form-label req" for="genere">Genere</label><select class="form-select" id="genere" name="genere"><option selected>Romanzo storico</option><option>Narrativa</option><option>Saggistica</option><option>Ragazzi</option></select></div></div></div><button class="btn btn-primary" type="submit">Salva le modifiche</button></form><div class="row g-3 mt-3"><div class="col-12 col-md-7"><form class="card card-body" novalidate><h2 class="h6">Nuovo autore</h2><div class="row g-2"><div class="col-6"><div class="mb-3"><label class="form-label req" for="cognomeAutore">Cognome</label><input class="form-control" id="cognomeAutore" name="cognomeAutore" type="text" value="" ></div></div><div class="col-6"><div class="mb-3"><label class="form-label" for="nomeAutore">Nome</label><input class="form-control" id="nomeAutore" name="nomeAutore" type="text" value="" ></div></div></div><div><button class="btn btn-outline-primary" type="submit">Crea l'autore</button></div></form></div><div class="col-12 col-md-5"><form class="card card-body" novalidate><h2 class="h6">Nuovo genere</h2><div class="mb-3"><label class="form-label req" for="nomeGenere">Nome</label><input class="form-control" id="nomeGenere" name="nomeGenere" type="text" value="" ></div><div><button class="btn btn-outline-primary" type="submit">Crea il genere</button></div></form></div></div></div><div class="col-12 col-xl-6"><section class="card" aria-labelledby="h-copie"><div class="card-body"><h2 class="h5" id="h-copie">Copie</h2><div class="alert alert-err" role="alert">La copia ha un prestito aperto: registra prima la restituzione.</div><table class="table table-cards align-middle bg-white "><thead><tr><th scope="col">Codice di inventario</th><th scope="col">Situazione</th><th scope="col">Azioni</th></tr></thead><tbody><tr><td data-label="Codice di inventario">BC-000123</td><td data-label="Situazione"><span class="stato stato-ok">Disponibile</span></td><td class="azioni"><button class="btn btn-outline-danger btn-sm">Ritira dal servizio</button></td></tr><tr><td data-label="Codice di inventario">BC-000124</td><td data-label="Situazione"><span class="stato stato-ok">Disponibile</span></td><td class="azioni"><button class="btn btn-outline-danger btn-sm">Ritira dal servizio</button></td></tr><tr><td data-label="Codice di inventario">BC-000125</td><td data-label="Situazione"><span class="stato stato-info">In prestito</span></td><td class="azioni"><button class="btn btn-outline-danger btn-sm" disabled>Ritira dal servizio</button></td></tr><tr><td data-label="Codice di inventario">BC-000099</td><td data-label="Situazione"><span class="stato stato-neutro">Ritirata</span></td><td class="azioni"></td></tr></tbody></table><form class="row g-2 align-items-end" novalidate><div class="col"><div class="mb-3"><label class="form-label" for="nuovaCopia">Nuova copia</label><input class="form-control" id="nuovaCopia" name="nuovaCopia" type="text" value="BC-000126" aria-describedby="nuovaCopia-d" ><div class="form-text" id="nuovaCopia-d">Fino a 20 caratteri: lettere, cifre e trattino.</div></div></div><div class="col-auto mb-3"><button class="btn btn-primary" type="submit">Aggiungi la copia</button></div></form></div></section></div></div>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

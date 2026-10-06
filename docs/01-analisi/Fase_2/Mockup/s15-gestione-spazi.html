@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestione degli spazi – Biblioteca Civica</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="s03-catalogo.html">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item"><a class="nav-link" href="s03-catalogo.html">Catalogo</a></li>
+        <li class="nav-item"><a class="nav-link" href="s05-prenotazione.html">Spazi</a></li>
+        <li class="nav-item"><a class="nav-link active" href="s15-gestione-spazi.html" aria-current="page">Gestione spazi</a></li>
+        <li class="nav-item"><a class="nav-link" href="s16-personale.html">Personale</a></li>
+        <li class="nav-item"><a class="nav-link" href="s17-dashboard.html">Dashboard</a></li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0"><span class="sessione me-3">Paola Greco <small>(Amministratore)</small></span><a class="sessione me-3" href="s18-cambio-password.html">Password</a><a class="btn btn-outline-light btn-sm" href="s01-accesso.html">Esci</a></div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4">
+<h1 class="page-title">Gestione degli spazi</h1><p class="page-sub">Sale e posti prenotabili. Una risorsa chiusa non si può più prenotare; le prenotazioni future restano valide.</p><div class="alert alert-warn" role="status">Il posto P-17 è chiuso. 3 prenotazioni future restano confermate: contatta gli utenti se serve.</div><section class="card mb-3" aria-labelledby="h-sl"><div class="card-body"><div class="d-md-flex justify-content-between align-items-start"><div><h2 class="h5" id="h-sl">Sala lettura</h2><p class="text-muted">Posti singoli · 39 aperti su 40</p></div><form class="d-flex gap-2 align-items-end" novalidate><div><label class="form-label" for="nomeSl">Nome dello spazio</label><input class="form-control" id="nomeSl" value="Sala lettura"></div><button class="btn btn-outline-primary mb-0" type="submit">Rinomina</button></form></div><div class="mb-3" role="group" aria-label="Posti della sala lettura"><span class="posto" role="text">P-01</span><span class="posto" role="text">P-02</span><span class="posto" role="text">P-03</span><span class="posto" role="text">P-04</span><span class="posto" role="text">P-05</span><span class="posto" role="text">P-06</span><span class="posto" role="text">P-07</span><span class="posto" role="text">P-08</span><span class="posto" role="text">P-09</span><span class="posto" role="text">P-10</span><span class="posto" role="text">P-11</span><span class="posto" role="text">P-12</span><span class="posto" role="text">P-13</span><span class="posto" role="text">P-14</span><span class="posto" role="text">P-15</span><span class="posto" role="text">P-16</span><span class="posto chiuso" role="text">P-17 (chiuso)</span><span class="posto" role="text">P-18</span><span class="posto" role="text">P-19</span><span class="posto" role="text">P-20</span><span class="posto" role="text">P-21</span><span class="posto" role="text">P-22</span><span class="posto" role="text">P-23</span><span class="posto" role="text">P-24</span><span class="posto" role="text">P-25</span><span class="posto" role="text">P-26</span><span class="posto" role="text">P-27</span><span class="posto" role="text">P-28</span><span class="posto" role="text">P-29</span><span class="posto" role="text">P-30</span><span class="posto" role="text">P-31</span><span class="posto" role="text">P-32</span><span class="posto" role="text">P-33</span><span class="posto" role="text">P-34</span><span class="posto" role="text">P-35</span><span class="posto" role="text">P-36</span><span class="posto" role="text">P-37</span><span class="posto" role="text">P-38</span><span class="posto" role="text">P-39</span><span class="posto" role="text">P-40</span></div><div class="row g-2 align-items-end"><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="codRis">Posto da chiudere o riaprire</label><input class="form-control" id="codRis" name="codRis" type="text" value="P-17" ></div></div><div class="col-12 col-md-8 mb-3"><button class="btn btn-outline-danger me-2" type="button">Chiudi il posto</button><button class="btn btn-outline-primary" type="button">Riapri il posto</button></div></div><form class="row g-2 align-items-end" novalidate><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="nuovoCodice">Nuovo posto: codice</label><input class="form-control" id="nuovoCodice" name="nuovoCodice" type="text" value="P-41" ></div></div><div class="col-6 col-md-3"><div class="mb-3"><label class="form-label" for="capienza">Capienza</label><input class="form-control" id="capienza" name="capienza" type="number" value="1" aria-describedby="capienza-d" ><div class="form-text" id="capienza-d">1 in una sala di lettura.</div></div></div><div class="col-12 col-md-auto mb-3"><button class="btn btn-primary" type="submit">Aggiungi il posto</button></div></form></div></section><section class="card mb-3"><div class="card-body d-flex justify-content-between align-items-center"><div><h2 class="h5 mb-0">Sala studio</h2><span class="text-muted">Posti singoli · 20 aperti su 20</span></div><a class="btn btn-outline-primary" href="#">Apri</a></div></section><section class="card mb-3"><div class="card-body d-flex justify-content-between align-items-center"><div><h2 class="h5 mb-0">Sala per gruppi</h2><span class="text-muted">Un'unica sala, prenotata per intero · capienza 12</span></div><a class="btn btn-outline-primary" href="#">Apri</a></div></section><form class="card card-body" novalidate><h2 class="h5">Nuovo spazio</h2><div class="row g-2 align-items-end"><div class="col-12 col-md-5"><div class="mb-3"><label class="form-label" for="nomeNuovo">Nome</label><input class="form-control" id="nomeNuovo" name="nomeNuovo" type="text" value="" placeholder="es. Sala ragazzi" ></div></div><div class="col-12 col-md-4"><div class="mb-3"><label class="form-label" for="tipo">Tipo</label><select class="form-select" id="tipo" name="tipo"><option selected>Sala di lettura</option><option>Sala di studio</option><option>Sala per gruppi</option></select></div></div><div class="col-12 col-md-3 mb-3"><button class="btn btn-primary" type="submit">Crea lo spazio</button></div></div></form>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>
