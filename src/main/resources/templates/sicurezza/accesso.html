@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Accesso – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Accedi</h1>
+  <p class="page-sub">Entra con l'email e la password del tuo account.</p>
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div id="banner" class="alert d-none" role="alert"></div>
+      <form id="form-accesso" class="card card-body" novalidate>
+        <div class="mb-3">
+          <label class="form-label req" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="password">Password</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Accedi</button>
+        <p class="mt-3 mb-0 text-center">Non hai un account? <a th:href="@{/preiscrizione}">Invia la preiscrizione</a></p>
+      </form>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/accesso.js}"></script>
+</body>
+</html>

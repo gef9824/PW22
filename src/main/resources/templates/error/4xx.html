@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Pagina non disponibile – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title" th:text="${status == 403} ? 'Non hai i permessi' : 'Pagina non trovata'">Pagina non disponibile</h1>
+  <p class="page-sub" th:if="${status == 403}">Il tuo account non può aprire questa pagina. Se pensi sia un errore, rivolgiti al personale della biblioteca.</p>
+  <p class="page-sub" th:unless="${status == 403}">La pagina che cerchi non esiste o non è ancora disponibile.</p>
+  <a class="btn btn-primary" th:href="@{/}">Torna alla pagina iniziale</a>
+</main>
+<script></script>
+</body>
+</html>

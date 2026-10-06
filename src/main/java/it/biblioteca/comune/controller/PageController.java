@@ -1,0 +1,58 @@
+package it.biblioteca.comune.controller;
+
+import java.util.Set;
+
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import it.biblioteca.tesseramento.entity.NomeRuolo;
+
+/**
+ * Unico {@code PageController} (2.1 §2.1.3, decisione del passo 3.3): restituisce solo il guscio HTML delle pagine di
+ * 2.5, non chiama i servizi e non contiene regole. I template stanno in {@code templates/<modulo>/}; chi puo' aprire
+ * ogni percorso lo decide {@code RegoleDiAccesso}, non questa classe.
+ */
+@Controller
+public class PageController {
+
+    private final RoleHierarchy roleHierarchy;
+
+    public PageController(RoleHierarchy roleHierarchy) {
+        this.roleHierarchy = roleHierarchy;
+    }
+
+    /** Pagina iniziale di ciascun ruolo (G-04). */
+    @GetMapping("/")
+    public String home() {
+        Set<NomeRuolo> ruoli = ruoli();
+        return "redirect:" + MenuNavigazione.paginaIniziale(ruoli == null ? Set.of() : ruoli);
+    }
+
+    /** S-01. */
+    @GetMapping("/accesso")
+    public String accesso() {
+        return "sicurezza/accesso";
+    }
+
+    /** S-02: serve al visitatore; chi ha gia' effettuato l'accesso va alla sua pagina iniziale. */
+    @GetMapping("/preiscrizione")
+    public String preiscrizione() {
+        Set<NomeRuolo> ruoli = ruoli();
+        if (ruoli != null) {
+            return "redirect:" + MenuNavigazione.paginaIniziale(ruoli);
+        }
+        return "tesseramento/preiscrizione";
+    }
+
+    /** S-18: qualunque account. */
+    @GetMapping("/password")
+    public String password() {
+        return "sicurezza/password";
+    }
+
+    private Set<NomeRuolo> ruoli() {
+        return ModelloGuscio.ruoliDi(SecurityContextHolder.getContext().getAuthentication(), roleHierarchy);
+    }
+}

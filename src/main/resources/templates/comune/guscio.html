@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+  Guscio comune a tutte le pagine (2.5, G-03, V-20): intestazione, menu per ruolo, piede e script.
+  Il menu e' scritto qui una volta sola; le voci arrivano dal modello (MenuNavigazione), in base ai ruoli della sessione.
+  Ogni pagina si limita a <title>, <main> e i propri <script>, e si inserisce con:
+  <html th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+-->
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:fragment="guscio(titolo, contenuto, script)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:replace="${titolo}">Biblioteca Civica</title>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigazione principale">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" th:href="@{/}">Biblioteca Civica</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+            aria-controls="menu" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0 pe-xl-3">
+        <li class="nav-item" th:each="voce : ${menu}">
+          <a class="nav-link" th:href="@{${voce.percorso}}" th:text="${voce.etichetta}"
+             th:classappend="${voce.percorso == percorsoAttuale} ? 'active'"
+             th:attr="aria-current=${voce.percorso == percorsoAttuale} ? 'page'">Voce</a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0" th:if="${autenticato}">
+        <span class="sessione me-3"><span id="sessione-nome"></span> <small>(<span th:text="${etichettaRuoli}">Ruolo</span>)</small></span>
+        <a class="sessione me-3" th:href="@{/password}">Password</a>
+        <button class="btn btn-outline-light btn-sm" type="button" id="esci">Esci</button>
+      </div>
+      <div class="d-flex align-items-xl-center flex-column flex-xl-row gap-2 pb-2 pb-xl-0" th:unless="${autenticato}">
+        <a class="btn btn-outline-light btn-sm me-2" th:href="@{/accesso}">Accedi</a>
+        <a class="btn btn-light btn-sm" th:href="@{/preiscrizione}">Preiscriviti</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<main id="contenuto" class="container py-4" th:replace="${contenuto}">
+  <p>Contenuto della pagina</p>
+</main>
+<footer class="container footer-bib">Biblioteca Civica · prototipo didattico (PW22). I dati mostrati sono di esempio.</footer>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+<th:block th:replace="${script}"></th:block>
+</body>
+</html>
