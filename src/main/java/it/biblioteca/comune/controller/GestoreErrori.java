@@ -26,6 +26,7 @@ import it.biblioteca.comune.dto.ErroreDto.CampoErrore;
 import it.biblioteca.comune.exception.AccessoRifiutatoException;
 import it.biblioteca.comune.exception.CodiceErrore;
 import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
+import it.biblioteca.comune.exception.RichiestaNonValidaException;
 import it.biblioteca.comune.exception.RisorsaNonTrovataException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -64,6 +65,11 @@ public class GestoreErrori {
     @ExceptionHandler(RisorsaNonTrovataException.class)
     public ResponseEntity<ErroreDto> risorsaNonTrovata(RisorsaNonTrovataException e, HttpServletRequest richiesta) {
         return risposta(e.getCodice(), e.getMessage(), richiesta, null);
+    }
+
+    @ExceptionHandler(RichiestaNonValidaException.class)
+    public ResponseEntity<ErroreDto> richiestaNonValida(RichiestaNonValidaException e, HttpServletRequest richiesta) {
+        return richiestaNonValida(richiesta, e.getCampi());
     }
 
     @ExceptionHandler(AccessoRifiutatoException.class)
