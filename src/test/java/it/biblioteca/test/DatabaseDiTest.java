@@ -5,21 +5,25 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 /**
  * Da usare su ogni test che apre il contesto Spring con il database. Attiva il profilo {@code test} e
- * si rifiuta di partire se il database non ha un nome che finisce con {@code _test}: nessuna pulizia delle
- * tabelle dei test puo' cosi' toccare il database {@code biblioteca}.
+ * si rifiuta di partire se il database non ha un nome che finisce con {@code _test}: la ricostruzione delle tabelle
+ * prima di ogni prova (SchemaPulitoExtension) non puo' cosi' toccare il database {@code biblioteca}.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest
 @ActiveProfiles("test")
+@ExtendWith(SchemaPulitoExtension.class)
+@Import(ClockDiProva.Configurazione.class)
 @ContextConfiguration(initializers = DatabaseDiTest.Protezione.class)
 public @interface DatabaseDiTest {
 

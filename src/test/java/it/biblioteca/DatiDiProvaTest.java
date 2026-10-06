@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +27,8 @@ class DatiDiProvaTest {
     @Autowired
     private JdbcTemplate jdbc;
 
-    @BeforeEach
     @AfterEach
-    void schemaVuoto() throws Exception {
+    void lasciaSchemaVuoto() throws Exception {
         ScriptSql.ricreaSchema(dataSource);
     }
 
