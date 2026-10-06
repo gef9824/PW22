@@ -12,6 +12,7 @@ import java.util.function.Supplier;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +26,10 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * Prova di regressione per RNF-05 sui volumi dei dati sintetici (18.000 titoli, 25.000 copie): il 95% delle ricerche
- * deve stare sotto il secondo lato server. Non sostituisce le misure formali della Fase 4; serve a non reintrodurre un
+ * deve stare sotto il secondo lato server. Etichettata «prestazioni»: non gira con {@code mvn test} ma con {@code mvn test -Pprestazioni}. Non sostituisce le misure formali della Fase 4; serve a non reintrodurre un
  * piano di esecuzione sbagliato (la ricerca per autore con {@code IN (SELECT ... MATCH ...)} impiegava 6,7 s).
  */
+@Tag("prestazioni")
 @DatabaseDiTest
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
 class RicercaPrestazioniTest {

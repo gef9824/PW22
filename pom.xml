@@ -30,6 +30,9 @@
 		<java.version>21</java.version>
 		<bootstrap.version>5.3.8</bootstrap.version>
 		<webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
+		<!-- Prove etichettate: di norma "prestazioni" e' esclusa da mvn test; si esegue con  mvn test -Pprestazioni -->
+		<test.groups></test.groups>
+		<test.excludedGroups>prestazioni</test.excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -103,10 +106,29 @@
 	<build>
 		<plugins>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<groups>${test.groups}</groups>
+					<excludedGroups>${test.excludedGroups}</excludedGroups>
+				</configuration>
+			</plugin>
+			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Solo le prove di prestazioni (RNF-05): mvn test -Pprestazioni -->
+		<profile>
+			<id>prestazioni</id>
+			<properties>
+				<test.groups>prestazioni</test.groups>
+				<test.excludedGroups>nessuno</test.excludedGroups>
+			</properties>
+		</profile>
+	</profiles>
 
 </project>
