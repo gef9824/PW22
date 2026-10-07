@@ -187,11 +187,13 @@ end
 S -> U : caricaPerAggiornamento(utenteId)
 U -> DB : SELECT ... FROM utente WHERE id = ? FOR UPDATE
 note right of DB : primo accesso al database della transazione:\nlo snapshot di lettura nasce dopo il blocco (C-05)
-S -> R : trova la risorsa
+S -> R : findByIdForUpdate(risorsaId)
+R -> DB : SELECT ... FROM risorsa WHERE id = ? FOR UPDATE
+note right of DB : subito dopo l'utente (C-05): le richieste sulla\nstessa risorsa e fascia si mettono in fila
 alt risorsa inesistente
-  C --> B : 404
+  C --> B : 404 RISORSA_NON_TROVATA
 else risorsa non attiva (RF-SAL-06)
-  C --> B : 409
+  C --> B : 409 RISORSA_NON_ATTIVA
 end
 S -> U : verificaValida(utenteId)
 alt tessera non valida (RB-04)
@@ -202,13 +204,14 @@ R -> DB : SELECT COUNT(*) ... stato <> 'ANNULLATA'
 alt già 4 prenotazioni non annullate in quel giorno (RB-15)
   C --> B : 409
 end
-S -> R : esisteOccupante(risorsaId, fascia, ora)
+S -> R : esisteOccupante(risorsaId, fascia)
 alt risorsa già prenotata (RB-16)
-  C --> B : 409
+  C --> B : 409 RISORSA_GIA_PRENOTATA
 end
+
 S -> R : save(new Prenotazione(utente, risorsa, fascia))
 R -> DB : INSERT INTO prenotazione (stato = CONFERMATA)
-alt violazione di uq_prenotazione_slot\n(richiesta concorrente, RNF-06)
+alt violazione di uq_prenotazione_slot\n(ultima difesa, di norma non scatta: RNF-06)
   DB --> R : errore di duplicato
   S --> C : DataIntegrityViolationException\n→ rollback
   C --> B : 409 (l'interfaccia torna all'elenco delle risorse libere)
@@ -218,7 +221,7 @@ else inserimento riuscito
   C --> B : 201 Created
   B --> Ut : prenotazione confermata
 end
-note over S, DB : Il controllo della fascia non usa il database e precede il blocco; il blocco dell'utente è la prima lettura sul database.\nRB-15 conta le prenotazioni del giorno della fascia (M-05).
+note over S, DB : Il controllo della fascia non usa il database e precede il blocco; il blocco dell'utente è la prima lettura sul database,\npoi quello della risorsa (ordine unico: utente, risorsa).\nRB-15 conta le prenotazioni del giorno della fascia (M-05).
 @enduml
 
 @startuml sd-4-annulla-e-check-in
@@ -282,7 +285,7 @@ group Check-in (RB-18, RB-19)
   activate S
   S -> R : findByIdForUpdate(prenotazioneId)
   R -> DB : SELECT ... FOR UPDATE
-  note right: il blocco impedisce al job di SD-5\ndi chiudere la stessa riga nello stesso istante
+  note right: anche il job di SD-5 prende questo blocco:\nchi arriva per secondo trova lo stato cambiato
   alt prenotazione inesistente
     C --> B : 404
   else stato diverso da CONFERMATA (già utilizzata, annullata o chiusa)
@@ -314,7 +317,7 @@ hide footbox
 
 participant "Pianificatore\n(Spring @Scheduled)" as P
 participant "ChiusuraPrenotazioniJob" as J
-participant "PrenotazioneService\n@Transactional" as S
+participant "PrenotazioneService\n(una transazione per riga)" as S
 participant "Clock\n(Europe/Rome)" as K
 participant "PrenotazioneRepository" as R
 database "MySQL" as DB
@@ -326,12 +329,19 @@ loop al secondo 0 di ogni minuto (cron = "0 * * * * *")
   S -> K : now()
   K --> S : ora (es. 10:16:00)
   S -> S : limite = ora − 16 minuti (10:00:00)
-  S -> R : chiudiScadute(limite)
-  R -> DB : UPDATE prenotazione SET stato = 'MANCATA_PRESENTAZIONE'\nWHERE stato = 'CONFERMATA' AND inizio_fascia <= limite
-  note right: le righe bloccate da un check-in\nin corso vengono attese: il check-in vince\nse è stato accettato prima di hh:16:00
-  DB --> R : n righe modificate
-  R --> S : n
-  S --> J : n
+  S -> R : idConfermateScadute(limite)
+  R -> DB : SELECT id FROM prenotazione WHERE stato = 'CONFERMATA'\nAND inizio_fascia <= limite ORDER BY id\n(lettura semplice, nessun blocco)
+  DB --> R : elenco degli id
+  loop per ogni id, in una transazione breve
+    S -> R : findByIdForUpdate(id)
+    R -> DB : SELECT ... FOR UPDATE
+    note right: lo stesso blocco di annullamento e check-in:\nse un check-in accettato prima di hh:16:00 l'ha già\ncambiata, la riga non è più CONFERMATA e resta com'è
+    alt ancora CONFERMATA e inizio_fascia <= limite
+      S -> R : prenotazione.chiudiPerMancataPresentazione()
+      R -> DB : UPDATE prenotazione SET stato = 'MANCATA_PRESENTAZIONE'
+    end
+  end
+  S --> J : n prenotazioni chiuse
   deactivate S
   alt n > 0
     J -> J : registra nel log il numero di prenotazioni chiuse
@@ -339,8 +349,9 @@ loop al secondo 0 di ogni minuto (cron = "0 * * * * *")
     J -> J : nessuna modifica (idempotente)
   end
 end
-alt errore (database non raggiungibile)
-  J -> J : registra l'errore nel log\nil minuto successivo riprova con lo stesso criterio
+alt errore (database non raggiungibile, deadlock o timeout su una riga)
+  S -> S : registra l'errore nel log e prosegue con le altre righe
+  J -> J : il minuto successivo riprova con lo stesso criterio
 end
 note over P, DB : Le risorse tornano libere: la query di disponibilità non conta più le confermate scadute (Q-08),\nanche nel breve intervallo prima dell'esecuzione del job. Una sola istanza dell'applicazione (2.1, §2.1.8).
 @enduml
