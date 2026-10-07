@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Registrazione di un utente – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title" id="titolo-pagina">Registra un utente</h1>
+  <p class="page-sub" id="sottotitolo">Cinque dati anagrafici. La tessera si attiva subito e il sistema genera la password provvisoria.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+  <p id="suggerimento" class="alert alert-info2 d-none">Questa persona potrebbe avere già una preiscrizione da attivare: <a href="/utenti">cercala tra gli utenti</a>.</p>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <form id="form-utente" class="card card-body" novalidate>
+        <div class="mb-3">
+          <label class="form-label req" for="nome">Nome</label>
+          <input class="form-control" id="nome" name="nome" type="text" maxlength="60" autocomplete="off" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="cognome">Cognome</label>
+          <input class="form-control" id="cognome" name="cognome" type="text" maxlength="60" autocomplete="off" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="dataNascita">Data di nascita</label>
+          <input class="form-control" id="dataNascita" name="dataNascita" type="date" autocomplete="off" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="codiceFiscale">Codice fiscale</label>
+          <input class="form-control" id="codiceFiscale" name="codiceFiscale" type="text" maxlength="16" autocomplete="off"
+                 aria-describedby="cf-aiuto" required>
+          <div class="form-text" id="cf-aiuto">16 caratteri; maiuscole e spazi si sistemano da soli.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" maxlength="254" autocomplete="off" required>
+        </div>
+        <div>
+          <button class="btn btn-primary" type="submit" id="invia">Registra l'utente</button>
+          <a class="btn btn-outline-primary ms-2" href="/utenti">Torna agli utenti</a>
+        </div>
+      </form>
+    </div>
+    <div class="col-12 col-lg-6">
+      <section id="esito" class="card card-body d-none" aria-labelledby="t-esito" tabindex="-1">
+        <h2 class="h5" id="t-esito">Utente registrato</h2>
+        <p class="mb-1" id="esito-nome"></p>
+        <p class="mb-3" id="esito-tessera"></p>
+        <div id="blocco-password">
+          <p class="mb-1 fw-semibold">Password provvisoria</p>
+          <p class="fs-4 font-monospace mb-1" id="password-provvisoria" tabindex="-1"></p>
+          <p class="alert alert-warn">Comunicala a voce o su un foglio all'utente: <strong>non verrà più mostrata</strong> e non si può recuperare.
+            Al primo accesso l'utente dovrà cambiarla.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="nascondi-password">Ho annotato la password: nascondila</button>
+        </div>
+        <p class="mt-3 mb-0"><a id="apri-scheda" href="/utenti">Apri la scheda</a></p>
+      </section>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/utente-nuovo.js}"></script>
+</body>
+</html>

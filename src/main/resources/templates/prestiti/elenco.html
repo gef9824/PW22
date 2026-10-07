@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Prestiti in corso – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Prestiti in corso</h1>
+  <p class="page-sub">I prestiti aperti in ordine di scadenza. Oltre i 15 giorni di ritardo l'utente è bloccato per nuovi prestiti.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="scheda-aperti" data-bs-toggle="tab" data-bs-target="#pannello-prestiti" type="button" role="tab"
+              aria-controls="pannello-prestiti" aria-selected="true">Tutti gli aperti <span id="n-aperti"></span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="scheda-ritardo" data-bs-toggle="tab" data-bs-target="#pannello-prestiti" type="button" role="tab"
+              aria-controls="pannello-prestiti" aria-selected="false">Solo in ritardo <span id="n-ritardo"></span></button>
+    </li>
+  </ul>
+  <div id="pannello-prestiti" role="tabpanel" tabindex="0">
+    <table class="table table-cards align-middle">
+      <caption class="visually-hidden">Prestiti aperti, in ordine di scadenza</caption>
+      <thead>
+        <tr><th scope="col">Utente</th><th scope="col">Titolo</th><th scope="col">Copia</th><th scope="col">Preso il</th>
+            <th scope="col">Scadenza</th><th scope="col">Ritardo</th></tr>
+      </thead>
+      <tbody id="righe"></tbody>
+    </table>
+    <p id="vuoto" class="d-none"></p>
+    <button type="button" class="btn btn-outline-primary d-none" id="altri">Mostra altri</button>
+  </div>
+</main>
+<script th:src="@{/js/prestiti-in-corso.js}"></script>
+</body>
+</html>

@@ -39,8 +39,13 @@ class SorgentiPagineTest {
             if (HTML_DA_DATI.matcher(testo).find()) {
                 problemi.add(p.getFileName() + ": HTML costruito da dati");
             }
-            if (ESTERNO.matcher(testo.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "")).find()) {
+            String senzaCommenti = testo.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
+            if (ESTERNO.matcher(senzaCommenti).find()) {
                 problemi.add(p.getFileName() + ": riferimento esterno");
+            }
+            // nessun dato (password provvisorie comprese) nei log del browser, nello storage o nei cookie scritti dalla pagina
+            if (Pattern.compile("console\\.|localStorage|sessionStorage|document\\.cookie\\s*=").matcher(senzaCommenti).find()) {
+                problemi.add(p.getFileName() + ": scrive nella console, nello storage o nei cookie");
             }
         }
         assertThat(problemi).isEmpty();

@@ -51,7 +51,13 @@
         if (testo) {
           try { dati = JSON.parse(testo); } catch (e) { dati = null; }
         }
-        return { ok: risposta.ok, stato: risposta.status, dati: dati, dataServer: dataDelServer(risposta.headers.get('Date')) };
+        var intestazioneData = risposta.headers.get('Date');
+        var dataServer = intestazioneData ? new Date(intestazioneData) : null;
+        var valida = dataServer && !isNaN(dataServer.getTime());
+        return { ok: risposta.ok, stato: risposta.status, dati: dati, dataServer: dataDelServer(intestazioneData),
+          // istante del server (ora di Roma, AAAA-MM-GGThh:mm:ss) e scarto rispetto all'orologio del browser, solo per le anteprime
+          istanteServer: valida ? dataServer.toLocaleString('sv-SE', { timeZone: 'Europe/Rome', hour12: false }).replace(' ', 'T') : null,
+          scartoMs: valida ? dataServer.getTime() - Date.now() : 0 };
       });
     });
   }
@@ -86,8 +92,9 @@
 
   /** Mostra il messaggio sotto un campo, legato al campo con aria-describedby. */
   function erroreSulCampo(modulo, nomeCampo, messaggio) {
-    var campo = modulo.querySelector('#' + nomeCampo);
-    if (!campo) {
+    // il nome arriva dal server e puo' essere un nome di elenco (autoreIds[0]): non e' un selettore CSS valido, si cerca per id
+    var campo = document.getElementById(nomeCampo);
+    if (!campo || !modulo.contains(campo)) {
       return false;
     }
     campo.classList.add('is-invalid');
@@ -186,19 +193,47 @@
     return '/catalogo';
   }
 
-  /** Crea un elemento: proprieta' semplici (testo con textContent, mai HTML), attributi con la chiave 'attr', figli nodi o testi. */
+  /** Proprieta' DOM assegnabili da el(): tutto il resto e' rifiutato (niente HTML da stringa, gestori di eventi, stili, sorgenti esterne). */
+  var PROPRIETA = ['type', 'value', 'disabled', 'href', 'id', 'name', 'title', 'htmlFor', 'checked', 'min', 'max', 'maxLength',
+    'placeholder', 'autocomplete', 'scope', 'rows', 'colSpan', 'tabIndex', 'required', 'readOnly', 'hidden', 'inputMode'];
+  var ATTRIBUTI = /^(aria-[a-z]+|data-[a-z-]+|role|id|for|type|name|scope|tabindex|autocomplete|maxlength|inputmode|title|min|max|href|required|disabled)$/;
+
+  /** Un collegamento e' ammesso solo se interno (inizia con / ma non con //) o se e' un numero. */
+  function hrefAmmesso(valore) {
+    var v = String(valore);
+    return /^\/(?!\/)/.test(v) || /^[0-9]+$/.test(v);
+  }
+
+  /**
+   * Crea un elemento. Il testo va con 'testo' (textContent, mai HTML), la classe con 'classe', gli attributi con 'attr'.
+   * Le altre proprieta' devono stare nell'elenco PROPRIETA e gli attributi in ATTRIBUTI; href solo interno o numerico.
+   * Qualunque altra cosa lancia un errore: un dato del server non puo' diventare codice o un indirizzo esterno.
+   */
   function el(nome, proprieta, figli) {
     var e = document.createElement(nome);
     var p = proprieta || {};
     Object.keys(p).forEach(function (k) {
       if (k === 'attr') {
-        Object.keys(p.attr).forEach(function (a) { e.setAttribute(a, p.attr[a]); });
+        Object.keys(p.attr).forEach(function (a) {
+          if (!ATTRIBUTI.test(a)) {
+            throw new Error('attributo non ammesso: ' + a);
+          }
+          if (a === 'href' && !hrefAmmesso(p.attr[a])) {
+            throw new Error('href non ammesso');
+          }
+          e.setAttribute(a, p.attr[a]);
+        });
       } else if (k === 'testo') {
         e.textContent = p.testo;
       } else if (k === 'classe') {
         e.className = p.classe;
-      } else {
+      } else if (PROPRIETA.indexOf(k) >= 0) {
+        if (k === 'href' && !hrefAmmesso(p.href)) {
+          throw new Error('href non ammesso');
+        }
         e[k] = p[k];
+      } else {
+        throw new Error('proprieta non ammessa: ' + k);
       }
     });
     (figli || []).forEach(function (f) {
@@ -251,6 +286,22 @@
     }
   }
 
+  /** Annuncio per chi usa un lettore di schermo (area role=status, nascosta alla vista). Solo testo, mai HTML. */
+  function annuncia(testo) {
+    var area = document.getElementById('annunci');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 'annunci';
+      area.className = 'visually-hidden';
+      area.setAttribute('role', 'status');
+      area.setAttribute('aria-live', 'polite');
+      document.body.appendChild(area);
+    }
+    area.textContent = '';
+    // il cambio di testo in due tempi fa leggere anche due messaggi uguali di seguito
+    window.setTimeout(function () { area.textContent = testo; }, 30);
+  }
+
   window.Biblioteca = {
     chiama: chiama,
     gestisciComune: gestisciComune,
@@ -269,7 +320,8 @@
     ora: ora,
     piuGiorni: piuGiorni,
     intero: intero,
-    disabilita: disabilita
+    disabilita: disabilita,
+    annuncia: annuncia
   };
 
   // Menu: nome della persona (EP-04) e pulsante Esci (EP-02)

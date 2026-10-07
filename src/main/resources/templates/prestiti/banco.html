@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Banco prestiti – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Banco prestiti</h1>
+  <p class="page-sub">Si usa anche solo con la tastiera e con il lettore di codici: scrivi o leggi il codice e premi Invio, il cursore passa al passo dopo.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <div class="row g-4">
+    <!-- prestito -->
+    <section class="col-12 col-lg-6" aria-labelledby="t-prestito">
+      <div class="card card-body h-100">
+        <h2 class="h5" id="t-prestito">Prestito</h2>
+
+        <form id="form-utente" class="mb-3" novalidate>
+          <label class="form-label" for="q-utente">1. Cerca l'utente</label>
+          <div class="input-group">
+            <input class="form-control" id="q-utente" name="q" type="search" maxlength="254" autocomplete="off"
+                   aria-describedby="q-utente-aiuto">
+            <button class="btn btn-outline-primary" type="submit" id="cerca-utente">Cerca</button>
+          </div>
+          <div class="form-text" id="q-utente-aiuto">Codice fiscale, email o inizio del cognome (almeno 2 caratteri).</div>
+        </form>
+        <ul id="risultati-utente" class="list-unstyled d-grid gap-2 mb-3" aria-label="Utenti trovati"></ul>
+        <div id="scheda-utente" class="alert alert-info2 d-none" role="group" aria-label="Utente scelto"></div>
+
+        <form id="form-copia-prestito" class="mb-3" novalidate>
+          <label class="form-label" for="codice-prestito">2. Codice della copia</label>
+          <div class="input-group">
+            <input class="form-control" id="codice-prestito" name="codiceInventario" type="text" maxlength="20" autocomplete="off"
+                   aria-describedby="codice-prestito-aiuto">
+            <button class="btn btn-outline-primary" type="submit" id="cerca-copia">Cerca copia</button>
+          </div>
+          <div class="form-text" id="codice-prestito-aiuto">Lo scrive il lettore di codici, oppure digitalo (ad esempio INV-000012).</div>
+        </form>
+        <div id="scheda-copia" class="alert alert-info2 d-none" role="group" aria-label="Copia scelta"></div>
+
+        <p class="mb-2" id="anteprima-scadenza"></p>
+        <div>
+          <button class="btn btn-primary" type="button" id="registra-prestito" disabled aria-describedby="registra-prestito-motivo">Registra il prestito</button>
+          <span class="form-text ms-2" id="registra-prestito-motivo">Prima cerca l'utente e la copia.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- restituzione -->
+    <section class="col-12 col-lg-6" aria-labelledby="t-restituzione">
+      <div class="card card-body h-100">
+        <h2 class="h5" id="t-restituzione">Restituzione</h2>
+        <form id="form-restituzione" class="mb-3" novalidate>
+          <label class="form-label" for="codice-restituzione">Codice della copia restituita</label>
+          <div class="input-group">
+            <input class="form-control" id="codice-restituzione" name="codiceInventario" type="text" maxlength="20" autocomplete="off">
+            <button class="btn btn-outline-primary" type="submit" id="cerca-prestito">Cerca prestito</button>
+          </div>
+        </form>
+        <div id="scheda-prestito" class="alert alert-info2 d-none" role="group" aria-label="Prestito da chiudere"></div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="ritira" disabled aria-describedby="ritira-aiuto">
+          <label class="form-check-label" for="ritira">Danneggiato o smarrito: ritira la copia dal servizio</label>
+          <div class="form-text" id="ritira-aiuto">La copia non torna più in prestito. Da usare solo se il volume è rovinato o non è rientrato.</div>
+        </div>
+        <div>
+          <button class="btn btn-primary" type="button" id="registra-restituzione" disabled aria-describedby="registra-restituzione-motivo">Registra la restituzione</button>
+          <span class="form-text ms-2" id="registra-restituzione-motivo">Prima cerca il prestito.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script th:src="@{/js/banco.js}"></script>
+</body>
+</html>

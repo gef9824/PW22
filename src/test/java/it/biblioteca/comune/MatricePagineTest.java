@@ -57,6 +57,11 @@ class MatricePagineTest {
             new Pagina("S-06", "/me/prenotazioni", R, T, N, N, N),
             new Pagina("S-07", "/me/prestiti", R, T, N, N, N),
             new Pagina("S-08", "/me/profilo", R, T, N, N, N),
+            new Pagina("S-09", "/prestiti/registra", R, N, T, T, N),
+            new Pagina("S-10", "/prestiti", R, N, T, T, N),
+            new Pagina("S-11", "/prenotazioni/check-in", R, N, T, T, N),
+            new Pagina("S-12", "/utenti", R, N, T, T, N),
+            new Pagina("S-13", "/utenti/nuovo", R, N, T, T, N),
             new Pagina("S-17", "/dashboard", R, N, N, N, T),
             new Pagina("S-18", "/password", R, T, T, T, T));
 

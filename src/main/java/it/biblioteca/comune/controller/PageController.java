@@ -80,6 +80,36 @@ public class PageController {
         return "tesseramento/profilo";
     }
 
+    /** S-09: banco prestiti (operatore e bibliotecario). */
+    @GetMapping("/prestiti/registra")
+    public String banco() {
+        return "prestiti/banco";
+    }
+
+    /** S-10. */
+    @GetMapping("/prestiti")
+    public String prestitiInCorso() {
+        return "prestiti/elenco";
+    }
+
+    /** S-11. */
+    @GetMapping("/prenotazioni/check-in")
+    public String checkIn() {
+        return "prenotazioni/check-in";
+    }
+
+    /** S-12. */
+    @GetMapping("/utenti")
+    public String utenti() {
+        return "tesseramento/utenti";
+    }
+
+    /** S-13: nuovo utente, oppure correzione dei dati con {@code ?id=N}. */
+    @GetMapping("/utenti/nuovo")
+    public String nuovoUtente() {
+        return "tesseramento/utente-nuovo";
+    }
+
     /** S-17: dashboard amministrativa (solo AMMINISTRATORE, deciso da {@code RegoleDiAccesso}). */
     @GetMapping("/dashboard")
     public String dashboard() {

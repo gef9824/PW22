@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Uso:  java scripts/e2e/ProvaBrowser.java  URL_BASE  CARTELLA_SCREENSHOT
  * Con un terzo argomento «dashboard» si prova invece la pagina S-17 (passo 3.7): accesso come amministratore, indicatori, grafici, periodo.
  * Con «schermate-a» si provano le pagine S-03...S-08 (passo 3.8a): catalogo, scheda, spazi, prenotazioni, prestiti e profilo.
+ * Con «schermate-b» si provano S-09...S-13 (passo 3.8b): banco prestiti da tastiera, prestiti in corso, check-in, utenti e registrazione. Serve il comando mysql e le variabili BIBLIOTECA_DB_UTENTE, BIBLIOTECA_DB_PASSWORD e BIBLIOTECA_TEST_DB_URL (database _test).
  * L'applicazione deve essere gia' in esecuzione su un database di prova con i dati dimostrativi caricati.
  * Chrome blocca ogni indirizzo che non sia localhost: se la pagina chiedesse un file esterno, la prova lo vedrebbe.
  */
@@ -67,6 +68,8 @@ public class ProvaBrowser {
                 scenarioDashboard();
             } else if (quale.equals("schermate-a")) {
                 scenarioSchermateA();
+            } else if (quale.equals("schermate-b")) {
+                scenarioSchermateB();
             } else {
                 scenario();
             }
@@ -641,6 +644,590 @@ public class ProvaBrowser {
 
     static void senzaScorrimentoTelefono(String nome) throws Exception {
         // nessuna emulazione qui: il controllo a 375 px e' alla fine; questo segnaposto tiene il flusso leggibile
+    }
+
+    // ------------------------------------------------------------------ passo 3.8b: S-09 ... S-13
+
+    /** Conta le richieste di scrittura della pagina (doppio invio) e, a richiesta, simula un 400 con un nome di elenco. */
+    static final String FORZATURE_B = "(function(){var f=window.fetch;window.__post=0;window.fetch=function(u,o){var m=(o&&o.method)||'GET';"
+            + "if(m!=='GET'){window.__post++;}var forza=sessionStorage.getItem('forza');"
+            + "if(forza==='errore400-elenco'&&m==='POST'&&String(u)==='/api/v1/utenti'){return Promise.resolve(new Response(JSON.stringify("
+            + "{codice:'RICHIESTA_NON_VALIDA',messaggio:'Dati mancanti o non validi.',campi:[{campo:'autoreIds[0]',messaggio:'Indica almeno un autore.'},"
+            + "{campo:'nome',messaggio:'Il nome \\u00e8 obbligatorio.'}]}),{status:400,headers:{'Content-Type':'application/json'}}));}"
+            + "return f.apply(this,arguments);};})();";
+
+    static final String MYSQL = "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe";
+
+    /** Una riga di SQL sul database di prova (mai su quello vero), con utente e password dall'ambiente: nulla e' scritto o stampato. */
+    static Process mysql(String sql) throws Exception {
+        String url = String.valueOf(System.getenv("BIBLIOTECA_TEST_DB_URL"));
+        if (!url.endsWith("_test")) {
+            throw new IllegalStateException("il database di prova deve finire con _test");
+        }
+        ProcessBuilder pb = new ProcessBuilder(MYSQL, "-u", System.getenv("BIBLIOTECA_DB_UTENTE"), "-N", "-B", "-e", sql,
+                url.substring(url.lastIndexOf('/') + 1));
+        pb.environment().put("MYSQL_PWD", System.getenv("BIBLIOTECA_DB_PASSWORD"));
+        pb.redirectErrorStream(true);
+        return pb.start();
+    }
+
+    static String mysqlEsegui(String sql) throws Exception {
+        Process p = mysql(sql);
+        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+        p.waitFor(30, TimeUnit.SECONDS);
+        return out;
+    }
+
+    static void tasto(String nome) throws Exception {
+        Map<String, Object> base = new java.util.HashMap<>();
+        switch (nome) {
+            case "Enter" -> { base.put("key", "Enter"); base.put("code", "Enter"); base.put("windowsVirtualKeyCode", 13); base.put("text", "\r"); }
+            case "Tab" -> { base.put("key", "Tab"); base.put("code", "Tab"); base.put("windowsVirtualKeyCode", 9); }
+            case "MaiuscoleTab" -> { base.put("key", "Tab"); base.put("code", "Tab"); base.put("windowsVirtualKeyCode", 9); base.put("modifiers", 8); }
+            case "Spazio" -> { base.put("key", " "); base.put("code", "Space"); base.put("windowsVirtualKeyCode", 32); base.put("text", " "); }
+            default -> throw new IllegalArgumentException(nome);
+        }
+        Map<String, Object> giu = new java.util.HashMap<>(base);
+        giu.put("type", "keyDown");
+        Map<String, Object> su = new java.util.HashMap<>(base);
+        su.put("type", "keyUp");
+        su.remove("text");
+        cdp.invia("Input.dispatchKeyEvent", giu);
+        cdp.invia("Input.dispatchKeyEvent", su);
+    }
+
+    /** Come il lettore di codici: scrive nel campo che ha il fuoco, senza toccare il mouse. */
+    static void digita(String valore) throws Exception {
+        cdp.invia("Input.insertText", Map.of("text", valore));
+    }
+
+    static String attivo() throws Exception {
+        return String.valueOf(valuta("document.activeElement ? document.activeElement.id : ''"));
+    }
+
+    static long numero(String espressione) throws Exception {
+        return ((Number) valuta(espressione)).longValue();
+    }
+
+    static void tabFinoA(String id, int massimo) throws Exception {
+        int n = 0;
+        while (!id.equals(attivo()) && n < massimo) {
+            tasto("Tab");
+            n++;
+        }
+        verifica(id.equals(attivo()), "con la tastiera si arriva a #" + id + " in " + n + " passaggi con Tab");
+    }
+
+    static String bannerTesto() throws Exception {
+        return testo("document.querySelector('#banner').textContent");
+    }
+
+    static void attendiBanner(String parte) throws Exception {
+        attendi("document.querySelector('#banner').textContent.includes('" + parte.replace("'", "\\'") + "')");
+    }
+
+    /** Cerca un utente con il codice fiscale, con la tastiera; restituisce quando il fuoco e' passato al codice della copia. */
+    static void sceltaUtente(String cf, String nomeAtteso) throws Exception {
+        svuota("#q-utente");
+        digita(cf);
+        tasto("Enter");
+        attendi("document.activeElement.id === 'codice-prestito'");
+        verifica(testo("document.querySelector('#scheda-utente').textContent").contains(nomeAtteso), "utente trovato: " + nomeAtteso);
+    }
+
+    static void sceltaCopia(String codice) throws Exception {
+        svuota("#codice-prestito");
+        digita(codice);
+        tasto("Enter");
+        attendi("document.activeElement.id === 'registra-prestito' || document.querySelector('#codice-prestito-errore')");
+    }
+
+    /** Tenta il prestito con Invio sul pulsante e aspetta che la richiesta finisca. */
+    static void invioPrestito() throws Exception {
+        valuta("document.getElementById('banner').textContent = ''");
+        tasto("Enter");
+        attendi("document.querySelector('#banner').textContent.length > 0");
+    }
+
+    static String copiaLibera() throws Exception {
+        for (String n : new String[] { "000003", "000005", "000006", "000008", "000010", "000011", "000012", "000014", "000016", "000018" }) {
+            Object libera = valutaPromessa("Biblioteca.chiama('GET','/api/v1/copie?codiceInventario=INV-" + n + "').then(r => r.ok && !r.dati.inPrestito && !r.dati.ritirata)");
+            if (Boolean.TRUE.equals(libera)) {
+                return "INV-" + n;
+            }
+        }
+        throw new IllegalStateException("nessuna copia libera nei dati dimostrativi");
+    }
+
+    static int idUtente(String cf) throws Exception {
+        return Integer.parseInt(String.valueOf(valutaPromessa("Biblioteca.chiama('GET','/api/v1/utenti?q=" + cf + "').then(r => r.dati.contenuto[0].id)")));
+    }
+
+    static void scenarioSchermateB() throws Exception {
+        cdp.invia("Page.addScriptToEvaluateOnNewDocument", Map.of("source", FORZATURE_B));
+
+        // ---- correzioni: nomi di elenco nei 400 e el() ristretta (si provano su S-13)
+        accedi("gloria.marino@biblioteca.example");
+        verifica(testo("location.pathname").equals("/prestiti/registra"), "l'operatore atterra sul banco prestiti");
+
+        // ================================================================== S-09 con la sola tastiera
+        attendi("document.activeElement && document.activeElement.id === 'q-utente'");
+        verifica(true, "S-09: all'apertura il cursore e' sul campo dell'utente");
+        paginaOk("S-09");
+        verifica(testo("document.querySelector('#registra-prestito').disabled").equals("true"), "S-09: «Registra il prestito» e' fermo finche' utente e copia non sono trovati");
+        String libera = copiaLibera();
+        sceltaUtente("DEMOUTE000000001", "Giulia Ferrari");
+        attendi("document.getElementById('annunci') && document.getElementById('annunci').textContent.includes('Utente scelto')");
+        verifica(true, "S-09: l'utente trovato e' annunciato: «" + testo("document.getElementById('annunci').textContent") + "»");
+        sceltaCopia(libera);
+        verifica(attivo().equals("registra-prestito") && testo("document.querySelector('#registra-prestito').disabled").equals("false"),
+                "S-09: dopo la copia il cursore e' sul pulsante, pronto");
+        verifica(testo("document.querySelector('#anteprima-scadenza').textContent").startsWith("Scadenza prevista"), "S-09: anteprima della scadenza: " + testo("document.querySelector('#anteprima-scadenza').textContent"));
+        verifica(testo("document.querySelector('#scheda-copia').textContent").contains("Libera"), "S-09: la copia e' libera");
+        schermata("s09-banco-pronto-1280");
+        invioPrestito();
+        verifica(bannerTesto().startsWith("Prestito registrato") && bannerTesto().contains("da restituire entro il"), "S-09: prestito registrato («" + bannerTesto() + "»)");
+        verifica(attivo().equals("q-utente") && testo("document.querySelector('#q-utente').value").isEmpty()
+                && testo("document.querySelector('#codice-prestito').value").isEmpty(), "S-09: campi svuotati e cursore di nuovo sull'utente");
+
+        // restituzione con la tastiera: dal campo dell'utente si arriva con Tab al codice della restituzione
+        tabFinoA("codice-restituzione", 8);
+        digita(libera);
+        tasto("Enter");
+        attendi("document.activeElement.id === 'registra-restituzione' && !document.activeElement.disabled");
+        verifica(testo("document.querySelector('#scheda-prestito').textContent").contains("Giulia Ferrari"), "S-09: il prestito trovato dice a chi e' intestato");
+        // doppio invio: due clic nello stesso istante, una sola richiesta
+        long prima = numero("window.__post");
+        valuta("(() => { const b = document.getElementById('registra-restituzione'); b.click(); b.click(); })()");
+        attendiBanner("Restituzione registrata");
+        verifica(numero("window.__post") - prima == 1, "S-09: doppio invio, una sola richiesta al server");
+        verifica(attivo().equals("codice-restituzione"), "S-09: dopo la restituzione il cursore e' sul campo del codice");
+
+        // restituzione ripetuta: il prestito e' chiuso da un'altra postazione mentre questa lo ha davanti (409 vero)
+        sceltaUtente("DEMOUTE000000001", "Giulia Ferrari");
+        sceltaCopia(libera);
+        invioPrestito();
+        verifica(bannerTesto().startsWith("Prestito registrato"), "preparazione: il prestito e' registrato di nuovo");
+        tabFinoA("codice-restituzione", 8);
+        digita(libera);
+        tasto("Enter");
+        attendi("document.activeElement.id === 'registra-restituzione' && !document.activeElement.disabled");
+        valutaPromessa("Biblioteca.chiama('POST','/api/v1/prestiti/restituzioni',{codiceInventario:'" + libera + "'}).then(r => r.stato)");
+        tasto("Enter");
+        attendiBanner("già stata registrata");
+        verifica(testo("document.querySelector('#banner').className").contains("alert-warn"),
+                "S-09: restituzione gia' registrata: 409 NESSUN_PRESTITO_APERTO con un messaggio chiaro («" + bannerTesto() + "»)");
+        verifica(attivo().equals("codice-restituzione") && testo("document.querySelector('#scheda-prestito').className").contains("d-none"),
+                "S-09: la pagina riparte dal codice");
+
+        // codice sbagliato: 404 sotto il campo, il cursore resta
+        tabFinoA("codice-restituzione", 8);
+        digita(libera);
+        tasto("Enter");
+        attendi("document.querySelector('#codice-restituzione-errore')");
+        verifica(testo("document.querySelector('#codice-restituzione-errore').textContent").contains("non ha prestiti aperti"),
+                "S-09: copia senza prestito: messaggio sotto il campo («" + testo("document.querySelector('#codice-restituzione-errore').textContent") + "»)");
+        navigaA("/prestiti/registra");
+        attendi("document.activeElement.id === 'q-utente'");
+        sceltaUtente("DEMOUTE000000001", "Giulia Ferrari");
+        sceltaCopia("INV-999999");
+        attendi("document.querySelector('#codice-prestito-errore')");
+        verifica(testo("document.querySelector('#codice-prestito-errore').textContent").contains("Nessuna copia"), "S-09: copia inesistente: messaggio sotto il campo");
+        svuota("#q-utente");
+        digita("ZZZZZZZZ");
+        valuta("document.getElementById('q-utente').focus()");
+        tasto("Enter");
+        attendi("document.querySelector('#q-utente-errore')");
+        verifica(testo("document.querySelector('#q-utente-errore').textContent").contains("Nessun utente"), "S-09: utente inesistente: messaggio sotto il campo");
+        verifica(!testo("document.querySelector('#q-utente-errore').textContent").contains("ZZZZ") && !testo("document.querySelector('#banner').textContent").contains("ZZZZ"),
+                "S-09: il testo cercato non compare nei messaggi");
+        // piu' risultati: si sceglie con Tab e Invio
+        svuota("#q-utente");
+        digita("co");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#risultati-utente button').length > 1");
+        verifica(testo("document.activeElement.tagName").equals("BUTTON") && testo("document.querySelector('#risultati-utente').textContent").contains("CF …"),
+                "S-09: piu' utenti: il cursore va sul primo risultato, il codice fiscale e' mostrato solo nelle ultime 4 lettere");
+        verifica(!testo("document.querySelector('#risultati-utente').textContent").contains("@"), "S-09: l'email non compare nei risultati");
+        tasto("Enter");
+        attendi("document.activeElement.id === 'codice-prestito'");
+
+        // ---- dati veri: limite di 5, blocco per ritardo, tessera scaduta
+        sceltaUtente("DEMOUTE000000003", "Sara Romano");
+        verifica(testo("document.querySelector('#scheda-utente').textContent").contains("5 su 5"), "S-09: Sara ha 5 prestiti aperti: «5 su 5» nella scheda");
+        sceltaCopia(libera);
+        invioPrestito();
+        verifica(bannerTesto().contains("5 prestiti") && testo("document.querySelector('#banner').className").contains("alert-err"), "S-09: oltre il limite di 5, 409 LIMITE_PRESTITI_RAGGIUNTO («" + bannerTesto() + "»)");
+        verifica(testo("document.querySelector('#codice-prestito').value").equals(libera) && testo("document.querySelector('#scheda-utente').textContent").contains("Sara Romano"),
+                "S-09: dopo l'errore i dati inseriti restano");
+        svuota("#q-utente");
+        valuta("document.getElementById('q-utente').focus()");
+        sceltaUtente("DEMOUTE000000005", "Elena Ricci");
+        verifica(testo("document.querySelector('#scheda-utente').textContent").contains("Bloccato per ritardo"), "S-09: Elena e' segnata come bloccata per ritardo");
+        sceltaCopia(libera);
+        invioPrestito();
+        verifica(bannerTesto().contains("più di 15 giorni"), "S-09: utente bloccato per ritardo, 409 UTENTE_BLOCCATO_PER_RITARDO («" + bannerTesto() + "»)");
+        valuta("document.getElementById('q-utente').focus()");
+        sceltaUtente("DEMOUTE000000008", "Andrea Gallo");
+        sceltaCopia(libera);
+        invioPrestito();
+        verifica(bannerTesto().contains("Tessera scaduta"), "S-09: tessera scaduta, 409 TESSERA_NON_VALIDA («" + bannerTesto() + "»)");
+        schermata("s09-banco-errore-1280");
+
+        // ---- copia ritirata (dati dimostrativi: INV-000027)
+        valuta("document.getElementById('q-utente').focus()");
+        sceltaUtente("DEMOUTE000000001", "Giulia Ferrari");
+        sceltaCopia("INV-000027");
+        verifica(testo("document.querySelector('#scheda-copia').textContent").contains("Ritirata dal servizio"), "S-09: la scheda della copia dice «Ritirata dal servizio»");
+        invioPrestito();
+        verifica(bannerTesto().contains("ritirata"), "S-09: copia ritirata, 409 COPIA_RITIRATA («" + bannerTesto() + "»)");
+
+        // ---- conflitto vero: un'altra postazione prende la copia mentre questa pagina la ha davanti
+        valuta("document.getElementById('q-utente').focus()");
+        sceltaUtente("DEMOUTE000000002", "Marco Esposito");
+        sceltaCopia(libera);
+        int idGiulia = idUtente("DEMOUTE000000001");
+        Object preso = valutaPromessa("Biblioteca.chiama('POST','/api/v1/prestiti',{utenteId:" + idGiulia + ",codiceInventario:'" + libera + "'}).then(r => r.stato)");
+        verifica(((Number) preso).intValue() == 201, "preparazione: l'altra postazione registra il prestito (" + preso + ")");
+        invioPrestito();
+        verifica(bannerTesto().contains("già in prestito"), "S-09: copia presa nel frattempo, 409 COPIA_GIA_IN_PRESTITO («" + bannerTesto() + "»)");
+        valutaPromessa("Biblioteca.chiama('POST','/api/v1/prestiti/restituzioni',{codiceInventario:'" + libera + "'}).then(r => r.stato)");
+
+        // ---- conflitto di concorrenza vero: la riga dell'utente e' bloccata in MySQL per 9 secondi, il server aspetta 5 e risponde 409
+        navigaA("/prestiti/registra");
+        attendi("document.activeElement.id === 'q-utente'");
+        sceltaUtente("DEMOUTE000000002", "Marco Esposito");
+        sceltaCopia(libera);
+        Process blocco = mysql("START TRANSACTION; SELECT id FROM utente WHERE codice_fiscale = 'DEMOUTE000000002' FOR UPDATE; DO SLEEP(9); ROLLBACK;");
+        Thread.sleep(1500);
+        long inizio = System.currentTimeMillis();
+        valuta("document.getElementById('banner').textContent = ''");
+        tasto("Enter");
+        verifica(testo("document.querySelector('#registra-prestito').disabled").equals("true"), "S-09: mentre la richiesta aspetta il pulsante e' disabilitato");
+        attendi("document.querySelector('#banner').textContent.length > 0");
+        long secondi = (System.currentTimeMillis() - inizio) / 1000;
+        verifica(bannerTesto().contains("riprova") && testo("document.querySelector('#banner').className").contains("alert-err"),
+                "S-09: blocco vero, 409 CONFLITTO_DI_CONCORRENZA dopo " + secondi + " s («" + bannerTesto() + "»)");
+        verifica(secondi >= 4 && secondi <= 12, "S-09: l'attesa e' di circa 5 secondi (" + secondi + " s)");
+        verifica(testo("document.querySelector('#codice-prestito').value").equals(libera), "S-09: dopo il conflitto i dati restano");
+        blocco.waitFor(30, TimeUnit.SECONDS);
+        invioPrestito();
+        verifica(bannerTesto().startsWith("Prestito registrato"), "S-09: la stessa richiesta, riprovata dopo il rilascio, riesce");
+
+        // ---- ritiro della copia (danneggiato o smarrito) con la tastiera
+        tabFinoA("codice-restituzione", 8);
+        digita(libera);
+        tasto("Enter");
+        attendi("document.activeElement.id === 'registra-restituzione' && !document.activeElement.disabled");
+        tasto("MaiuscoleTab");
+        verifica(attivo().equals("ritira"), "S-09: con Maiuscole+Tab dal pulsante si arriva alla casella «danneggiato o smarrito»");
+        tasto("Spazio");
+        verifica(Boolean.TRUE.equals(valuta("document.getElementById('ritira').checked")), "S-09: la barra spaziatrice spunta la casella");
+        tasto("Tab");
+        tasto("Enter");
+        attendiBanner("Restituzione registrata");
+        verifica(bannerTesto().contains("ritirata dal servizio"), "S-09: restituzione con ritiro («" + bannerTesto() + "»)");
+        // 375 px con la schermata piena: utente trovato, copia trovata, restituzione pronta (V-25)
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/prestiti/registra");
+        attendi("document.activeElement.id === 'q-utente'");
+        sceltaUtente("DEMOUTE000000004", "Luca Colombo");
+        sceltaCopia(libera);
+        tabFinoA("codice-restituzione", 8);
+        digita("INV-000017");
+        tasto("Enter");
+        attendi("document.activeElement.id === 'registra-restituzione'");
+        senzaScorrimento("/prestiti/registra con utente, copia e prestito trovati");
+        schermata("s09-banco-pieno-375");
+        verifica(Boolean.TRUE.equals(valuta("Array.from(document.querySelectorAll('main a.btn, main button, main input:not([type=checkbox])')).filter(b => b.offsetParent !== null)"
+                + ".every(b => b.getBoundingClientRect().height >= 30)")), "S-09 a 375 px: campi e pulsanti alti almeno 30 px");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+
+        // ================================================================== S-10
+        navigaA("/prestiti");
+        attendi("document.querySelectorAll('#righe tr').length > 0");
+        paginaOk("S-10");
+        long aperti = conta("#righe tr");
+        verifica(aperti >= 8, "S-10: i prestiti aperti (" + aperti + ")");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Nei tempi") && testo("document.querySelector('#righe').textContent").contains("In ritardo di"),
+                "S-10: il ritardo e' scritto in parole");
+        clicca("#scheda-ritardo");
+        attendi("document.querySelectorAll('#righe tr').length > 0 && !document.querySelector('#righe').textContent.includes('Nei tempi')");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Elena Ricci") && testo("document.querySelector('#righe').textContent").contains("Utente bloccato"),
+                "S-10: solo i prestiti in ritardo, Elena risulta bloccata");
+        verifica(testo("document.querySelector('#scheda-ritardo').getAttribute('aria-selected')").equals("true"), "S-10: la scheda scelta e' segnata (aria-selected)");
+        schermata("s10-prestiti-1280");
+        senzaScorrimentoA375("/prestiti", false);
+
+        // ================================================================== S-11
+        navigaA("/prenotazioni/check-in");
+        attendi("document.querySelector('#giorno').value.length === 10");
+        paginaOk("S-11");
+        verifica(conta("#spazio option") >= 4, "S-11: l'elenco degli spazi per il filtro");
+        // un giorno con prenotazioni dei dati dimostrativi (futuro): i pulsanti sono disabilitati e dicono quando apriranno
+        String giorno = mysqlEsegui("SELECT DATE(MIN(inizio_fascia)) FROM prenotazione WHERE stato = 'CONFERMATA' AND inizio_fascia > NOW()");
+        verifica(giorno.matches("\\d{4}-\\d{2}-\\d{2}"), "preparazione: primo giorno con prenotazioni confermate: " + giorno);
+        impostaValore("#giorno", giorno);
+        clicca("#aggiorna");
+        attendi("document.querySelectorAll('#righe tr').length > 0");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Apre il "), "S-11: la situazione dice quando apre il check-in");
+        verifica(conta("#righe button:not([disabled])") == 0, "S-11: fuori dalla fascia i pulsanti sono disabilitati");
+        verifica(testo("document.querySelector('#righe button').getAttribute('aria-describedby')").startsWith("sit-"), "S-11: ogni pulsante e' collegato alla sua situazione");
+        schermata("s11-check-in-1280");
+        // server vero: il pulsante e' riabilitato dalla prova per arrivare al server, che rifiuta (check-in non ancora aperto)
+        long righePrima = conta("#righe tr");
+        valuta("document.querySelector('#righe button').disabled = false");
+        clicca("#righe button");
+        attendi("document.querySelector('#banner').textContent.length > 0");
+        verifica(bannerTesto().contains("dall'inizio della fascia"), "S-11: server vero, 409 CHECKIN_NON_ANCORA_APERTO («" + bannerTesto() + "»)");
+        attendi("document.querySelectorAll('#righe tr').length === " + righePrima);
+        verifica(true, "S-11: dopo il 409 l'elenco si ricarica");
+        // check-in vero nella finestra di 15 minuti, se l'ora lo permette
+        java.time.ZonedDateTime roma = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Rome"));
+        int h = roma.getHour();
+        if (h >= 9 && h <= 18 && roma.getMinute() <= 12 && roma.getDayOfWeek() != java.time.DayOfWeek.SUNDAY) {
+            mysqlEsegui("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) SELECT u.id, r.id, '"
+                    + roma.toLocalDate() + String.format(" %02d:00:00", h) + "', 'CONFERMATA', NOW() FROM utente u, risorsa r "
+                    + "WHERE u.codice_fiscale = 'DEMOUTE000000009' AND r.codice = 'S19'");
+            navigaA("/prenotazioni/check-in");
+            attendi("document.querySelectorAll('#righe tr').length > 0");
+            verifica(testo("document.querySelector('#righe').textContent").contains("ancora per"), "S-11: nella finestra: «" + testo("document.querySelector('#righe').textContent") + "»");
+            clicca("#righe button:not([disabled])");
+            attendiBanner("Check-in registrato");
+            verifica(conta("#righe button:not([disabled])") == 0, "S-11: check-in registrato con il server vero, la riga sparisce dall'elenco");
+        } else {
+            esiti.add("NOTA    S-11: check-in riuscito con dati veri NON verificato (serve un'ora tra i minuti 0 e 12 di una fascia, dalle 9 alle 18; sono le " + roma.toLocalTime().withNano(0) + ")");
+        }
+        // fascia scaduta (ora precedente) se l'orario lo permette: il server risponde CHECKIN_SCADUTO oppure, se il job l'ha gia' chiusa, PRENOTAZIONE_NON_CONFERMATA
+        if (h >= 10 && h <= 18 && roma.getDayOfWeek() != java.time.DayOfWeek.SUNDAY) {
+            mysqlEsegui("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) SELECT u.id, r.id, '"
+                    + roma.toLocalDate() + String.format(" %02d:00:00", h - 1) + "', 'CONFERMATA', NOW() FROM utente u, risorsa r "
+                    + "WHERE u.codice_fiscale = 'DEMOUTE000000010' AND r.codice = 'S20'");
+            navigaA("/prenotazioni/check-in");
+            attendi("document.querySelector('#giorno').value.length === 10");
+            if (conta("#righe tr") > 0 && testo("document.querySelector('#righe').textContent").contains("Scaduto")) {
+                valuta("Array.from(document.querySelectorAll('#righe button')).forEach(b => b.disabled = false)");
+                clicca("#righe button");
+                attendi("document.querySelector('#banner').textContent.length > 0");
+                verifica(bannerTesto().contains("scaduto") || bannerTesto().contains("non è più confermata"),
+                        "S-11: fascia scaduta, il server rifiuta («" + bannerTesto() + "»)");
+            } else {
+                esiti.add("NOTA    S-11: check-in oltre i 15 minuti NON verificato (la prenotazione e' gia' stata chiusa dal job prima del caricamento)");
+            }
+        }
+        senzaScorrimentoA375("/prenotazioni/check-in", false);
+
+        // ================================================================== S-12
+        navigaA("/utenti");
+        attendi("document.activeElement !== null");
+        paginaOk("S-12");
+        scrivi("#q", "r");
+        clicca("#cerca");
+        attendi("document.querySelector('#q-errore')");
+        verifica(!testo("document.querySelector('#q-errore').textContent").isEmpty(), "S-12: meno di 2 caratteri, 400 sotto il campo («" + testo("document.querySelector('#q-errore').textContent") + "»)");
+        svuota("#q");
+        scrivi("#q", "ric");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#righe tr').length > 0");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Elena Ricci"), "S-12: la ricerca per cognome trova Elena Ricci");
+        verifica(!testo("document.querySelector('#righe').textContent").contains("@") && testo("document.querySelector('#righe').textContent").contains("…0005"),
+                "S-12: l'elenco mostra solo ultime 4 del codice fiscale e nessuna email");
+        verifica(testo("location.search").isEmpty() && !testo("location.href").toLowerCase().contains("ric"), "S-12: il testo cercato non e' nell'indirizzo della pagina");
+        verifica(testo("document.querySelector('#conteggio').getAttribute('aria-live')").equals("polite"), "S-12: il numero dei risultati e' annunciato");
+        svuota("#q");
+        scrivi("#q", "qqqqqqqq");
+        tasto("Enter");
+        attendi("document.querySelector('#conteggio').textContent === 'Nessun utente trovato'");
+        verifica(true, "S-12: nessun risultato: «Nessun utente trovato»");
+        svuota("#q");
+        scrivi("#q", "DEMOUTE000000008");
+        tasto("Enter");
+        attendi("document.querySelector('#righe').textContent.includes('Andrea')");
+        clicca("#righe button");
+        attendi("!document.querySelector('#scheda').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#s-nome').textContent").equals("Andrea Gallo") && testo("document.querySelector('#t-stato').textContent").startsWith("Scaduta il "),
+                "S-12: scheda di Andrea Gallo, tessera scaduta");
+        verifica(testo("document.querySelector('#t-anteprima').textContent").contains("Anteprima della nuova scadenza"), "S-12: anteprima della nuova scadenza (C-07)");
+        String anteprima = testo("document.querySelector('#t-anteprima').textContent").replaceAll(".*scadenza: (\\d\\d/\\d\\d/\\d{4}).*", "$1");
+        verifica(testo("location.href").contains("/utenti") && !testo("location.href").contains("DEMOUTE"), "S-12: l'indirizzo non contiene dati personali");
+        schermata("s12-utenti-1280");
+        clicca("#t-azione button");
+        attendi("document.querySelector('#t-azione').textContent.includes('Rinnovare la tessera?')");
+        long p0 = numero("window.__post");
+        valuta("(() => { const b = Array.from(document.querySelectorAll('#t-azione button'))[0]; b.click(); b.click(); })()");
+        attendiBanner("Tessera rinnovata");
+        verifica(numero("window.__post") - p0 == 1, "S-12: doppio clic su «Sì, rinnova», una sola richiesta");
+        verifica(bannerTesto().contains(anteprima), "S-12: la nuova scadenza vera (" + bannerTesto() + ") coincide con l'anteprima (" + anteprima + ")");
+        verifica(testo("document.querySelector('#t-stato').textContent").startsWith("Valida fino al"), "S-12: la scheda mostra la tessera rinnovata");
+        // attivazione: Chiara Bruno (in attesa)
+        svuota("#q");
+        scrivi("#q", "DEMOUTE000000007");
+        tasto("Enter");
+        attendi("document.querySelector('#righe').textContent.includes('Chiara')");
+        clicca("#righe button");
+        attendi("document.querySelector('#s-nome').textContent === 'Chiara Bruno'");
+        verifica(testo("document.querySelector('#t-stato').textContent").equals("In attesa di attivazione") && testo("document.querySelector('#t-azione button').textContent").equals("Attiva la tessera"),
+                "S-12: tessera in attesa: pulsante «Attiva la tessera»");
+        clicca("#t-azione button");
+        attendi("document.querySelector('#t-azione').textContent.includes('Attivare la tessera?')");
+        clicca("#t-azione button");
+        attendiBanner("Tessera attivata");
+        verifica(testo("document.querySelector('#t-stato').textContent").startsWith("Valida fino al"), "S-12: tessera attivata");
+        // conflitto vero: un'altra postazione attiva la tessera di Paolo Greco mentre la scheda e' aperta
+        svuota("#q");
+        scrivi("#q", "DEMOUTE000000006");
+        tasto("Enter");
+        attendi("document.querySelector('#righe').textContent.includes('Paolo')");
+        clicca("#righe button");
+        attendi("document.querySelector('#s-nome').textContent === 'Paolo Greco'");
+        int idPaolo = idUtente("DEMOUTE000000006");
+        clicca("#t-azione button");
+        attendi("document.querySelector('#t-azione').textContent.includes('Attivare la tessera?')");
+        valutaPromessa("Biblioteca.chiama('POST','/api/v1/utenti/" + idPaolo + "/tessera/attivazione').then(r => r.stato)");
+        clicca("#t-azione button");
+        attendiBanner("già attiva");
+        verifica(true, "S-12: tessera gia' attivata da altri, 409 TESSERA_GIA_ATTIVA («" + bannerTesto() + "»)");
+        attendi("document.querySelector('#t-stato').textContent.startsWith('Valida')");
+        verifica(true, "S-12: dopo il 409 la scheda si rilegge e mostra la tessera valida");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/utenti");
+        scrivi("#q", "co");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#righe tr').length > 1");
+        clicca("#righe button");
+        attendi("!document.querySelector('#scheda').classList.contains('d-none')");
+        Thread.sleep(500);
+        senzaScorrimento("/utenti con elenco e scheda aperti");
+        schermata("s12-utenti-pieno-375");
+        verifica(Boolean.TRUE.equals(valuta("Array.from(document.querySelectorAll('main a.btn, main button, main input:not([type=checkbox])')).filter(b => b.offsetParent !== null)"
+                + ".every(b => b.getBoundingClientRect().height >= 30)")), "S-12 a 375 px: campi e pulsanti alti almeno 30 px");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+
+        // ================================================================== S-13: correzioni 1 e 2, password provvisoria
+        navigaA("/utenti/nuovo");
+        paginaOk("S-13");
+        // correzione 1: un 400 con un nome di elenco non rompe la pagina e il messaggio compare nell'avviso
+        valuta("sessionStorage.setItem('forza','errore400-elenco')");
+        scrivi("#nome", "Prova");
+        clicca("#invia");
+        attendi("document.querySelector('#banner').textContent.length > 0");
+        verifica(bannerTesto().contains("Indica almeno un autore."), "correzione 1: il campo «autoreIds[0]» non esiste, il messaggio e' nell'avviso («" + bannerTesto() + "»)");
+        verifica(testo("document.querySelector('#nome').classList.contains('is-invalid')").equals("true")
+                && testo("document.querySelector('#nome-errore').textContent").contains("obbligatorio"), "correzione 1: l'altro campo ha il suo messaggio");
+        valuta("sessionStorage.removeItem('forza')");
+        // correzione 2: el() accetta solo proprieta' note e collegamenti interni
+        String esitoEl = String.valueOf(valuta("(() => { const prova = f => { try { f(); return 'ok'; } catch (e) { return 'errore'; } };"
+                + " return [prova(() => Biblioteca.el('a', { href: 'https://esterno.example' })), prova(() => Biblioteca.el('a', { href: '//esterno.example' })),"
+                + " prova(() => Biblioteca.el('div', { innerHTML: '<b>x</b>' })), prova(() => Biblioteca.el('div', { attr: { onclick: 'x()' } })),"
+                + " prova(() => Biblioteca.el('a', { href: 'javascript:alert(1)' })), prova(() => Biblioteca.el('a', { href: '/catalogo/1' })),"
+                + " prova(() => Biblioteca.el('a', { href: '12' })), prova(() => Biblioteca.el('div', { classe: 'x', testo: '<b>y</b>' }))].join(','); })()"));
+        verifica(esitoEl.equals("errore,errore,errore,errore,errore,ok,ok,ok"), "correzione 2: el() rifiuta href esterni, innerHTML e on...: " + esitoEl);
+
+        // 400 reale: campi vuoti e dati non validi
+        navigaA("/utenti/nuovo");
+        clicca("#invia");
+        attendi("document.querySelector('#nome').classList.contains('is-invalid')");
+        verifica(conta("#form-utente .is-invalid") >= 4, "S-13: campi mancanti, i messaggi sono sotto i campi (" + conta("#form-utente .is-invalid") + ")");
+        // registrazione
+        scrivi("#nome", "Luisa");
+        scrivi("#cognome", "Verdi");
+        impostaValore("#dataNascita", "1991-05-17");
+        scrivi("#codiceFiscale", "vrdlsu91e57f205x");
+        scrivi("#email", "luisa.verdi@utenti.example");
+        long p1 = numero("window.__post");
+        valuta("(() => { const f = document.getElementById('form-utente'); f.requestSubmit(); f.requestSubmit(); })()");
+        attendi("!document.querySelector('#esito').classList.contains('d-none')");
+        verifica(numero("window.__post") - p1 == 1, "S-13: doppio invio, una sola richiesta");
+        String password = testo("document.querySelector('#password-provvisoria').textContent");
+        verifica(password.length() >= 8, "S-13: la password provvisoria e' mostrata nella pagina (lunghezza " + password.length() + ")");
+        verifica(attivo().equals("password-provvisoria"), "S-13: il cursore va sulla password (si legge con il lettore di schermo)");
+        verifica(testo("document.querySelector('#esito').textContent").contains("non verrà più mostrata"), "S-13: avviso che non verra' piu' mostrata");
+        verifica(testo("document.querySelector('#esito-tessera').textContent").startsWith("Tessera attiva"), "S-13: tessera attiva");
+        verifica(testo("document.querySelector('#form-utente').elements.nome.value").isEmpty(), "S-13: il modulo e' svuotato");
+        // la password non e' in nessun posto fuori dal riquadro
+        Object fuori = valuta("(() => { const p = document.getElementById('password-provvisoria').textContent;"
+                + " const posti = [location.href, document.cookie, JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.title,"
+                + " performance.getEntriesByType('resource').map(e => e.name).join(' '), document.getElementById('banner').textContent,"
+                + " document.getElementById('annunci') ? document.getElementById('annunci').textContent : ''];"
+                + " return posti.filter(x => x.indexOf(p) >= 0).length; })()");
+        verifica(((Number) fuori).intValue() == 0, "S-13: la password non e' nell'indirizzo, nei cookie, negli storage, nelle richieste, nel titolo ne' negli annunci");
+        verifica(Boolean.TRUE.equals(valuta("(() => { const t = document.body.innerText; const p = document.getElementById('password-provvisoria').textContent;"
+                + " return t.split(p).length - 1 === 1; })()")), "S-13: compare una sola volta nella pagina");
+        schermata("s13-utente-registrato-1280");
+        // conflitto: stesso codice fiscale
+        scrivi("#nome", "Luisa");
+        scrivi("#cognome", "Verdi");
+        impostaValore("#dataNascita", "1991-05-17");
+        scrivi("#codiceFiscale", "VRDLSU91E57F205X");
+        scrivi("#email", "altra.email@utenti.example");
+        clicca("#invia");
+        attendi("document.querySelector('#banner').textContent.length > 0");
+        verifica(bannerTesto().contains("codice fiscale") && !bannerTesto().contains("VRDLSU") && !testo("document.querySelector('#codiceFiscale-errore').textContent").contains("VRDLSU"),
+                "S-13: codice fiscale gia' registrato, 409 senza il dato nel messaggio («" + bannerTesto() + "»)");
+        verifica(!testo("document.querySelector('#suggerimento').className").contains("d-none"), "S-13: suggerimento di cercare l'utente");
+        verifica(testo("document.querySelector('#password-provvisoria').textContent").isEmpty(), "S-13: un nuovo invio ha gia' svuotato la password di prima");
+        // registrare un altro utente svuota la password precedente
+        svuota("#codiceFiscale");
+        scrivi("#codiceFiscale", "BNCMRA90A41H501Z");
+        svuota("#email");
+        scrivi("#email", "mara.bianchi@utenti.example");
+        svuota("#nome");
+        scrivi("#nome", "Mara");
+        svuota("#cognome");
+        scrivi("#cognome", "Bianchi");
+        clicca("#invia");
+        attendi("!document.querySelector('#esito').classList.contains('d-none') && document.querySelector('#password-provvisoria').textContent.length > 0");
+        String password2 = testo("document.querySelector('#password-provvisoria').textContent");
+        verifica(!password2.equals(password), "S-13: un secondo utente ha una password diversa");
+        verifica(!testo("document.body.innerText").contains(password), "S-13: la password del primo utente non e' piu' nel DOM");
+        // lasciare la pagina e tornare indietro con il browser: la password non c'e' piu' (anche se la pagina viene dalla memoria)
+        navigaA("/utenti");
+        valuta("history.back()");
+        attendiPercorso("/utenti/nuovo");
+        Thread.sleep(800);
+        verifica(!testo("document.body.innerText").contains(password2), "S-13: tornando indietro con il browser la password non riappare");
+        // correzione dei dati
+        navigaA("/utenti/nuovo?id=" + idUtente("BNCMRA90A41H501Z"));
+        attendi("document.querySelector('#cognome').value === 'Bianchi'");
+        verifica(testo("document.querySelector('#titolo-pagina').textContent").startsWith("Correggi"), "S-13: con ?id= il modulo e' precompilato e serve a correggere");
+        svuota("#cognome");
+        scrivi("#cognome", "Bianchini");
+        clicca("#invia");
+        attendi("document.querySelector('#banner').textContent.includes('Dati corretti')");
+        verifica(testo("document.querySelector('#blocco-password').className").contains("d-none"), "S-13: nella correzione non c'e' nessuna password");
+        senzaScorrimentoA375("/utenti/nuovo", false);
+
+        // il nuovo utente entra con la password provvisoria (che resta solo in questa variabile) e deve cambiarla subito
+        esci();
+        // la password sta solo in questa variabile: non viene stampata ne' scritta
+        navigaA("/accesso");
+        scrivi("#email", "mara.bianchi@utenti.example");
+        scrivi("#password", password2);
+        clicca("#form-accesso button[type=submit]");
+        attendiPercorso("/password");
+        verifica(true, "S-13: l'accesso con la password provvisoria porta al cambio password obbligatorio");
+
+        verifica(richiesteEsterne.isEmpty(), "nessuna richiesta a indirizzi diversi da localhost" + (richiesteEsterne.isEmpty() ? "" : ": " + richiesteEsterne));
+        List<String> erroriVeri = new ArrayList<>();
+        for (String e : erroriConsole) {
+            if (!e.contains("Failed to load resource")) {
+                erroriVeri.add(e);
+            }
+        }
+        verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
+    }
+
+    /** Apre la pagina a 375 px e controlla lo scorrimento orizzontale; con «schermata» salva anche l'immagine. */
+    static void senzaScorrimentoA375(String percorso, boolean schermata) throws Exception {
+        String ritorno = testo("location.pathname + location.search");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA(percorso);
+        Thread.sleep(900);
+        senzaScorrimento(percorso);
+        if (schermata) {
+            schermata(percorso.replace("/", "_").substring(1) + "-375");
+        }
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
     }
 
     /** Passo 3.7: S-17 nel browser vero (EP-51...EP-57 chiamati dal JavaScript, grafici SVG, periodo, 375 px). */
