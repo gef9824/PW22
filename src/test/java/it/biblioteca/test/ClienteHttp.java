@@ -53,6 +53,17 @@ public class ClienteHttp {
         return this;
     }
 
+    /**
+     * Un cliente gia' "entrato" con un token emesso direttamente (senza passare dall'accesso e dal suo BCrypt): serve ai
+     * test di concorrenza con molti utenti. Il cookie XSRF-TOKEN vale quanto l'intestazione che il cliente rinvia.
+     */
+    public static ClienteHttp conToken(MockMvc mvc, String token) {
+        ClienteHttp c = new ClienteHttp(mvc);
+        c.impostaCookie(COOKIE_TOKEN, token);
+        c.impostaCookie(COOKIE_XSRF, "xsrf-di-prova");
+        return c;
+    }
+
     public String cookie(String nome) {
         return cookie.get(nome);
     }

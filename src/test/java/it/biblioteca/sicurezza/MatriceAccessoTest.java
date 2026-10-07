@@ -26,7 +26,7 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-36): ogni endpoint per ciascuno dei
+ * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-50): ogni endpoint per ciascuno dei
  * cinque attori, con l'esito atteso <b>Sì</b> (la chiamata supera i controlli di accesso e arriva alla validazione o al
  * servizio, qualunque ne sia l'esito), <b>401</b> ({@code NON_AUTENTICATO}) o <b>403</b> ({@code ACCESSO_NEGATO}).
  * I casi sono generati dalla tabella sotto, che e' la copia della matrice. Gli endpoint dei moduli successivi
@@ -81,7 +81,21 @@ class MatriceAccessoTest {
             new Riga("EP-33", "GET", "/prestiti/aperti?codiceInventario=NON-ESISTE", null, "401", "403", S, S, "403"),
             new Riga("EP-34", "POST", "/prestiti/restituzioni", "{}", "401", "403", S, S, "403"),
             new Riga("EP-35", "GET", "/prestiti", null, "401", "403", S, S, "403"),
-            new Riga("EP-36", "GET", "/me/prestiti", null, "401", S, "403", "403", "403"));
+            new Riga("EP-36", "GET", "/me/prestiti", null, "401", S, "403", "403", "403"),
+            new Riga("EP-37", "GET", "/spazi", null, S, S, S, S, S),
+            new Riga("EP-38", "GET", "/disponibilita/fasce?spazioId=9999&data=2030-01-07", null, S, S, S, S, S),
+            new Riga("EP-39", "GET", "/disponibilita/risorse?spazioId=9999&inizioFascia=2030-01-07T10:00:00", null, S, S, S, S, S),
+            new Riga("EP-40", "POST", "/prenotazioni", "{}", "401", S, "403", "403", "403"),
+            new Riga("EP-41", "GET", "/me/prenotazioni", null, "401", S, "403", "403", "403"),
+            new Riga("EP-42", "POST", "/prenotazioni/9999/annullamento", null, "401", S, "403", "403", "403"),
+            new Riga("EP-43", "GET", "/prenotazioni?data=2030-01-07", null, "401", "403", S, S, "403"),
+            new Riga("EP-44", "POST", "/prenotazioni/9999/check-in", null, "401", "403", S, S, "403"),
+            new Riga("EP-45", "POST", "/spazi", "{}", "401", "403", "403", "403", S),
+            new Riga("EP-46", "PUT", "/spazi/9999", "{}", "401", "403", "403", "403", S),
+            new Riga("EP-47", "POST", "/spazi/9999/risorse", "{}", "401", "403", "403", "403", S),
+            new Riga("EP-48", "PUT", "/risorse/9999", "{}", "401", "403", "403", "403", S),
+            new Riga("EP-49", "POST", "/risorse/9999/disattivazione", null, "401", "403", "403", "403", S),
+            new Riga("EP-50", "POST", "/risorse/9999/attivazione", null, "401", "403", "403", "403", S));
 
     private static final Map<Attore, String> ACCOUNT = new EnumMap<>(Map.of(
             Attore.UTENTE, "giulia.ferrari@utenti.example",
@@ -138,7 +152,7 @@ class MatriceAccessoTest {
         };
         int stato = r.getResponse().getStatus();
         String corpo = r.getResponse().getContentAsString();
-        String codice = corpo.contains("\"codice\"") ? JsonPath.read(corpo, "$.codice") : "";
+        String codice = corpo.startsWith("{") && corpo.contains("\"codice\"") ? JsonPath.read(corpo, "$.codice") : "";
 
         switch (atteso) {
             case "401" -> {
@@ -183,10 +197,10 @@ class MatriceAccessoTest {
 
     @org.junit.jupiter.api.Test
     void laTabellaCopreGliEndpointImplementatiPerCinqueAttori() {
-        assertThat(MATRICE).hasSize(36);
+        assertThat(MATRICE).hasSize(50);
         assertThat(MATRICE).allSatisfy(r -> assertThat(r.esiti()).hasSize(5));
         long negate = MATRICE.stream().flatMap(r -> Stream.of(r.esiti())).filter(e -> !e.equals(S)).count();
-        // celle negate per EP-01…EP-36 secondo 2.4 §2.4.6: 36 × 5 = 180 celle, 108 negate (401 o 403)
-        assertThat(negate).isEqualTo(108);
+        // celle negate per EP-01…EP-50 secondo 2.4 §2.4.6: 50 × 5 = 250 celle, 150 negate (401 o 403)
+        assertThat(negate).isEqualTo(150);
     }
 }
