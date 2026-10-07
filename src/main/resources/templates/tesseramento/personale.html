@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Personale e ruoli – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Personale e ruoli</h1>
+  <p class="page-sub">Gli account di chi lavora in biblioteca. I ruoli valgono dal prossimo accesso della persona.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <form id="form-ricerca" class="card card-body mb-3" novalidate>
+    <label class="form-label" for="q">Cerca nel personale</label>
+    <div class="input-group">
+      <input class="form-control" id="q" name="q" type="search" maxlength="254" autocomplete="off" aria-describedby="q-aiuto">
+      <button class="btn btn-primary" type="submit" id="cerca">Cerca</button>
+    </div>
+    <div class="form-text" id="q-aiuto">Codice fiscale, email o inizio del cognome. Vuoto: tutto il personale.</div>
+  </form>
+
+  <p id="conteggio" class="fw-semibold" aria-live="polite"></p>
+  <table class="table table-cards align-middle">
+    <caption class="visually-hidden">Account del personale</caption>
+    <thead><tr><th scope="col">Nome</th><th scope="col">Ruoli</th><th scope="col">Stato</th><th scope="col">Azioni</th></tr></thead>
+    <tbody id="righe"></tbody>
+  </table>
+  <p id="vuoto" class="d-none">Nessun account trovato.</p>
+  <button type="button" class="btn btn-outline-primary d-none mb-4" id="altri">Mostra altri</button>
+
+  <div class="row g-4 mt-1">
+    <div class="col-12 col-lg-6">
+      <form id="form-account" class="card card-body" novalidate aria-labelledby="t-nuovo">
+        <h2 class="h5" id="t-nuovo">Nuovo account</h2>
+        <div class="mb-3">
+          <label class="form-label req" for="nome">Nome</label>
+          <input class="form-control" id="nome" name="nome" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="cognome">Cognome</label>
+          <input class="form-control" id="cognome" name="cognome" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="dataNascita">Data di nascita</label>
+          <input class="form-control" id="dataNascita" name="dataNascita" type="date" autocomplete="off">
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="codiceFiscale">Codice fiscale</label>
+          <input class="form-control" id="codiceFiscale" name="codiceFiscale" type="text" maxlength="16" autocomplete="off">
+        </div>
+        <div class="mb-3">
+          <label class="form-label req" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" maxlength="254" autocomplete="off">
+        </div>
+        <fieldset class="mb-3" id="ruoli" aria-describedby="ruoli-aiuto">
+          <legend class="form-label req fs-6">Ruoli</legend>
+          <div id="scelta-ruoli"></div>
+          <div class="form-text" id="ruoli-aiuto">Almeno un ruolo di servizio. «Utente» si può aggiungere se la persona prende anche libri o prenota.</div>
+        </fieldset>
+        <div><button class="btn btn-primary" type="submit" id="crea">Crea l'account</button></div>
+      </form>
+    </div>
+    <div class="col-12 col-lg-6">
+      <section id="esito" class="card card-body d-none" aria-labelledby="t-esito" tabindex="-1">
+        <h2 class="h5" id="t-esito">Account creato</h2>
+        <p class="mb-3" id="esito-nome"></p>
+        <div id="blocco-password">
+          <p class="mb-1 fw-semibold">Password provvisoria</p>
+          <p class="fs-4 font-monospace mb-1" id="password-provvisoria" tabindex="-1"></p>
+          <p class="alert alert-warn">Comunicala di persona alla persona interessata: <strong>non verrà più mostrata</strong> e non si può recuperare.
+            Al primo accesso dovrà cambiarla. La tessera, se serve, la attiva un operatore.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="nascondi-password">Ho annotato la password: nascondila</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/personale.js}"></script>
+</body>
+</html>

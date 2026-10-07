@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Titoli e copie – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Titoli e copie</h1>
+  <p class="page-sub">Cerca un titolo da modificare oppure inseriscine uno nuovo; poi gestisci le sue copie.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <form id="form-ricerca" class="card card-body mb-3" novalidate>
+        <label class="form-label" for="q">Cerca il titolo da modificare</label>
+        <div class="input-group">
+          <input class="form-control" id="q" name="q" type="search" maxlength="200" autocomplete="off">
+          <button class="btn btn-outline-primary" type="submit" id="cerca">Cerca</button>
+        </div>
+      </form>
+      <ul id="risultati" class="list-unstyled d-grid gap-2 mb-3" aria-label="Titoli trovati"></ul>
+      <p id="nessun-titolo" class="d-none">Nessun titolo trovato.</p>
+      <p><button type="button" class="btn btn-primary" id="nuovo">Nuovo titolo</button></p>
+
+      <form id="form-autore" class="card card-body mb-3" novalidate aria-labelledby="t-autore">
+        <h2 class="h6" id="t-autore">Crea un autore mancante</h2>
+        <div class="mb-2">
+          <label class="form-label req" for="autore-cognome">Cognome</label>
+          <input class="form-control" id="autore-cognome" name="cognome" type="text" maxlength="80" autocomplete="off">
+        </div>
+        <div class="mb-2">
+          <label class="form-label" for="autore-nome">Nome</label>
+          <input class="form-control" id="autore-nome" name="nome" type="text" maxlength="80" autocomplete="off">
+        </div>
+        <button class="btn btn-outline-primary" type="submit" id="crea-autore">Crea l'autore</button>
+      </form>
+
+      <form id="form-genere" class="card card-body" novalidate aria-labelledby="t-genere">
+        <h2 class="h6" id="t-genere">Crea un genere mancante</h2>
+        <div class="mb-2">
+          <label class="form-label req" for="genere-nome">Nome del genere</label>
+          <input class="form-control" id="genere-nome" name="nome" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <button class="btn btn-outline-primary" type="submit" id="crea-genere">Crea il genere</button>
+      </form>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <form id="form-titolo" class="card card-body mb-3" novalidate aria-labelledby="t-titolo">
+        <h2 class="h5" id="t-titolo">Nuovo titolo</h2>
+        <div class="mb-3">
+          <label class="form-label req" for="titolo">Titolo</label>
+          <input class="form-control" id="titolo" name="titolo" type="text" maxlength="255" autocomplete="off">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="isbn">ISBN</label>
+            <input class="form-control" id="isbn" name="isbn" type="text" inputmode="numeric" maxlength="13" autocomplete="off"
+                   aria-describedby="isbn-aiuto">
+            <div class="form-text" id="isbn-aiuto">13 cifre, senza trattini. Si può lasciare vuoto.</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="annoPubblicazione">Anno di pubblicazione</label>
+            <input class="form-control" id="annoPubblicazione" name="annoPubblicazione" type="number" min="1450" max="2100" autocomplete="off">
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="editore">Editore</label>
+            <input class="form-control" id="editore" name="editore" type="text" maxlength="120" autocomplete="off">
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label req" for="genereId">Genere</label>
+            <select class="form-select" id="genereId" name="genereId"></select>
+          </div>
+        </div>
+
+        <fieldset class="mb-3" id="autoreIds" aria-describedby="autori-aiuto">
+          <legend class="form-label req fs-6">Autori</legend>
+          <ul id="autori-scelti" class="list-inline mb-2" aria-label="Autori scelti"></ul>
+          <p class="form-text" id="autori-aiuto">Cerca per cognome (almeno 2 lettere) e aggiungi uno o più autori.</p>
+          <label class="form-label" for="autore-q">Cerca un autore</label>
+          <div class="input-group mb-2">
+            <input class="form-control" id="autore-q" type="search" maxlength="80" autocomplete="off">
+            <button class="btn btn-outline-primary" type="button" id="cerca-autore">Cerca</button>
+          </div>
+          <ul id="autori-trovati" class="list-unstyled d-grid gap-1 mb-0" aria-label="Autori trovati"></ul>
+        </fieldset>
+
+        <div>
+          <button class="btn btn-primary" type="submit" id="salva">Salva il titolo</button>
+        </div>
+      </form>
+
+      <section id="copie" class="card card-body d-none" aria-labelledby="t-copie">
+        <h2 class="h5" id="t-copie">Le copie</h2>
+        <table class="table table-cards align-middle">
+          <caption class="visually-hidden">Copie del titolo</caption>
+          <thead><tr><th scope="col">Codice</th><th scope="col">Stato</th><th scope="col">Azione</th></tr></thead>
+          <tbody id="righe-copie"></tbody>
+        </table>
+        <p id="nessuna-copia" class="d-none">Questo titolo non ha ancora copie.</p>
+        <form id="form-copia" class="mt-2" novalidate>
+          <label class="form-label" for="codice-copia">Aggiungi una copia: codice di inventario</label>
+          <div class="input-group">
+            <input class="form-control" id="codice-copia" name="codiceInventario" type="text" maxlength="20" autocomplete="off"
+                   aria-describedby="codice-copia-aiuto">
+            <button class="btn btn-outline-primary" type="submit" id="aggiungi-copia">Aggiungi la copia</button>
+          </div>
+          <div class="form-text" id="codice-copia-aiuto">Da 1 a 20 caratteri tra lettere, cifre e trattino.</div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/gestione-titoli.js}"></script>
+</body>
+</html>

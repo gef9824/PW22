@@ -110,6 +110,24 @@ public class PageController {
         return "tesseramento/utente-nuovo";
     }
 
+    /** S-14: titoli e copie (bibliotecario). */
+    @GetMapping("/titoli/gestione")
+    public String gestioneTitoli() {
+        return "catalogo/gestione";
+    }
+
+    /** S-15: gestione degli spazi (amministratore). */
+    @GetMapping("/spazi/gestione")
+    public String gestioneSpazi() {
+        return "prenotazioni/gestione-spazi";
+    }
+
+    /** S-16: personale e ruoli (amministratore). */
+    @GetMapping("/personale")
+    public String personale() {
+        return "tesseramento/personale";
+    }
+
     /** S-17: dashboard amministrativa (solo AMMINISTRATORE, deciso da {@code RegoleDiAccesso}). */
     @GetMapping("/dashboard")
     public String dashboard() {

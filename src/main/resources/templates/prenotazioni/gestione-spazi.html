@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Gestione degli spazi – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Gestione degli spazi</h1>
+  <p class="page-sub">Spazi, posti e sale. Chiudere un posto non annulla le prenotazioni già confermate: la pagina dice quante restano.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <form id="form-spazio" class="card card-body mb-4" novalidate aria-labelledby="t-nuovo-spazio">
+    <h2 class="h5" id="t-nuovo-spazio">Nuovo spazio</h2>
+    <div class="row g-3 align-items-start">
+      <div class="col-12 col-md-5">
+        <label class="form-label req" for="spazio-nome">Nome</label>
+        <input class="form-control" id="spazio-nome" name="nome" type="text" maxlength="60" autocomplete="off">
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label req" for="spazio-tipo">Tipo</label>
+        <select class="form-select" id="spazio-tipo" name="tipo" aria-describedby="spazio-tipo-aiuto">
+          <option value="SALA_LETTURA">Sala lettura (posti singoli)</option>
+          <option value="SALA_STUDIO">Sala studio (posti singoli)</option>
+          <option value="SALA_GRUPPI">Sala per gruppi (una sala intera)</option>
+        </select>
+        <div class="form-text" id="spazio-tipo-aiuto">Il tipo non si cambia dopo.</div>
+      </div>
+      <div class="col-12 col-md-3 d-grid pt-md-4">
+        <button class="btn btn-primary mt-md-1" type="submit" id="crea-spazio">Crea lo spazio</button>
+      </div>
+    </div>
+  </form>
+
+  <section id="spazi" aria-label="Gli spazi"></section>
+</main>
+<script th:src="@{/js/gestione-spazi.js}"></script>
+</body>
+</html>

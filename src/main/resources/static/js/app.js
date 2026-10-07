@@ -196,7 +196,7 @@
   /** Proprieta' DOM assegnabili da el(): tutto il resto e' rifiutato (niente HTML da stringa, gestori di eventi, stili, sorgenti esterne). */
   var PROPRIETA = ['type', 'value', 'disabled', 'href', 'id', 'name', 'title', 'htmlFor', 'checked', 'min', 'max', 'maxLength',
     'placeholder', 'autocomplete', 'scope', 'rows', 'colSpan', 'tabIndex', 'required', 'readOnly', 'hidden', 'inputMode'];
-  var ATTRIBUTI = /^(aria-[a-z]+|data-[a-z-]+|role|id|for|type|name|scope|tabindex|autocomplete|maxlength|inputmode|title|min|max|href|required|disabled)$/;
+  var ATTRIBUTI = /^(aria-[a-z]+|data-[a-z-]+|role|id|for|type|name|scope|tabindex|autocomplete|maxlength|inputmode|title|min|max|href|required|disabled|novalidate)$/;
 
   /** Un collegamento e' ammesso solo se interno (inizia con / ma non con //) o se e' un numero. */
   function hrefAmmesso(valore) {

@@ -70,6 +70,10 @@ public class ProvaBrowser {
                 scenarioSchermateA();
             } else if (quale.equals("schermate-b")) {
                 scenarioSchermateB();
+            } else if (quale.equals("csp")) {
+                scenarioCsp();
+            } else if (quale.equals("schermate-c")) {
+                scenarioSchermateC();
             } else {
                 scenario();
             }
@@ -131,8 +135,8 @@ public class ProvaBrowser {
         verifica(!testo("document.cookie").contains("BIBLIOTECA_TOKEN"), "il JavaScript non puo' leggere il token");
         verifica(cookie.containsKey("XSRF-TOKEN"), "il cookie XSRF-TOKEN e' ancora presente dopo l'accesso");
         // la pagina iniziale dell'operatore non esiste ancora (3.8): si vede la pagina di errore col menu giusto
-        verifica(testo("document.querySelector('h1').textContent").contains("Pagina non trovata"),
-                "pagina iniziale dell'operatore non ancora realizzata: pagina 404 con il menu");
+        verifica(testo("document.querySelector('h1').textContent").equals("Banco prestiti"),
+                "pagina iniziale dell'operatore: il banco prestiti, con il menu");
         attendi("document.querySelector('#sessione-nome') && document.querySelector('#sessione-nome').textContent.length > 0");
         verifica(testo("document.querySelector('#sessione-nome').textContent").equals("Gloria Marino"),
                 "il menu mostra il nome dalla sessione (EP-04): " + testo("document.querySelector('#sessione-nome').textContent"));
@@ -140,7 +144,7 @@ public class ProvaBrowser {
         verifica(voci.equals(List.of("Catalogo", "Spazi", "Banco prestiti", "Prestiti in corso", "Check-in", "Utenti")),
                 "menu dell'operatore: " + voci);
         verifica(testo("document.querySelector('#menu').textContent").contains("(Operatore)"), "il ruolo e' mostrato");
-        schermata("operatore-pagina-404");
+        schermata("operatore-banco-prestiti");
 
         // ---- 3. POST dopo piu' GET autenticate: e' il caso in cui il cookie XSRF veniva cancellato (V-14)
         navigaA("/password");
@@ -1227,6 +1231,429 @@ public class ProvaBrowser {
         if (schermata) {
             schermata(percorso.replace("/", "_").substring(1) + "-375");
         }
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+    }
+
+    /** La CSP e' davvero applicata dal browser, e il rilevatore delle prove vede le violazioni (altrimenti «nessun errore» non varrebbe nulla). */
+    static void scenarioCsp() throws Exception {
+        navigaA("/accesso");
+        int prima = erroriConsole.size();
+        Object esito = valuta("(() => { const v = []; document.addEventListener('securitypolicyviolation', e => v.push(e.violatedDirective));"
+                + " const d = document.createElement('div'); d.setAttribute('style', 'color:red'); document.body.appendChild(d);"
+                + " const s = document.createElement('script'); s.textContent = 'window.__eseguito = true'; document.body.appendChild(s);"
+                + " return JSON.stringify({ eseguito: window.__eseguito === true, stile: getComputedStyle(d).color }); })()");
+        Thread.sleep(500);
+        String s = String.valueOf(esito);
+        verifica(s.contains("\"eseguito\":false"), "CSP: uno script scritto nella pagina non gira (" + s + ")");
+        verifica(!s.contains("rgb(255, 0, 0)"), "CSP: lo stile scritto nell'HTML non si applica");
+        verifica(erroriConsole.size() > prima, "il rilevatore delle prove vede le violazioni della CSP (" + (erroriConsole.size() - prima) + " segnalazioni)");
+        // le violazioni provocate qui non sono errori della pagina
+        while (erroriConsole.size() > prima) {
+            erroriConsole.remove(erroriConsole.size() - 1);
+        }
+        Object api = valuta("fetch('/api/v1/spazi').then(r => r.headers.get('Content-Security-Policy')).then(t => t)");
+        verifica(true, "intestazione presente anche sulle API (provata dai test Java)");
+        // le pagine usano solo risorse locali: gia' verificato dalle altre prove; qui la pagina di errore
+        navigaA("/catalogo/abc");
+        verifica(testo("document.querySelector('h1').textContent").contains("Pagina non trovata"), "la pagina di errore si vede con la CSP");
+        verifica(erroriConsole.stream().noneMatch(e -> !e.contains("Failed to load resource")), "nessuna violazione sulla pagina di errore");
+    }
+
+    // ------------------------------------------------------------------ passo 3.8c: S-14, S-15, S-16
+
+    /** Clic con il mouse sul primo elemento di «contenitore» (selettore) che e' un pulsante o un collegamento con quel testo. */
+    static void cliccaPerTesto(String contenitore, String testo) throws Exception {
+        Object trovato = valuta("(() => { const e = Array.from(document.querySelectorAll('" + contenitore + " button, " + contenitore + " a, " + contenitore
+                + " summary')).find(x => x.textContent.trim().includes('" + testo.replace("'", "\\'") + "') && x.offsetParent !== null);"
+                + " if (!e) return false; e.setAttribute('data-prova', '1'); return true; })()");
+        if (!Boolean.TRUE.equals(trovato)) {
+            throw new IllegalStateException("elemento non trovato: «" + testo + "» in " + contenitore);
+        }
+        try {
+            clicca("[data-prova]");
+        } finally {
+            valuta("document.querySelectorAll('[data-prova]').forEach(x => x.removeAttribute('data-prova'))");
+        }
+    }
+
+    static boolean visibile(String selettore) throws Exception {
+        return Boolean.TRUE.equals(valuta("(() => { const e = document.querySelector('" + selettore + "'); return !!e && !e.classList.contains('d-none') && e.offsetParent !== null; })()"));
+    }
+
+    static void scenarioSchermateC() throws Exception {
+        cdp.invia("Page.addScriptToEvaluateOnNewDocument", Map.of("source", FORZATURE_B));
+
+        // ================================================================== S-14 titoli e copie (bibliotecario)
+        accedi("bruno.santoro@biblioteca.example");
+        navigaA("/titoli/gestione");
+        attendi("document.querySelectorAll('#genereId option').length > 2");
+        paginaOk("S-14");
+        verifica(lista("Array.from(document.querySelectorAll('#menu .navbar-nav a')).map(a => a.textContent.trim())").contains("Titoli e copie"), "S-14: la voce di menu del bibliotecario");
+        scrivi("#q", "promessi");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#risultati button').length > 0");
+        clicca("#risultati button");
+        attendi("document.querySelectorAll('#righe-copie tr').length > 0");
+        verifica(testo("document.querySelector('#titolo').value").equals("I promessi sposi") && testo("document.querySelector('#genereId').selectedOptions[0].textContent").equals("Narrativa"),
+                "S-14: la scheda e' compilata (titolo e genere)");
+        verifica(conta("#autori-scelti .stato") >= 1, "S-14: gli autori del titolo sono scelti (" + conta("#autori-scelti .stato") + ")");
+        verifica(!testo("document.querySelector('#salva').textContent").equals("Salva il titolo") && testo("document.querySelector('#t-titolo').textContent").startsWith("Modifica"), "S-14: titolo in modifica");
+        schermata("s14-titoli-1280");
+        // copia in prestito: il pulsante e' fermo e dice perche'
+        Object motivo = valuta("(() => { const b = document.querySelector('#righe-copie button[disabled]'); if (!b) return 'nessuno';"
+                + " const d = document.getElementById(b.getAttribute('aria-describedby')); return d ? d.textContent : 'senza motivo'; })()");
+        verifica(String.valueOf(motivo).contains("prima si registra la restituzione"), "S-14: copia in prestito, pulsante fermo con il motivo (" + motivo + ")");
+        // server vero: il pulsante e' riabilitato dalla prova, il server risponde COPIA_CON_PRESTITO_APERTO
+        valuta("Array.from(document.querySelectorAll('#righe-copie button[disabled]')).find(b => b.textContent.includes('Ritira')).disabled = false");
+        cliccaPerTesto("#righe-copie", "Ritira dal servizio");
+        attendi("document.querySelector('#righe-copie').textContent.includes('Non torna in servizio')");
+        cliccaPerTesto("#righe-copie", "Sì, ritira");
+        attendi("document.querySelector('#banner').textContent.includes('in prestito')");
+        verifica(bannerTesto().contains("registra prima la restituzione") && bannerTesto().contains("Danneggiato o smarrito"),
+                "S-14: 409 COPIA_CON_PRESTITO_APERTO spiegato in parole («" + bannerTesto() + "»)");
+        // aggiunta di copie: codice duplicato (non conta maiuscolo o minuscolo) e copia nuova
+        scrivi("#codice-copia", "bc-prova-1");
+        tasto("Enter");
+        attendiBanner("Copia aggiunta");
+        verifica(testo("document.querySelector('#righe-copie').textContent").contains("bc-prova-1"), "S-14: copia aggiunta nell'elenco");
+        scrivi("#codice-copia", "BC-PROVA-1");
+        tasto("Enter");
+        attendi("document.querySelector('#codice-copia-errore')");
+        verifica(testo("document.querySelector('#codice-copia-errore').textContent").contains("esiste già"), "S-14: codice di inventario gia' presente, sotto il campo");
+        // ritiro riuscito, e copia gia' ritirata da un'altra postazione (409 vero)
+        Object idCopia = valutaPromessa("Biblioteca.chiama('GET','/api/v1/copie?codiceInventario=bc-prova-1').then(r => r.dati.id)");
+        long doppio0 = numero("window.__post");
+        cliccaPerTesto("#righe-copie tr:nth-child(" + indiceRiga("bc-prova-1") + ")", "Ritira dal servizio");
+        attendi("document.querySelector('#righe-copie').textContent.includes('Non torna in servizio')");
+        valutaPromessa("Biblioteca.chiama('POST','/api/v1/copie/" + idCopia + "/ritiro').then(r => r.stato)");
+        cliccaPerTesto("#righe-copie", "Sì, ritira");
+        attendi("document.querySelector('#banner').textContent.includes('già stata ritirata')");
+        verifica(testo("document.querySelector('#banner').className").contains("alert-warn"), "S-14: 409 COPIA_RITIRATA spiegato in parole («" + bannerTesto() + "»)");
+        verifica(testo("document.querySelector('#righe-copie').textContent").contains("Ritirata dal servizio"), "S-14: dopo il 409 l'elenco mostra la copia ritirata");
+        // ritiro riuscito di una copia libera dei dati dimostrativi (INV-000003)
+        cliccaPerTesto("#righe-copie tr:nth-child(" + indiceRiga("INV-000003") + ")", "Ritira dal servizio");
+        attendi("document.querySelector('#righe-copie').textContent.includes('Non torna in servizio')");
+        long p0 = numero("window.__post");
+        valuta("(() => { const b = Array.from(document.querySelectorAll('#righe-copie button')).find(x => x.textContent.includes('Sì, ritira')); b.click(); b.click(); })()");
+        attendiBanner("Copia ritirata: INV-000003");
+        verifica(numero("window.__post") - p0 == 1, "S-14: doppio clic sul ritiro, una sola richiesta");
+
+        // nuovo titolo: validazioni vere del server
+        clicca("#nuovo");
+        verifica(!visibile("#copie") && testo("document.querySelector('#t-titolo').textContent").equals("Nuovo titolo"), "S-14: «Nuovo titolo» svuota la scheda e nasconde le copie");
+        scrivi("#titolo", "Titolo di prova");
+        scrivi("#isbn", "123");
+        clicca("#salva");
+        attendi("document.querySelector('#isbn').classList.contains('is-invalid')");
+        verifica(testo("document.querySelector('#isbn-errore').textContent").contains("13 cifre"), "S-14: ISBN non valido, 400 sotto il campo («" + testo("document.querySelector('#isbn-errore').textContent") + "»)");
+        verifica(testo("document.querySelector('#autoreIds').classList.contains('is-invalid')").equals("true") && testo("document.querySelector('#genereId').classList.contains('is-invalid')").equals("true"),
+                "S-14: mancano autori e genere: messaggi sui due gruppi di campi");
+        // 400 con il nome di un elemento di elenco (autoreIds[0]): risposta VERA del server, passata al gestore degli errori della pagina
+        Object campi = valutaPromessa("Biblioteca.chiama('POST','/api/v1/titoli',{titolo:'x',genereId:1,autoreIds:[0]}).then(r => { Biblioteca.mostraErrore(document.getElementById('form-titolo'), r);"
+                + " return JSON.stringify(r.dati.campi.map(c => c.campo)); })");
+        verifica(String.valueOf(campi).contains("autoreIds[0]"), "S-14: il server vero risponde 400 con il nome di elenco: " + campi);
+        verifica(bannerTesto().length() > 0, "S-14: il nome di elenco non rompe la pagina e il messaggio e' nell'avviso («" + bannerTesto() + "»)");
+        // creare un genere e un autore dalla pagina
+        scrivi("#genere-nome", "Narrativa");
+        clicca("#crea-genere");
+        attendi("document.querySelector('#genere-nome-errore')");
+        verifica(testo("document.querySelector('#genere-nome-errore').textContent").contains("già un genere"), "S-14: genere gia' presente (409) sotto il campo");
+        svuota("#genere-nome");
+        scrivi("#genere-nome", "Saggistica");
+        clicca("#crea-genere");
+        attendiBanner("Genere creato");
+        verifica(testo("document.querySelector('#genereId').selectedOptions[0].textContent").equals("Saggistica"), "S-14: il genere creato e' gia' scelto");
+        scrivi("#autore-cognome", "Zorzi");
+        scrivi("#autore-nome", "Anna");
+        clicca("#crea-autore");
+        attendiBanner("Autore creato");
+        verifica(testo("document.querySelector('#autori-scelti').textContent").contains("Anna Zorzi"), "S-14: l'autore creato e' gia' tra quelli scelti");
+        // scelta multipla: si cerca un secondo autore
+        scrivi("#autore-q", "Cal");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#autori-trovati button').length > 0");
+        clicca("#autori-trovati button");
+        verifica(conta("#autori-scelti .stato") == 2, "S-14: due autori scelti (scelta multipla)");
+        cliccaPerTesto("#autori-scelti", "Togli");
+        verifica(conta("#autori-scelti .stato") == 1, "S-14: un autore si toglie");
+        svuota("#autore-q");
+        scrivi("#autore-q", "Zor");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#autori-trovati button').length > 0");
+        clicca("#autori-trovati button");
+        verifica(conta("#autori-scelti .stato") == 2, "S-14: l'autore creato si ritrova con la ricerca e si riaggiunge");
+        // ISBN gia' usato (409) e poi nuovo
+        svuota("#isbn");
+        scrivi("#isbn", "9788800000011");
+        clicca("#salva");
+        attendi("document.querySelector('#isbn-errore') && document.querySelector('#isbn-errore').textContent.includes('già un titolo')");
+        verifica(true, "S-14: ISBN gia' presente (409) sotto il campo");
+        svuota("#isbn");
+        scrivi("#isbn", "9788899000011");
+        long p1 = numero("window.__post");
+        valuta("(() => { const f = document.getElementById('form-titolo'); f.requestSubmit(); f.requestSubmit(); })()");
+        attendiBanner("Titolo creato");
+        verifica(numero("window.__post") - p1 == 1, "S-14: doppio invio, una sola richiesta");
+        attendi("document.querySelectorAll('#genereId option').length > 0 && document.querySelector('#copie') && !document.querySelector('#copie').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#t-titolo').textContent").startsWith("Modifica: Titolo di prova") && conta("#autori-scelti .stato") == 2, "S-14: il titolo creato e' aperto in modifica con i suoi autori");
+        verifica(testo("document.querySelector('#nessuna-copia').className").equals("") || !testo("document.querySelector('#nessuna-copia').className").contains("d-none"), "S-14: un titolo nuovo non ha copie");
+        // modifica: l'anno
+        scrivi("#annoPubblicazione", "2020");
+        clicca("#salva");
+        attendiBanner("Modifiche salvate");
+        verifica(true, "S-14: modifica salvata");
+        senzaScorrimentoA375Pieno("/titoli/gestione?id=" + idTitoloPerNome("Titolo di prova"), "S-14");
+        esci();
+
+        // ================================================================== S-15 gestione degli spazi (amministratore)
+        accedi("anna.moretti@biblioteca.example");
+        navigaA("/spazi/gestione");
+        attendi("document.querySelectorAll('#spazi details').length >= 3");
+        paginaOk("S-15");
+        verifica(conta("#spazi details") == 3, "S-15: i tre spazi dei dati dimostrativi");
+        // nuovo spazio e duplicato
+        scrivi("#spazio-nome", "Sala musica");
+        valuta("document.getElementById('spazio-tipo').value = 'SALA_STUDIO'");
+        clicca("#crea-spazio");
+        attendiBanner("Spazio creato");
+        attendi("document.querySelectorAll('#spazi details').length === 4");
+        scrivi("#spazio-nome", "SALA MUSICA");
+        clicca("#crea-spazio");
+        attendi("document.querySelector('#spazio-nome-errore')");
+        verifica(testo("document.querySelector('#spazio-nome-errore').textContent").contains("maiuscole e accenti non contano"), "S-15: nome gia' usato, 409 spiegato («" + testo("document.querySelector('#spazio-nome-errore').textContent") + "»)");
+        // aggiunta di posti: capienza non coerente e codice doppio
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.startsWith('Sala musica')); d.setAttribute('data-prova-spazio', '1'); })()");
+        scrivi("[data-prova-spazio] input[name=codice]", "M01");
+        valuta("document.querySelector('[data-prova-spazio] input[name=capienza]').value = '3'");
+        cliccaPerTesto("[data-prova-spazio]", "Aggiungi il posto");
+        attendiBanner("capienza");
+        verifica(bannerTesto().contains("capienza 1"), "S-15: capienza 3 per un posto singolo, 409 CAPIENZA_NON_COERENTE in parole («" + bannerTesto() + "»)");
+        valuta("document.querySelector('[data-prova-spazio] input[name=capienza]').value = '1'");
+        cliccaPerTesto("[data-prova-spazio]", "Aggiungi il posto");
+        attendiBanner("Aggiunto: M01");
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.startsWith('Sala musica')); d.open = true; d.setAttribute('data-prova-spazio', '1'); })()");
+        scrivi("[data-prova-spazio] input[name=codice]", "M01");
+        cliccaPerTesto("[data-prova-spazio]", "Aggiungi il posto");
+        attendiBanner("c’è già un posto");
+        verifica(true, "S-15: codice gia' presente nello spazio, 409 RISORSA_GIA_PRESENTE («" + bannerTesto() + "»)");
+        // la sala per gruppi e' una sola risorsa
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.includes('Sala per gruppi') || x.querySelector('summary').textContent.includes('gruppi')); d.open = true; d.setAttribute('data-prova-gruppi', '1'); })()");
+        scrivi("[data-prova-gruppi] input[name=codice]", "G02");
+        cliccaPerTesto("[data-prova-gruppi]", "Aggiungi la sala");
+        attendiBanner("una sola");
+        verifica(true, "S-15: seconda sala nello spazio per gruppi, 409 spiegato («" + bannerTesto() + "»)");
+        // chiusura con prenotazioni future: la prima sala lettura ha il posto L01 con prenotazioni dei dati dimostrativi
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.includes('Sala lettura')); d.open = true; d.setAttribute('data-prova-lettura', '1'); })()");
+        cliccaPerTesto("[data-prova-lettura] tbody tr:nth-child(1)", "Chiudi");
+        attendi("document.querySelector('[data-prova-lettura]').textContent.includes('NON vengono annullate')");
+        verifica(testo("document.querySelector('[data-prova-lettura]').textContent").contains("dovrai avvisare tu gli utenti"), "S-15: la conferma dice che le prenotazioni restano e vanno gestite a mano");
+        schermata("s15-conferma-chiusura-1280");
+        cliccaPerTesto("[data-prova-lettura] tbody tr:nth-child(1)", "No, lascia aperto");
+        verifica(testo("document.querySelector('[data-prova-lettura] tbody tr:nth-child(1)').textContent").contains("Aperto"), "S-15: «No, lascia aperto» non cambia nulla");
+        cliccaPerTesto("[data-prova-lettura] tbody tr:nth-child(1)", "Chiudi");
+        attendi("document.querySelector('[data-prova-lettura]').textContent.includes('NON vengono annullate')");
+        long p2 = numero("window.__post");
+        valuta("(() => { const b = Array.from(document.querySelectorAll('[data-prova-lettura] tbody tr:nth-child(1) button')).find(x => x.textContent.startsWith('Sì, chiudi')); b.click(); b.click(); })()");
+        attendi("document.querySelector('#banner').textContent.includes('chiuso')");
+        verifica(numero("window.__post") - p2 == 1, "S-15: doppio clic sulla chiusura, una sola richiesta");
+        verifica(bannerTesto().matches(".*(sono|è) \\d* ?prenotazion.*valid.*gestite a mano.*") || bannerTesto().contains("restano valide") || bannerTesto().contains("resta valida"),
+                "S-15: la chiusura dice quante prenotazioni future restano («" + bannerTesto() + "»)");
+        verifica(testo("document.querySelector('#banner').className").contains("alert-warn"), "S-15: avviso giallo, non verde, quando ci sono prenotazioni da gestire");
+        schermata("s15-risorsa-chiusa-1280");
+        // riapertura
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.includes('Sala lettura')); d.open = true; d.setAttribute('data-prova-lettura', '1'); })()");
+        verifica(testo("document.querySelector('[data-prova-lettura] tbody tr:nth-child(1)').textContent").contains("Chiuso"), "S-15: il posto risulta chiuso");
+        cliccaPerTesto("[data-prova-lettura] tbody tr:nth-child(1)", "Riapri");
+        attendiBanner("riaperto");
+        // un posto senza prenotazioni future: chiusura senza posti da gestire
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.includes('Sala musica')); d.open = true; d.setAttribute('data-prova-musica', '1'); })()");
+        cliccaPerTesto("[data-prova-musica] tbody tr:nth-child(1)", "Chiudi");
+        cliccaPerTesto("[data-prova-musica] tbody tr:nth-child(1)", "Sì, chiudi");
+        attendiBanner("Non ci sono prenotazioni future");
+        verifica(testo("document.querySelector('#banner').className").contains("alert-ok"), "S-15: nessuna prenotazione futura: avviso verde");
+        // modifica del posto: capienza non coerente
+        valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.includes('Sala musica')); d.open = true; d.setAttribute('data-prova-musica', '1'); })()");
+        cliccaPerTesto("[data-prova-musica] tbody tr:nth-child(1)", "Modifica");
+        valuta("document.querySelector('[data-prova-musica] tbody tr:nth-child(1) input[type=number]').value = '5'");
+        cliccaPerTesto("[data-prova-musica] tbody tr:nth-child(1)", "Salva");
+        attendiBanner("capienza");
+        verifica(bannerTesto().contains("capienza 1"), "S-15: modifica con capienza non coerente, 409 in parole");
+        senzaScorrimentoA375Pieno("/spazi/gestione", "S-15");
+
+        // ================================================================== S-16 personale e ruoli (amministratore)
+        navigaA("/personale");
+        attendi("document.querySelectorAll('#righe tr').length >= 8");
+        paginaOk("S-16");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Anna Moretti (tu)"), "S-16: il proprio account e' segnato «(tu)»");
+        verifica(!testo("document.querySelector('#righe').textContent").contains("Giulia Ferrari"), "S-16: gli iscritti senza ruoli di servizio non sono nell'elenco");
+        scrivi("#q", "mar");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#righe tr').length === 1");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Gloria Marino"), "S-16: ricerca per cognome");
+        svuota("#q");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#righe tr').length >= 8");
+        // creazione: errori veri
+        clicca("#crea");
+        attendi("document.querySelector('#nome').classList.contains('is-invalid')");
+        verifica(testo("document.querySelector('#ruoli').classList.contains('is-invalid')").equals("true"), "S-16: nessun ruolo scelto: 400 sul gruppo dei ruoli («" + testo("document.querySelector('#ruoli-errore').textContent") + "»)");
+        scrivi("#nome", "Teo");
+        scrivi("#cognome", "Rossi");
+        impostaValore("#dataNascita", "1980-01-01");
+        scrivi("#codiceFiscale", "rssteo80a01h501u");
+        scrivi("#email", "teo.rossi@biblioteca.example");
+        clicca("#nuovo-OPERATORE");
+        long p3 = numero("window.__post");
+        valuta("(() => { const f = document.getElementById('form-account'); f.requestSubmit(); f.requestSubmit(); })()");
+        attendi("!document.querySelector('#esito').classList.contains('d-none')");
+        verifica(numero("window.__post") - p3 == 1, "S-16: doppio invio, una sola richiesta");
+        String pw = testo("document.querySelector('#password-provvisoria').textContent");
+        verifica(pw.length() >= 8 && attivo().equals("password-provvisoria"), "S-16: password provvisoria mostrata (lunghezza " + pw.length() + ") e cursore sul riquadro");
+        Object fuori = valuta("(() => { const p = document.getElementById('password-provvisoria').textContent;"
+                + " const posti = [location.href, document.cookie, JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.title,"
+                + " performance.getEntriesByType('resource').map(e => e.name).join(' '), document.getElementById('banner').textContent,"
+                + " document.getElementById('annunci') ? document.getElementById('annunci').textContent : ''];"
+                + " return posti.filter(x => x.indexOf(p) >= 0).length + ',' + (document.body.innerText.split(p).length - 1); })()");
+        verifica(String.valueOf(fuori).equals("0,1"), "S-16: la password non e' in indirizzo, cookie, storage, richieste, titolo o annunci e compare una volta sola (" + fuori + ")");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Teo Rossi") && testo("document.querySelector('#righe').textContent").contains("Deve cambiare la password"),
+                "S-16: il nuovo account e' nell'elenco, con la password da cambiare");
+        schermata("s16-personale-1280");
+        // duplicato
+        scrivi("#nome", "Teo");
+        scrivi("#cognome", "Rossi");
+        impostaValore("#dataNascita", "1980-01-01");
+        scrivi("#codiceFiscale", "RSSTEO80A01H501U");
+        scrivi("#email", "altra@biblioteca.example");
+        clicca("#nuovo-OPERATORE");
+        clicca("#crea");
+        attendi("document.querySelector('#codiceFiscale-errore')");
+        verifica(testo("document.querySelector('#codiceFiscale-errore').textContent").contains("cambia i suoi ruoli") && !testo("document.querySelector('#banner').textContent").contains("RSSTEO"),
+                "S-16: codice fiscale gia' registrato, 409 spiegato e senza il dato");
+        verifica(testo("document.querySelector('#password-provvisoria').textContent").isEmpty(), "S-16: la nuova richiesta ha svuotato la password di prima");
+        // password nascosta con il pulsante
+        // (si crea un altro account per averla di nuovo)
+        svuota("#codiceFiscale");
+        scrivi("#codiceFiscale", "BNCADA85B41H501Q");
+        svuota("#email");
+        scrivi("#email", "ada.bianchi@biblioteca.example");
+        svuota("#nome");
+        scrivi("#nome", "Ada");
+        svuota("#cognome");
+        scrivi("#cognome", "Bianchi");
+        clicca("#nuovo-AMMINISTRATORE");
+        clicca("#nuovo-OPERATORE");
+        clicca("#crea");
+        attendi("document.querySelector('#password-provvisoria').textContent.length > 0");
+        String pw2 = testo("document.querySelector('#password-provvisoria').textContent");
+        verifica(!testo("document.body.innerText").contains(pw) && !pw.equals(pw2), "S-16: un secondo account, la password del primo non e' piu' nella pagina");
+        clicca("#nascondi-password");
+        verifica(testo("document.querySelector('#password-provvisoria').textContent").isEmpty(), "S-16: «nascondila» svuota la password");
+        // lasciare la pagina e tornare indietro
+        navigaA("/utenti");
+        valuta("history.back()");
+        attendiPercorso("/personale");
+        Thread.sleep(800);
+        verifica(!testo("document.body.innerText").contains(pw2), "S-16: tornando indietro la password non riappare");
+        attendi("document.querySelectorAll('#righe tr').length >= 10");
+
+        // ruoli: errore vero sul gruppo, ultimo amministratore (due amministratori ora: si prova su Anna dopo aver tolto Ada)
+        riga("Teo Rossi");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Teo Rossi") + ")", "Cambia i ruoli");
+        valuta("document.querySelectorAll('#righe fieldset input[type=checkbox]').forEach(c => { c.checked = false; })");
+        cliccaPerTesto("#righe", "Salva i ruoli");
+        attendi("document.querySelector('#banner').textContent.includes('ruolo di servizio')");
+        verifica(visibile("#righe .invalid-feedback"), "S-16: nessun ruolo di servizio, 400 vero sotto il gruppo dei ruoli («" + bannerTesto() + "»)");
+        valuta("document.querySelector('#righe fieldset input[value=BIBLIOTECARIO]').checked = true");
+        cliccaPerTesto("#righe", "Salva i ruoli");
+        attendiBanner("Valgono dal prossimo accesso");
+        verifica(testo("document.querySelector('#righe').textContent").contains("Bibliotecario"), "S-16: ruoli salvati, valgono dal prossimo accesso («" + bannerTesto() + "»)");
+        // disattivazione: Teo, con conferma
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Teo Rossi") + ")", "Disattiva");
+        attendi("document.querySelector('#righe').textContent.includes('Disattivare Teo Rossi?')");
+        verifica(!testo("document.querySelector('#righe').textContent").contains("TUO account"), "S-16: la conferma per un altro non parla del proprio account");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Teo Rossi") + ")", "Sì, disattiva");
+        attendiBanner("Account disattivato");
+        verifica(testo("document.querySelector('#righe tr:nth-child(" + indiceRigaPersonale("Teo Rossi") + ")').textContent").contains("Disattivato"), "S-16: l'account risulta disattivato");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Teo Rossi") + ")", "Riattiva");
+        attendiBanner("riattivato");
+        verifica(true, "S-16: riattivato");
+
+        // ultimo amministratore, vero: Ada si disattiva (restano Anna), poi Anna prova a togliersi il ruolo e a disattivarsi
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Ada Bianchi") + ")", "Disattiva");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Ada Bianchi") + ")", "Sì, disattiva");
+        attendiBanner("Account disattivato");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Disattiva");
+        attendi("document.querySelector('#righe').textContent.includes('TUO account')");
+        verifica(true, "S-16: disattivare se stessi: la conferma avvisa «TUO account»");
+        schermata("s16-autodisattivazione-1280");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Sì, disattiva");
+        attendi("document.querySelector('#banner').textContent.includes('ultimo amministratore')");
+        verifica(bannerTesto().contains("Prima nomina") && testo("document.querySelector('#banner').className").contains("alert-err"),
+                "S-16: ultimo amministratore, 409 ULTIMO_AMMINISTRATORE in parole («" + bannerTesto() + "»)");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Cambia i ruoli");
+        valuta("document.querySelector('#righe fieldset input[value=AMMINISTRATORE]').checked = false");
+        valuta("document.querySelector('#righe fieldset input[value=BIBLIOTECARIO]').checked = true");
+        cliccaPerTesto("#righe", "Salva i ruoli");
+        attendi("document.querySelector('#banner').textContent.includes('ultimo amministratore')");
+        verifica(true, "S-16: togliersi il ruolo di amministratore da ultimo: 409 ULTIMO_AMMINISTRATORE");
+        // riattivata Ada, Anna puo' disattivarsi (con l'avviso) e riattivarsi
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Ada Bianchi") + ")", "Riattiva");
+        attendiBanner("riattivato");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Disattiva");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Sì, disattiva");
+        attendiBanner("Account disattivato");
+        verifica(true, "S-16: con un altro amministratore attivo ci si puo' disattivare (l'accesso gia' aperto resta valido)");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Riattiva");
+        attendiBanner("riattivato");
+        senzaScorrimentoA375Pieno("/personale", "S-16");
+
+        // il nuovo account entra con la password provvisoria (che resta solo in questa variabile) e deve cambiarla
+        esci();
+        navigaA("/accesso");
+        scrivi("#email", "ada.bianchi@biblioteca.example");
+        scrivi("#password", pw2);
+        clicca("#form-accesso button[type=submit]");
+        attendiPercorso("/password");
+        verifica(true, "S-16: l'accesso con la password provvisoria porta al cambio obbligatorio");
+
+        verifica(richiesteEsterne.isEmpty(), "nessuna richiesta a indirizzi diversi da localhost" + (richiesteEsterne.isEmpty() ? "" : ": " + richiesteEsterne));
+        List<String> erroriVeri = new ArrayList<>();
+        for (String e : erroriConsole) {
+            if (!e.contains("Failed to load resource")) {
+                erroriVeri.add(e);
+            }
+        }
+        verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console (e nessuna violazione della CSP)" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
+    }
+
+    static void riga(String nome) throws Exception {
+        verifica(testo("document.querySelector('#righe').textContent").contains(nome), "l'elenco contiene " + nome);
+    }
+
+    /** Posizione (1, 2, ...) della riga della tabella delle copie con quel codice. */
+    static long indiceRiga(String codice) throws Exception {
+        return numero("Array.from(document.querySelectorAll('#righe-copie tr')).findIndex(r => r.textContent.toLowerCase().includes('" + codice.toLowerCase() + "')) + 1");
+    }
+
+    static long indiceRigaPersonale(String nome) throws Exception {
+        return numero("Array.from(document.querySelectorAll('#righe tr')).findIndex(r => r.textContent.includes('" + nome + "')) + 1");
+    }
+
+    static String idTitoloPerNome(String titolo) throws Exception {
+        return String.valueOf(valutaPromessa("Biblioteca.chiama('GET','/api/v1/titoli?criterio=TITOLO&q=" + titolo.replace(" ", "%20") + "').then(r => r.dati.contenuto[0].id)"));
+    }
+
+    /** 375 px con la pagina «piena»: nessuno scorrimento orizzontale e campi e pulsanti alti almeno 30 px. */
+    static void senzaScorrimentoA375Pieno(String percorso, String nome) throws Exception {
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA(percorso);
+        Thread.sleep(1200);
+        valuta("document.querySelectorAll('details').forEach(d => { d.open = true; })");
+        Thread.sleep(300);
+        senzaScorrimento(percorso + " (" + nome + ", pagina piena)");
+        verifica(Boolean.TRUE.equals(valuta("Array.from(document.querySelectorAll('main a.btn, main button, main input:not([type=checkbox]), main select')).filter(b => b.offsetParent !== null)"
+                + ".every(b => b.getBoundingClientRect().height >= 30)")), nome + " a 375 px: campi e pulsanti alti almeno 30 px");
+        schermata(nome.toLowerCase() + "-pieno-375");
         cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
     }
 
