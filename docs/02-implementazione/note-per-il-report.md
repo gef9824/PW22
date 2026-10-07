@@ -49,6 +49,11 @@ Documento di lavoro, aggiornato a ogni passo della Fase 3. Raccoglie ciò che se
 | Il banco prestiti è provato con testo inserito e Invio emulati dal browser, non con un lettore di codici fisico: un lettore configurato per aggiungere Tab o altro al posto di Invio non è provato. Nessuna prova con un lettore di schermo | RNF-07 | 3.8b |
 | In S-11 la scritta «ancora per N minuti» usa l'ora del server letta dall'intestazione `Date` (precisione di un secondo, scarto massimo di un secondo): un check-in a cavallo del limite può essere rifiutato dal server anche se la pagina lo mostra ancora aperto; la pagina mostra il messaggio del server e ricarica | RB-19 | 3.8b |
 | Nel banco prestiti l'elenco dei risultati mostra al massimo 10 utenti: con più risultati si chiede di scrivere più lettere. Gli account senza il ruolo UTENTE non si trovano (decisione 3.3) | decisione 3.8b | 3.8b |
+| S-15 non può dire quante prenotazioni future restano **prima** di chiudere un posto: il numero arriva dalla risposta della chiusura (EP-49). La conferma lo dice solo in generale. Non esiste una schermata per annullarle in blocco (G-11) | G-11, API-15 | 3.8c |
+| Disattivare il proprio account è ammesso se resta un altro amministratore attivo (2.4 non prevede un errore apposta): la pagina avverte, ma l'accesso già aperto resta valido fino alla scadenza del token (8 ore) | A-05 | 3.8c |
+| Non si modificano né si cancellano gli autori e i generi dalla pagina (solo creazione); un titolo non si cancella (M-07); un titolo si trova per parole del titolo e non per autore o ISBN dalla pagina S-14 | 2.4 EP-23…EP-27 | 3.8c |
+| La Content-Security-Policy ammette `img-src data:` solo per le icone che Bootstrap scrive nel suo CSS (barra di navigazione, campi non validi): nessun `unsafe-inline`, nessun `unsafe-eval`. `eval` non si è potuto provare nel browser perché la prova valuta il codice con i protocolli di debug, che lo esentano: la sua assenza dalla politica è provata dal test Java | RNF-02 | 3.8c |
+
 
 
 | I grafici sono SVG fatti a mano (nessuna libreria): solo barre, senza zoom, descrizioni al passaggio o animazioni; la leggibilità per chi non vede il disegno è affidata ai numeri scritti e alle tabelle «Valori di ogni mese». Provati solo con Chrome headless | G-10 | 3.7 |
@@ -151,7 +156,51 @@ Pagine S-03…S-08, `MatricePagineTest` (50 casi: chi apre ogni pagina tra visit
 
 Pagine S-09…S-13; `MatricePagineTest` (ora S-01…S-13, S-17 e S-18: 75 casi) e `SorgentiPagineTest` (anche: nessuna scrittura nella console, nello storage o nei cookie dal JavaScript). Prova nel browser vero, 135 verifiche, con la sola tastiera nel banco prestiti: cursore sul campo utente all'apertura, Invio dopo l'utente porta al codice copia, Invio dopo la copia porta al pulsante, Invio registra e riporta al campo utente; Tab fino alla restituzione, Maiuscole+Tab e barra spaziatrice per la casella «danneggiato o smarrito»; annunci per il lettore di schermo a ogni passo. **Con dati veri e il server vero** (nessuna risposta simulata): prestito e restituzione; restituzione già registrata altrove (409 `NESSUN_PRESTITO_APERTO`, messaggio chiaro, la pagina riparte); copia presa da un'altra postazione (409 `COPIA_GIA_IN_PRESTITO`); conflitto di concorrenza vero (la riga dell'utente bloccata in MySQL per 9 secondi: dopo 5 secondi 409 `CONFLITTO_DI_CONCORRENZA`, dati conservati, e la stessa richiesta riprovata dopo il rilascio riesce); oltre il limite di 5 (Sara); utente bloccato per ritardo (Elena); tessera scaduta (Andrea); copia ritirata (INV-000027) e ritiro in restituzione; tessera attivata già da altri (409 `TESSERA_GIA_ATTIVA`, scheda riletta); rinnovo con anteprima uguale alla scadenza vera; attivazione; registrazione con password provvisoria e primo accesso con quella password che porta al cambio obbligatorio; 409 sul codice fiscale senza il dato nel messaggio; check-in vero nella finestra di 15 minuti (prenotazione inserita nel database di prova all'ora in corso) e rifiuto vero di un check-in oltre i 15 minuti. **Resta simulato o aiutato dalla prova**: (1) il 400 con `autoreIds[0]` (nessuna API lo produce oggi); (2) in S-11 il pulsante disabilitato viene riabilitato dalla prova per far arrivare la richiesta al server, che risponde davvero `CHECKIN_NON_ANCORA_APERTO`; (3) il check-in riuscito si prova solo se l'esecuzione cade tra i minuti 0 e 12 di un'ora tra le 9 e le 18 (altrimenti la prova stampa una NOTA e non lo conta). Password: non nell'indirizzo, nei cookie, negli storage, nelle richieste, nel titolo né negli annunci; una sola volta nella pagina; svuotata alla nuova registrazione, a invio con errore, con «nascondila» e tornando indietro con il browser. Nessun dato personale nell'indirizzo di S-12. V-24, V-25 e V-26 chiuse per S-09…S-13 (vedi 2.6); restano aperte per S-14, S-15 e S-16.
 
+## Intestazioni di sicurezza (prima del passo 3.8c)
+
+`Cache-Control: no-store` (con `Pragma: no-cache`) era già impostata da Spring Security su ogni risposta; ora è esplicita in `SecurityConfig` e provata da `IntestazioniSicurezzaTest` su EP-08 e EP-16 (le due risposte con una password provvisoria), sulle pagine, sulle risorse statiche, sul 401, sul 403 e sulla pagina di errore. La Content-Security-Policy è `default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. **Non è stato necessario nessun `unsafe-inline`**: gli stili della dashboard (larghezza delle barre assegnata dal JavaScript con `element.style`, consentita), gli SVG con gli attributi di presentazione e tutte le pagine passano senza violazioni nelle sei prove del browser (417 verifiche). La prova `csp` dimostra che la politica è applicata (uno script scritto nella pagina non gira, uno stile scritto nell'HTML non si applica) e che il rilevatore delle prove vede le violazioni; l'unica scelta da segnalare è `img-src data:`.
+
+## Difetti e rischi trovati nel passo 3.8c
+
+| Difetto o rischio | Come è emerso | Correzione |
+| --- | --- | --- |
+| Il messaggio che il server dà per un elemento di elenco non valido (`autoreIds[0]`: «deve essere superiore a 0») non dice niente a chi usa la pagina | Prova nel browser con la risposta 400 vera | In S-14 i campi `autoreIds[n]` mostrano «Uno degli autori scelti non è valido: toglilo e cercalo di nuovo» nell'avviso; resta il messaggio generico nella prova che passa direttamente per il gestore comune |
+| Il messaggio della capienza non coerente (S-15) era ripetuto due volte: quello del server e una frase aggiunta dalla pagina | Lettura del testo nella prova | La pagina mostra solo il messaggio del server, che già dice la regola |
+| La scelta del primo posto con un selettore su `tr:nth-child(1)` prendeva anche la riga dell'intestazione, e due controlli della prova fallivano | Prova nel browser | Selettori su `tbody`; non era un difetto della pagina |
+| `el()` rifiutava l'attributo `novalidate` | Revisione prima di provare S-15 | Aggiunto all'elenco degli attributi ammessi |
+| Una colonna stretta spezzava il codice della copia e l'etichetta di stato in S-14 | Screenshot | `text-nowrap` sulle due celle |
+
+## Verifiche programmate chiuse nel passo 3.8c
+
+Pagine S-14, S-15, S-16 (`MatricePagineTest`: S-01…S-18, 90 casi) e prova nel browser vero (86 verifiche) con dati veri: modifica di un titolo e dei suoi autori; creazione di un titolo con autore e genere creati dalla pagina; ISBN non valido (400), ISBN già usato (409 `ISBN_GIA_PRESENTE`) e doppio invio; scelta multipla degli autori; aggiunta di copie e codice duplicato anche in maiuscolo; ritiro riuscito di una copia (con doppio clic: una sola richiesta), ritiro di una copia in prestito (409 `COPIA_CON_PRESTITO_APERTO` spiegato) e di una copia già ritirata da un'altra postazione (409 `COPIA_RITIRATA` spiegato); **il 400 con `autoreIds[0]` ottenuto dal server vero** e passato al gestore degli errori della pagina: nessun errore JavaScript; spazi: nome duplicato, capienza non coerente (posto singolo e seconda sala per gruppi), codice duplicato, modifica, chiusura con conferma («NON vengono annullate») e conteggio vero delle prenotazioni future (4), «No, lascia aperto», doppio clic sulla chiusura, riapertura, chiusura senza prenotazioni; personale: ricerca, creazione con password provvisoria (una sola volta, svuotata alla nuova creazione, con «nascondila» e tornando indietro; non in indirizzo, cookie, storage, richieste, titolo e annunci), primo accesso con quella password che porta al cambio obbligatorio, codice fiscale duplicato senza il dato nel messaggio, ruoli (400 vero senza ruolo di servizio, salvataggio), disattivazione e riattivazione con conferma, **ultimo amministratore** (409 vero sia disattivando sia togliendo il ruolo) e disattivazione di sé con l'avviso «TUO account». 375 px senza scorrimento orizzontale sulle tre pagine piene. Simulato: nulla in questo blocco (il pulsante «Ritira» di una copia in prestito è riabilitato dalla prova per far arrivare la richiesta al server, che risponde davvero).
+
+## Elenco delle pagine S-01…S-18 e stato delle verifiche
+
+| Pagina | Percorso | Chi | Prove automatiche | Prova nel browser vero |
+| --- | --- | --- | --- | --- |
+| S-01 Accesso | `/accesso` | tutti | `PagineTest`, `MatricePagineTest` | sì (3.3) |
+| S-02 Preiscrizione | `/preiscrizione` | visitatore | idem | sì (3.3) |
+| S-03 Catalogo | `/catalogo` | tutti | `MatricePagineTest`, `SorgentiPagineTest` | sì (3.8a) |
+| S-04 Scheda del titolo | `/catalogo/{id}` | tutti | idem | sì (3.8a) |
+| S-05 Spazi e prenotazioni | `/spazi` | tutti (prenota l'utente) | idem | sì (3.8a), con conflitto vero |
+| S-06 Le mie prenotazioni | `/me/prenotazioni` | utente | idem | sì (3.8a); «non annullabile» con risposta simulata |
+| S-07 I miei prestiti | `/me/prestiti` | utente | idem | sì (3.8a) |
+| S-08 Il mio profilo | `/me/profilo` | utente | idem | sì (3.8a) |
+| S-09 Banco prestiti | `/prestiti/registra` | operatore, bibliotecario | idem | sì (3.8b), solo tastiera, blocco MySQL vero |
+| S-10 Prestiti in corso | `/prestiti` | operatore, bibliotecario | idem | sì (3.8b) |
+| S-11 Check-in | `/prenotazioni/check-in` | operatore, bibliotecario | idem | sì (3.8b); check-in riuscito solo se l'ora lo permette |
+| S-12 Utenti | `/utenti` | operatore, bibliotecario | idem | sì (3.8b) |
+| S-13 Nuovo utente | `/utenti/nuovo` | operatore, bibliotecario | idem | sì (3.8b) |
+| S-14 Titoli e copie | `/titoli/gestione` | bibliotecario | idem | sì (3.8c) |
+| S-15 Gestione spazi | `/spazi/gestione` | amministratore | idem | sì (3.8c) |
+| S-16 Personale e ruoli | `/personale` | amministratore | idem | sì (3.8c) |
+| S-17 Dashboard | `/dashboard` | amministratore | `DashboardPaginaTest`, `MatricePagineTest` | sì (3.7) |
+| S-18 Cambio password | `/password` | chiunque con un account | `PagineTest`, `MatricePagineTest` | sì (3.3) |
+
+**Che cosa manca prima della Fase 4:** (1) il passo 3.9: il README (come avviare l'applicazione, le variabili d'ambiente, il comando PowerShell per generare `BIBLIOTECA_JWT_KEY` e per caricare i dati) e la prova di avvio da zero («smoke test») su un database appena creato; (2) rigenerare con PlantUML le immagini SVG `sd-3`, `sd-4`, `sd-5` e `classi-dominio` (i sorgenti `.puml` sono già allineati); (3) V-25 e V-26 su un telefono vero e con un lettore di schermo vero, che le prove con Chrome headless non sostituiscono; (4) V-19: i codici di errore e l'ordine dei controlli provati caso per caso su ogni endpoint (lavoro della Fase 4); (5) il check-in riuscito con dati veri va rieseguito in una finestra utile se si vuole ripetere la prova; (6) le misure formali di prestazione (RNF-05) e quelle di concorrenza con più processi (Fase 4).
+
 ## Verifiche programmate chiuse nel passo 3.4
+
 
 
 
