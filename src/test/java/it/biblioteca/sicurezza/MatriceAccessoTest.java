@@ -26,7 +26,7 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-50): ogni endpoint per ciascuno dei
+ * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-57): ogni endpoint per ciascuno dei
  * cinque attori, con l'esito atteso <b>Sì</b> (la chiamata supera i controlli di accesso e arriva alla validazione o al
  * servizio, qualunque ne sia l'esito), <b>401</b> ({@code NON_AUTENTICATO}) o <b>403</b> ({@code ACCESSO_NEGATO}).
  * I casi sono generati dalla tabella sotto, che e' la copia della matrice. Gli endpoint dei moduli successivi
@@ -95,7 +95,14 @@ class MatriceAccessoTest {
             new Riga("EP-47", "POST", "/spazi/9999/risorse", "{}", "401", "403", "403", "403", S),
             new Riga("EP-48", "PUT", "/risorse/9999", "{}", "401", "403", "403", "403", S),
             new Riga("EP-49", "POST", "/risorse/9999/disattivazione", null, "401", "403", "403", "403", S),
-            new Riga("EP-50", "POST", "/risorse/9999/attivazione", null, "401", "403", "403", "403", S));
+            new Riga("EP-50", "POST", "/risorse/9999/attivazione", null, "401", "403", "403", "403", S),
+            new Riga("EP-51", "GET", "/report/utenti-attivi", null, "401", "403", "403", "403", S),
+            new Riga("EP-52", "GET", "/report/prestiti-per-mese", null, "401", "403", "403", "403", S),
+            new Riga("EP-53", "GET", "/report/prestiti-in-ritardo", null, "401", "403", "403", "403", S),
+            new Riga("EP-54", "GET", "/report/occupazione", null, "401", "403", "403", "403", S),
+            new Riga("EP-55", "GET", "/report/mancata-presentazione", null, "401", "403", "403", "403", S),
+            new Riga("EP-56", "GET", "/report/titoli-piu-prestati", null, "401", "403", "403", "403", S),
+            new Riga("EP-57", "GET", "/report/nuove-iscrizioni", null, "401", "403", "403", "403", S));
 
     private static final Map<Attore, String> ACCOUNT = new EnumMap<>(Map.of(
             Attore.UTENTE, "giulia.ferrari@utenti.example",
@@ -197,10 +204,10 @@ class MatriceAccessoTest {
 
     @org.junit.jupiter.api.Test
     void laTabellaCopreGliEndpointImplementatiPerCinqueAttori() {
-        assertThat(MATRICE).hasSize(50);
+        assertThat(MATRICE).hasSize(57);
         assertThat(MATRICE).allSatisfy(r -> assertThat(r.esiti()).hasSize(5));
         long negate = MATRICE.stream().flatMap(r -> Stream.of(r.esiti())).filter(e -> !e.equals(S)).count();
-        // celle negate per EP-01…EP-50 secondo 2.4 §2.4.6: 50 × 5 = 250 celle, 150 negate (401 o 403)
-        assertThat(negate).isEqualTo(150);
+        // celle negate per EP-01…EP-57 secondo 2.4 §2.4.6: 57 × 5 = 285 celle, 178 negate (401 o 403)
+        assertThat(negate).isEqualTo(178);
     }
 }

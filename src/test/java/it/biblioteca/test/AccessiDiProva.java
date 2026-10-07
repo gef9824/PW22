@@ -15,6 +15,10 @@ import it.biblioteca.tesseramento.entity.NomeRuolo;
  */
 public final class AccessiDiProva {
 
+    /** Hash BCrypt di una password casuale mai nota a nessuno: gli utenti di prova si usano con il token, non con la password. */
+    private static final String HASH_CASUALE = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+            .encode(java.util.UUID.randomUUID().toString());
+
     private AccessiDiProva() {
     }
 
@@ -29,9 +33,9 @@ public final class AccessiDiProva {
         return ClienteHttp.conToken(mvc, servizioToken.emetti(utenteId, ruoli, false));
     }
 
-    /** Crea un utente con ruolo UTENTE e tessera attiva da 10 giorni; restituisce l'identificativo. */
+    /** Crea un utente (senza bisogno di altri utenti nel database) con ruolo UTENTE e tessera attiva da 10 giorni; restituisce l'identificativo. */
     public static int creaUtenteConTessera(JdbcTemplate jdbc, String sigla) {
-        String hash = jdbc.queryForObject("SELECT password_hash FROM utente LIMIT 1", String.class);
+        String hash = HASH_CASUALE;
         jdbc.update("INSERT INTO utente (nome, cognome, data_nascita, codice_fiscale, email, password_hash) "
                 + "VALUES (?, ?, '1990-01-01', ?, ?, ?)", "Prova", "Prova" + sigla, "PROVA" + String.format("%011d", Math.abs(sigla.hashCode()) % 100000000000L),
                 "prova" + sigla + "@utenti.example", hash);
