@@ -4,6 +4,7 @@ import java.time.Clock;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -29,6 +30,13 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Configuration
 public class SecurityConfig {
+
+    /**
+     * Content-Security-Policy: solo risorse dello stesso sito, nessuno script e nessuno stile scritti nell'HTML. Le immagini
+     * {@code data:} servono alle icone di Bootstrap (barra di navigazione e campi non validi) che sono nel suo CSS.
+     */
+    public static final String POLITICA_DI_CONTENUTO = "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+            + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     /** D-08: BIBLIOTECARIO include OPERATORE; AMMINISTRATORE non include altri ruoli. */
     @Bean
@@ -75,6 +83,11 @@ public class SecurityConfig {
                 // A-03: cookie XSRF-TOKEN leggibile dal JavaScript, intestazione X-XSRF-TOKEN su ogni POST e PUT.
                 // Gestore semplice (senza codifica XOR): il valore del cookie e' quello da rinviare.
                 .csrf(c -> c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+                // Intestazioni: nessuna risposta si conserva (Cache-Control: no-store, anche per le password provvisorie) e
+                // la pagina carica solo risorse dello stesso sito, senza script ne' stili scritti nell'HTML (nessun 'unsafe-inline').
+                .headers(h -> h
+                        .cacheControl(Customizer.withDefaults())
+                        .contentSecurityPolicy(c -> c.policyDirectives(POLITICA_DI_CONTENUTO)))
                 .exceptionHandling(e -> e.authenticationEntryPoint(gestore).accessDeniedHandler(gestore))
                 .addFilter(filtroDelToken)
                 .authorizeHttpRequests(RegoleDiAccesso::applica)
