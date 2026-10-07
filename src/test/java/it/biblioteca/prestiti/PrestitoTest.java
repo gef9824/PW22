@@ -11,11 +11,14 @@ import it.biblioteca.comune.exception.CodiceErrore;
 import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
 import it.biblioteca.prestiti.entity.Prestito;
 
-/** RB-09, RB-10, RB-11: scadenza, ritardo e blocco con i casi limite, senza database. */
+/**
+ * RB-09 e RB-11: scadenza, ritardo e restituzione con i casi limite, senza database. Il blocco di RB-10 (ritardo oltre
+ * 15 giorni) non è nel dominio: lo calcola la query di {@code UtenteService.bloccatoPerRitardo}, provata in
+ * {@code ServiziTesseramentoTest} e {@code PrestitiHttpTest}.
+ */
 class PrestitoTest {
 
     private static final LocalDate INIZIO = LocalDate.of(2026, 9, 1);
-    private static final int TOLLERANZA = 15;
 
     private static Prestito prestito() {
         return new Prestito(null, null, INIZIO);
@@ -41,25 +44,13 @@ class PrestitoTest {
     }
 
     @Test
-    void ilBloccoScattaDalGiorno16DiRitardoNonDalGiorno15() {
-        Prestito p = prestito();
-        LocalDate scadenza = p.scadenza();
-        assertThat(p.blocca(scadenza.plusDays(14), TOLLERANZA)).isFalse();
-        assertThat(p.blocca(scadenza.plusDays(15), TOLLERANZA)).as("15 giorni di ritardo: non bloccato").isFalse();
-        assertThat(p.blocca(scadenza.plusDays(16), TOLLERANZA)).as("16 giorni di ritardo: bloccato").isTrue();
-        assertThat(p.blocca(scadenza.plusDays(100), TOLLERANZA)).isTrue();
-    }
-
-    @Test
-    void unPrestitoChiusoNonEInRitardoNeBloccaPiu() {
+    void unPrestitoChiusoNonEInRitardo() {
         Prestito p = prestito();
         LocalDate molto = p.scadenza().plusDays(40);
-        assertThat(p.blocca(molto, TOLLERANZA)).isTrue();
         p.chiudi(molto);
         assertThat(p.aperto()).isFalse();
         assertThat(p.inRitardo(molto)).isFalse();
         assertThat(p.giorniDiRitardo(molto)).isZero();
-        assertThat(p.blocca(molto, TOLLERANZA)).as("il blocco cessa da solo con la restituzione").isFalse();
         assertThat(p.getDataRestituzione()).isEqualTo(molto);
     }
 

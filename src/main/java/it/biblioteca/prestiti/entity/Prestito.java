@@ -108,14 +108,6 @@ public class Prestito {
         return inRitardo(oggi) ? (int) ChronoUnit.DAYS.between(scadenza(), oggi) : 0;
     }
 
-    /**
-     * Blocca i nuovi prestiti dell'utente (RB-10): aperto e in ritardo da piu' di {@code giorniDiTolleranza} giorni,
-     * cioe' dal giorno 16 se la tolleranza e' 15 (il giorno 15 no).
-     */
-    public boolean blocca(LocalDate oggi, int giorniDiTolleranza) {
-        return giorniDiRitardo(oggi) > giorniDiTolleranza;
-    }
-
     /** Restituzione (RB-11, sempre consentita): se e' gia' chiuso, 409 {@code NESSUN_PRESTITO_APERTO}. */
     public void chiudi(LocalDate oggi) {
         if (!aperto()) {
