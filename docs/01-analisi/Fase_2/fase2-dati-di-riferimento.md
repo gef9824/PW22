@@ -1,7 +1,7 @@
 # Fase 2 – Dati di riferimento
 
 Valori e decisioni fissati nella progettazione (2.1–2.6), da mantenere coerenti in Fase 3 (implementazione), Fase 4 (test) e nel report.
-Versioni dei capitoli: 2.1 → 4.5, 2.2 → 1.6, 2.3 → 1.7, 2.4 → 1.2, 2.5 → 1.1, 2.6 → 1.2. In caso di dubbio prevale il capitolo; le decisioni complete sono nel registro di §2.6.6.
+Versioni dei capitoli: 2.1 → 4.5, 2.2 → 1.6, 2.3 → 1.8, 2.4 → 1.2, 2.5 → 1.1, 2.6 → 1.2. In caso di dubbio prevale il capitolo; le decisioni complete sono nel registro di §2.6.6.
 Documento di lavoro: non fa parte del report. I valori della Fase 1 (regole numeriche, KPI, ruoli) sono in `fase1-dati-di-riferimento.md` e non si ripetono.
 
 ## Ambiente e tecnologie (2.1)
@@ -35,7 +35,7 @@ Documento di lavoro: non fa parte del report. I valori della Fase 1 (regole nume
 - La fascia non è un'entità: è `prenotazione.inizio_fascia` (M-01). Tipi: `DATE` per i giorni, `DATETIME` per gli istanti, mai `TIMESTAMP` (M-09).
 - Stati memorizzati: tessera (IN_ATTESA, ATTIVA) e prenotazione (CONFERMATA, ANNULLATA, UTILIZZATA, MANCATA_PRESENTAZIONE). Calcolati: tessera scaduta, prestito aperto o in ritardo, blocco, copia in prestito, risorsa libera (M-06).
 - Query ricorrenti Q-01…Q-11 (§2.2.6), tra cui la tessera valida (Q-01), la disponibilità di un titolo (Q-03), la Smart Query delle risorse libere (Q-08) e la chiusura delle prenotazioni (Q-11); sette query dei KPI (§2.2.7).
-- Isolamento: `REPEATABLE READ` predefinito; il blocco sulla riga dell'utente è la **prima** lettura della transazione (C-05); `@Transactional` solo sui servizi (C-06).
+- Isolamento: `REPEATABLE READ` predefinito; il blocco sulla riga dell'utente è la **prima** lettura della transazione (C-05), con un solo ordine di blocco: utente, copia o risorsa, prestito o prenotazione; il job di chiusura blocca una prenotazione alla volta (C-11); `@Transactional` solo sui servizi (C-06).
 - Ricerca: indici `FULLTEXT` su titolo e autore; parole di meno di 3 caratteri o nella lista di InnoDB ignorate (API-18). Misura su 18.000 titoli e 25.000 copie: 95° percentile al massimo 3,0 ms con gli indici e fino a 121 ms senza (da ripetere in Fase 4).
 - Dimensione del database di prova: circa 10 MB di dati e 6 MB di indici (3.500 utenti, circa 14.000 prestiti all'anno, circa 12.000 prenotazioni in 90 giorni).
 

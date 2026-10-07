@@ -98,7 +98,6 @@ package "prestiti" {
     aperto() : boolean
     inRitardo(oggi : LocalDate) : boolean
     giorniDiRitardo(oggi : LocalDate) : long
-    blocca(oggi : LocalDate) : boolean
     chiudi(oggi : LocalDate)
   }
 }
