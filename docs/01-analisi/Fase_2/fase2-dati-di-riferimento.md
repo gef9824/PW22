@@ -1,7 +1,7 @@
 # Fase 2 – Dati di riferimento
 
 Valori e decisioni fissati nella progettazione (2.1–2.6), da mantenere coerenti in Fase 3 (implementazione), Fase 4 (test) e nel report.
-Versioni dei capitoli: 2.1 → 4.5, 2.2 → 1.6, 2.3 → 1.8, 2.4 → 1.2, 2.5 → 1.1, 2.6 → 1.2. In caso di dubbio prevale il capitolo; le decisioni complete sono nel registro di §2.6.6.
+Versioni dei capitoli: 2.1 → 4.5, 2.2 → 1.7, 2.3 → 1.8, 2.4 → 1.2, 2.5 → 1.1, 2.6 → 1.2. In caso di dubbio prevale il capitolo; le decisioni complete sono nel registro di §2.6.6.
 Documento di lavoro: non fa parte del report. I valori della Fase 1 (regole numeriche, KPI, ruoli) sono in `fase1-dati-di-riferimento.md` e non si ripetono.
 
 ## Ambiente e tecnologie (2.1)
@@ -62,7 +62,7 @@ Documento di lavoro: non fa parte del report. I valori della Fase 1 (regole nume
 - Prefisso `/api/v1`, JSON UTF-8, campi in `camelCase` italiano; date `AAAA-MM-GG`, istanti `AAAA-MM-GGThh:mm:ss` senza fuso, ora di `Europe/Rome` (API-01).
 - Azioni come `POST` su sotto-risorse (`/attivazione`, `/rinnovo`, `/annullamento`, `/check-in`, `/restituzioni`, `/ritiro`, `/disattivazione`); `PUT` sostituisce la risorsa; nessuna `PATCH` (API-02). I dati personali stanno sotto `/me/...` e l'utente è sempre quello del token (API-03).
 - Successo: 200, 201 con `Location` (non per la preiscrizione), 204 per uscita e cambio password (API-04). Paginazione: `pagina` da 0, `dimensione` 20 (massimo 100), risposta `Pagina<T>` (API-06).
-- 45 codici applicativi: 1 × 400, 2 × 401, 3 × 403, 9 × 404, 30 × 409. Corpo unico `ErroreDto { codice, messaggio, istante, percorso, campi }` (API-05). Ordine dei controlli: 401, 403, 400, poi i controlli del servizio nell'ordine delle sequenze di 2.3 (API-07).
+- 46 codici applicativi: 1 × 400, 2 × 401, 3 × 403, 9 × 404, 31 × 409 (compreso `CONFLITTO_DI_CONCORRENZA`, per timeout di blocco e deadlock). Corpo unico `ErroreDto { codice, messaggio, istante, percorso, campi }` (API-05). Ordine dei controlli: 401, 403, 400, poi i controlli del servizio nell'ordine delle sequenze di 2.3 (API-07).
 - Preiscrizione solo da anonimo (API-11); l'utente modifica solo la propria email (API-12); non si può togliere né disattivare l'ultimo amministratore attivo (API-14); chiudere una risorsa non annulla le prenotazioni future (API-15); check-in da hh:00:00 a hh:15:59 (API-16); rinnovo senza tetto (API-17); nessuna chiave di idempotenza (API-20).
 - Il Sistema (UC-11) non ha endpoint: è il job interno.
 
