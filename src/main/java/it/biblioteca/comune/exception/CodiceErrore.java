@@ -37,6 +37,7 @@ public enum CodiceErrore {
             "In una sala di lettura o di studio si prenota un posto singolo: capienza 1."),
     CHECKIN_NON_ANCORA_APERTO(HttpStatus.CONFLICT, "Il check-in si registra dall'inizio della fascia."),
     CHECKIN_SCADUTO(HttpStatus.CONFLICT, "Il termine per il check-in è scaduto."),
+    CONFLITTO_DI_CONCORRENZA(HttpStatus.CONFLICT, "Un'altra operazione sta usando gli stessi dati: riprova tra qualche istante."),
     CODICE_FISCALE_GIA_REGISTRATO(HttpStatus.CONFLICT, "Il codice fiscale è già registrato."),
     CODICE_INVENTARIO_GIA_PRESENTE(HttpStatus.CONFLICT, "Il codice di inventario è già usato."),
     COPIA_CON_PRESTITO_APERTO(HttpStatus.CONFLICT,

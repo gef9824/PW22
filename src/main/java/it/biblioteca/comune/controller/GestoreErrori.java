@@ -10,6 +10,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -155,6 +156,18 @@ public class GestoreErrori {
             }
         }
         throw e;
+    }
+
+    /**
+     * Timeout di attesa di un blocco (MySQL 1205) o deadlock (1213): la transazione e' annullata per intero, quindi
+     * riprovare e' sicuro. Si registra solo il tipo di eccezione, senza messaggio ne' dati; il client non riceve dettagli.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ResponseEntity<ErroreDto> conflittoDiConcorrenza(PessimisticLockingFailureException e,
+            HttpServletRequest richiesta) {
+        LOG.warn("Blocco non ottenuto su {} {}: {}", richiesta.getMethod(), richiesta.getRequestURI(), e.getClass().getSimpleName());
+        CodiceErrore codice = CodiceErrore.CONFLITTO_DI_CONCORRENZA;
+        return risposta(codice, codice.messaggioPredefinito(), richiesta, null);
     }
 
     private ResponseEntity<ErroreDto> richiestaNonValida(HttpServletRequest richiesta, List<CampoErrore> campi) {

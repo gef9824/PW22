@@ -25,7 +25,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -38,15 +37,13 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * Evidenza per la proposta su timeout di blocco e deadlock (nessuna mappatura e' implementata): oggi un'attesa di
- * blocco scaduta (MySQL 1205) o un deadlock (1213) arrivano al gestore degli errori come eccezioni di accesso ai dati
- * non previste e la risposta e' un 500 senza codice dell'elenco di 2.4. Il test fissa il comportamento attuale e
- * mostra che i due casi sono riconoscibili dal tipo di eccezione, quindi mappabili senza cambiare il design.
- * L'attesa e' portata a 2 secondi con {@code connection-init-sql} solo in questa classe (predefinito MySQL: 50 s).
+ * Timeout di attesa di un blocco (MySQL 1205) e deadlock (1213): entrambi arrivano come {@code PessimisticLockingFailureException} e
+ * diventano 409 {@code CONFLITTO_DI_CONCORRENZA} senza dettagli (nessun nuovo tentativo automatico). L'attesa dei blocchi e' di 5 secondi
+ * per ogni connessione del pool ({@code connection-init-sql} di Hikari, predefinito MySQL 50 s). La transazione e' annullata per intero:
+ * la stessa richiesta riprovata dopo il rilascio riesce.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "spring.datasource.hikari.connection-init-sql=SET SESSION innodb_lock_wait_timeout=2")
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
 class TimeoutEDeadlockTest {
 
@@ -80,7 +77,7 @@ class TimeoutEDeadlockTest {
     }
 
     @Test
-    void unaRisorsaBloccataDaUnAltroPortaAlTimeoutEOggiLaRispostaE500SenzaCodice() throws Exception {
+    void unaRisorsaBloccataDaUnAltroDa409ConflittoDopoCinqueSecondiELaRichiestaRiprovataRiesce() throws Exception {
         int l20 = risorsa("L20");
         ClienteHttp ferrari = AccessiDiProva.come(mvc, jdbc, servizioToken, "Ferrari");
         try (Connection occupante = dataSource.getConnection()) {
@@ -89,25 +86,18 @@ class TimeoutEDeadlockTest {
                 s.execute("SELECT id FROM risorsa WHERE id = " + l20 + " FOR UPDATE");
             }
             long inizio = System.nanoTime();
-            Throwable lanciata = catchThrowable(() -> ferrari.post("/api/v1/prenotazioni",
-                    "{\"risorsaId\":" + l20 + ",\"inizioFascia\":\"" + giorno.atTime(10, 0) + ":00\"}"));
+            MvcResult r = ferrari.post("/api/v1/prenotazioni",
+                    "{\"risorsaId\":" + l20 + ",\"inizioFascia\":\"" + giorno.atTime(10, 0) + ":00\"}");
             long secondi = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - inizio);
             occupante.rollback();
 
-            assertThat(secondi).as("attesa del blocco, poi errore").isBetween(1L, 10L);
-            // nessun gestore la mappa: MockMvc rilancia l'eccezione, in esecuzione reale il contenitore risponde 500 senza codice di 2.4
-            assertThat(lanciata).as("oggi il timeout non e' mappato in un errore di 2.4").isNotNull();
-            Throwable causa = lanciata;
-            while (causa != null && !(causa instanceof PessimisticLockingFailureException)) {
-                causa = causa.getCause();
-            }
-            assertThat(causa).as("famiglia riconoscibile: CannotAcquireLockException e' un PessimisticLockingFailureException")
-                    .isInstanceOf(CannotAcquireLockException.class);
-            Throwable sql = causa;
-            while (sql != null && !(sql instanceof SQLException)) {
-                sql = sql.getCause();
-            }
-            assertThat(sql).isInstanceOfSatisfying(SQLException.class, e -> assertThat(e.getErrorCode()).as("MySQL 1205").isEqualTo(1205));
+            assertThat(secondi).as("attesa di circa 5 s (innodb_lock_wait_timeout della connessione), non 50").isBetween(4L, 15L);
+            assertThat(stato(r)).as(corpo(r)).isEqualTo(409);
+            assertThat(campo(r, "$.codice")).isEqualTo("CONFLITTO_DI_CONCORRENZA");
+            assertThat(campo(r, "$.messaggio")).contains("riprova");
+            assertThat(corpo(r)).as("nessun dettaglio interno").doesNotContain("Lock wait").doesNotContain("Exception")
+                    .doesNotContain("risorsa").doesNotContain("SELECT");
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM prenotazione", Integer.class)).as("transazione annullata").isZero();
         }
         // dopo il rilascio la stessa richiesta riesce: il timeout non lascia nulla a meta'
         MvcResult riuscita = ferrari.post("/api/v1/prenotazioni",
@@ -115,6 +105,41 @@ class TimeoutEDeadlockTest {
         assertThat(stato(riuscita)).as(corpo(riuscita)).isEqualTo(201);
         assertThat(campo(riuscita, "$.stato")).isEqualTo("CONFERMATA");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM prenotazione", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void ogniConnessioneDelPoolHaAttesaDiCinqueSecondi() throws Exception {
+        // si prendono piu' connessioni insieme, cosi' si controllano davvero quelle del pool e non una sola
+        java.util.List<Connection> aperte = new java.util.ArrayList<>();
+        try {
+            for (int i = 0; i < 5; i++) {
+                aperte.add(dataSource.getConnection());
+            }
+            for (Connection c : aperte) {
+                try (Statement s = c.createStatement(); java.sql.ResultSet r = s.executeQuery("SELECT @@session.innodb_lock_wait_timeout")) {
+                    r.next();
+                    assertThat(r.getInt(1)).isEqualTo(5);
+                }
+            }
+        } finally {
+            for (Connection c : aperte) {
+                c.close();
+            }
+        }
+    }
+
+    @Test
+    void ilDeadlockDiventaLoStesso409SenzaDettagli() {
+        for (org.springframework.dao.PessimisticLockingFailureException e : java.util.List.of(
+                new org.springframework.dao.DeadlockLoserDataAccessException("Deadlock found (dettaglio interno)", null),
+                new CannotAcquireLockException("Lock wait timeout (dettaglio interno)"))) {
+            var richiesta = new org.springframework.mock.web.MockHttpServletRequest("POST", "/api/v1/prestiti");
+            var r = new it.biblioteca.comune.controller.GestoreErrori(clock).conflittoDiConcorrenza(e, richiesta);
+            assertThat(r.getStatusCode().value()).isEqualTo(409);
+            assertThat(r.getBody().codice()).isEqualTo("CONFLITTO_DI_CONCORRENZA");
+            assertThat(r.getBody().messaggio()).contains("riprova").doesNotContain("dettaglio interno");
+            assertThat(r.getBody().campi()).isNull();
+        }
     }
 
     @Test
