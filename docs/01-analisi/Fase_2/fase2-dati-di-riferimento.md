@@ -1,7 +1,7 @@
 # Fase 2 – Dati di riferimento
 
 Valori e decisioni fissati nella progettazione (2.1–2.6), da mantenere coerenti in Fase 3 (implementazione), Fase 4 (test) e nel report.
-Versioni dei capitoli: 2.1 → 4.5, 2.2 → 1.7, 2.3 → 1.8, 2.4 → 1.2, 2.5 → 1.1, 2.6 → 1.2. In caso di dubbio prevale il capitolo; le decisioni complete sono nel registro di §2.6.6.
+Versioni dei capitoli: 2.1 → 4.5, 2.2 → 1.8, 2.3 → 1.9, 2.4 → 1.2, 2.5 → 1.1, 2.6 → 1.2. In caso di dubbio prevale il capitolo; le decisioni complete sono nel registro di §2.6.6.
 Documento di lavoro: non fa parte del report. I valori della Fase 1 (regole numeriche, KPI, ruoli) sono in `fase1-dati-di-riferimento.md` e non si ripetono.
 
 ## Ambiente e tecnologie (2.1)
