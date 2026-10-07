@@ -44,6 +44,12 @@ public class PageController {
         return "tesseramento/preiscrizione";
     }
 
+    /** S-17: dashboard amministrativa (solo AMMINISTRATORE, deciso da {@code RegoleDiAccesso}). */
+    @GetMapping("/dashboard")
+    public String dashboard() {
+        return "reportistica/dashboard";
+    }
+
     /** S-18: qualunque account. */
     @GetMapping("/password")
     public String password() {

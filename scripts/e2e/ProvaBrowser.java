@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * protocollo di debug (CDP) usando solo il JDK, senza Node ne' librerie. Non fa parte dell'applicazione.
  *
  * Uso:  java scripts/e2e/ProvaBrowser.java  URL_BASE  CARTELLA_SCREENSHOT
+ * Con un terzo argomento «dashboard» si prova invece la pagina S-17 (passo 3.7): accesso come amministratore, indicatori, grafici, periodo.
  * L'applicazione deve essere gia' in esecuzione su un database di prova con i dati dimostrativi caricati.
  * Chrome blocca ogni indirizzo che non sia localhost: se la pagina chiedesse un file esterno, la prova lo vedrebbe.
  */
@@ -60,7 +61,11 @@ public class ProvaBrowser {
             cdp.invia("Log.enable", Map.of());
             cdp.invia("Emulation.setDeviceMetricsOverride",
                     Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
-            scenario();
+            if (argomenti.length > 2 && argomenti[2].equals("dashboard")) {
+                scenarioDashboard();
+            } else {
+                scenario();
+            }
         } catch (Throwable e) {
             falliti++;
             esiti.add("ERRORE  il programma si e' fermato: " + e);
@@ -291,6 +296,118 @@ public class ProvaBrowser {
         List<String> erroriVeri = new ArrayList<>();
         for (String e : erroriConsole) {
             // i 400/401/403/404/409 attesi dalle prove sopra compaiono come "Failed to load resource"
+            if (!e.contains("Failed to load resource")) {
+                erroriVeri.add(e);
+            }
+        }
+        verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
+    }
+
+    /** Passo 3.7: S-17 nel browser vero (EP-51...EP-57 chiamati dal JavaScript, grafici SVG, periodo, 375 px). */
+    static void scenarioDashboard() throws Exception {
+        apri("/accesso");
+        scrivi("#email", "anna.moretti@biblioteca.example");
+        scrivi("#password", PASSWORD_DEMO);
+        clicca("#form-accesso button[type=submit]");
+        attendiPercorso("/dashboard");
+        attendi("document.querySelector('#k-utenti-attivi') && document.querySelector('#k-utenti-attivi').textContent !== '…'"
+                + " && document.querySelectorAll('#tb-titoli tr').length > 0");
+        verifica(testo("document.querySelector('h1').textContent").equals("Dashboard"), "titolo della pagina: Dashboard");
+        List<String> voci = lista("Array.from(document.querySelectorAll('#menu .navbar-nav a')).map(a => a.textContent.trim())");
+        verifica(voci.contains("Dashboard"), "il menu dell'amministratore ha la voce Dashboard: " + voci);
+        verifica(testo("document.documentElement.lang").equals("it"), "lingua italiana dichiarata");
+        Object senzaEtichetta = valuta("Array.from(document.querySelectorAll('main input')).filter(i => "
+                + "!document.querySelector('label[for=\"' + i.id + '\"]')).map(i => i.id).join(',')");
+        verifica(String.valueOf(senzaEtichetta).isEmpty(), "ogni campo del periodo ha un'etichetta visibile");
+
+        // gli indicatori coincidono con le API (stesso numero, scritto all'italiana)
+        long utentiAttivi = ((Number) valutaPromessa("Biblioteca.chiama('GET','/api/v1/report/utenti-attivi').then(r => r.dati.utentiAttivi)")).longValue();
+        verifica(testo("document.querySelector('#k-utenti-attivi').textContent").replace(".", "").equals(String.valueOf(utentiAttivi)),
+                "utenti attivi: " + testo("document.querySelector('#k-utenti-attivi').textContent") + " (API " + utentiAttivi + ")");
+        String ritardo = testo("document.querySelector('#k-ritardo').textContent");
+        verifica(ritardo.matches("[\\d.]+ su [\\d.]+"), "prestiti in ritardo scritto come N su M: " + ritardo);
+        verifica(testo("document.querySelector('#k-ritardo-nota').textContent").matches(".*(\\d+,\\d%|n\\.d\\.).*"),
+                "la percentuale ha la virgola decimale o n.d.: " + testo("document.querySelector('#k-ritardo-nota').textContent"));
+        verifica(testo("document.querySelector('#k-mancata').textContent").matches("\\d+,\\d%|n\\.d\\."),
+                "mancata presentazione: " + testo("document.querySelector('#k-mancata').textContent"));
+        verifica(testo("document.querySelector('#k-iscrizioni').textContent").matches("[\\d.]+"),
+                "nuove iscrizioni: " + testo("document.querySelector('#k-iscrizioni').textContent"));
+
+        // grafici: una barra e una riga di tabella per ogni mese, numeri scritti, il periodo torna nei campi
+        long mesi = ((Number) valuta("document.querySelectorAll('#tb-prestiti tr').length")).longValue();
+        verifica(mesi >= 12 && mesi <= 14, "prestiti per mese: " + mesi + " mesi nella tabella (periodo predefinito di 12 mesi)");
+        verifica(((Number) valuta("document.querySelectorAll('#g-prestiti svg rect.g-barra').length")).longValue() == mesi,
+                "una barra per ogni mese nel grafico dei prestiti");
+        verifica(Boolean.TRUE.equals(valuta("(() => { const r = Array.from(document.querySelectorAll('#g-prestiti svg rect.g-barra'));"
+                + " const v = Array.from(document.querySelectorAll('#g-prestiti svg text.g-valore')).map(t => Number(t.textContent));"
+                + " const max = Math.max(...v); const hmax = Math.max(...r.map(x => x.getBoundingClientRect().height));"
+                + " return max > 0 && hmax > 20 && r.every((x, i) => Math.abs(x.getBoundingClientRect().height - hmax * v[i] / max) < 1.5); })()")),
+                "l'altezza di ogni barra e' proporzionale al suo valore (una barra a zero non si vede)");
+        verifica(((Number) valuta("document.querySelectorAll('#g-prestiti svg text.g-valore').length")).longValue() == mesi,
+                "con 12-14 mesi ogni barra ha il suo valore scritto");
+        verifica(Boolean.TRUE.equals(valuta("document.querySelector('#g-prestiti svg').getAttribute('role') === 'img'"
+                + " && document.querySelector('#g-prestiti svg').getAttribute('aria-label').length > 20")), "il grafico ha un testo alternativo");
+        verifica(!testo("document.querySelector('#da').value").isEmpty() && !testo("document.querySelector('#a').value").isEmpty(),
+                "il periodo effettivo e' scritto nei campi: " + testo("document.querySelector('#da').value") + " / "
+                        + testo("document.querySelector('#a').value"));
+        verifica(((Number) valuta("document.querySelectorAll('#l-occupazione li').length")).longValue() == 3, "occupazione: tre tipi di spazio");
+        verifica(testo("document.querySelector('#l-occupazione').textContent").contains("Sala per gruppi"), "occupazione: nomi dei tipi in italiano");
+        long titoli = ((Number) valuta("document.querySelectorAll('#tb-titoli tr').length")).longValue();
+        verifica(titoli >= 1 && titoli <= 10, "classifica dei titoli: " + titoli + " righe (da 1 a 10)");
+        schermata("dashboard-1280");
+
+        // periodo non valido: 400 sotto i campi, i numeri precedenti restano
+        String prima = testo("document.querySelector('#k-utenti-attivi').textContent");
+        impostaValore("#da", "2026-05-02");
+        impostaValore("#a", "2026-05-01");
+        clicca("#aggiorna");
+        attendi("document.querySelector('#a').classList.contains('is-invalid')");
+        verifica(testo("document.querySelector('#a-errore').textContent").contains("non pu"),
+                "date invertite: messaggio sotto il campo (" + testo("document.querySelector('#a-errore').textContent") + ")");
+        verifica(testo("document.querySelector('#k-utenti-attivi').textContent").equals(prima), "dopo l'errore gli indicatori restano");
+        impostaValore("#da", "2015-01-01");
+        impostaValore("#a", "2026-05-01");
+        clicca("#aggiorna");
+        attendi("document.querySelector('#a-errore') && document.querySelector('#a-errore').textContent.includes('5 anni')");
+        verifica(true, "periodo oltre 5 anni: messaggio sotto il campo");
+
+        // periodo lungo (3 anni): la tabella dei valori si apre da sola
+        impostaValore("#da", "2023-10-01");
+        impostaValore("#a", "2026-10-31");
+        clicca("#aggiorna");
+        attendi("document.querySelectorAll('#tb-prestiti tr').length === 37");
+        verifica(Boolean.TRUE.equals(valuta("document.querySelector('#d-prestiti').open")), "con 37 mesi la tabella dei valori si apre da sola");
+        verifica(((Number) valuta("document.querySelectorAll('#g-prestiti svg text.g-valore').length")).longValue() == 0,
+                "con piu' di 24 mesi i valori stanno solo nella tabella");
+        verifica(!Boolean.TRUE.equals(valuta("document.querySelector('#a').classList.contains('is-invalid')")),
+                "gli errori del periodo precedente sono spariti");
+        verifica(!testo("document.body.innerText").contains("@"), "la pagina non mostra indirizzi email");
+
+        // telefono: 375 px senza scorrimento orizzontale
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/dashboard");
+        attendi("document.querySelectorAll('#tb-titoli tr').length > 0");
+        verifica(Boolean.TRUE.equals(valuta("document.documentElement.scrollWidth <= document.documentElement.clientWidth")),
+                "dashboard a 375 px: nessuno scorrimento orizzontale");
+        schermata("dashboard-375");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+
+        // un utente non amministratore non entra
+        clicca("#esci");
+        attendiPercorso("/accesso");
+        scrivi("#email", "giulia.ferrari@utenti.example");
+        scrivi("#password", PASSWORD_DEMO);
+        clicca("#form-accesso button[type=submit]");
+        attendiPercorso("/catalogo");
+        Object api = valutaPromessa("Biblioteca.chiama('GET','/api/v1/report/utenti-attivi').then(r => r.stato)");
+        verifica(((Number) api).intValue() == 403, "EP-51 da utente: 403 (" + api + ")");
+        Object pagina = valutaPromessa("fetch('/dashboard', {credentials: 'same-origin'}).then(r => r.status)");
+        verifica(((Number) pagina).intValue() == 403, "la pagina /dashboard da utente: 403 (" + pagina + ")");
+
+        verifica(richiesteEsterne.isEmpty(), "nessuna richiesta a indirizzi diversi da localhost"
+                + (richiesteEsterne.isEmpty() ? "" : ": " + richiesteEsterne));
+        List<String> erroriVeri = new ArrayList<>();
+        for (String e : erroriConsole) {
             if (!e.contains("Failed to load resource")) {
                 erroriVeri.add(e);
             }

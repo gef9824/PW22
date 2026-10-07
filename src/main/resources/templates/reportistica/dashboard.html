@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Dashboard – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-sub">Indicatori sul servizio, senza dati personali. Ogni grafico ha accanto i suoi numeri scritti.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <form id="form-periodo" class="card card-body mb-4" novalidate>
+    <div class="row g-3 align-items-start">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="form-label" for="da">Dal</label>
+        <input class="form-control" id="da" name="da" type="date" aria-describedby="periodo-aiuto">
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="form-label" for="a">Al</label>
+        <input class="form-control" id="a" name="a" type="date" aria-describedby="periodo-aiuto">
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="form-text mt-lg-4" id="periodo-aiuto">
+          Il periodo vale per i grafici, l'occupazione, la mancata presentazione e i titoli (al massimo 5 anni).
+          «Utenti attivi» considera sempre gli ultimi 12 mesi; «Prestiti in ritardo» è la situazione di oggi.
+        </div>
+      </div>
+      <div class="col-12 col-lg-2 d-grid pt-lg-4">
+        <button class="btn btn-primary mt-lg-1" type="submit" id="aggiorna">Aggiorna</button>
+      </div>
+    </div>
+  </form>
+
+  <section aria-label="Indicatori" class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100 indicatore"><div class="card-body">
+        <h2 class="indicatore-titolo">Utenti attivi</h2>
+        <p class="indicatore-valore" id="k-utenti-attivi">…</p>
+        <p class="indicatore-nota" id="k-utenti-attivi-nota">Ultimi 12 mesi</p>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100 indicatore"><div class="card-body">
+        <h2 class="indicatore-titolo">Prestiti in ritardo</h2>
+        <p class="indicatore-valore" id="k-ritardo">…</p>
+        <p class="indicatore-nota" id="k-ritardo-nota">Sui prestiti aperti, oggi</p>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100 indicatore"><div class="card-body">
+        <h2 class="indicatore-titolo">Mancata presentazione</h2>
+        <p class="indicatore-valore" id="k-mancata">…</p>
+        <p class="indicatore-nota" id="k-mancata-nota">Prenotazioni concluse nel periodo</p>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100 indicatore"><div class="card-body">
+        <h2 class="indicatore-titolo">Nuove iscrizioni</h2>
+        <p class="indicatore-valore" id="k-iscrizioni">…</p>
+        <p class="indicatore-nota">Prime attivazioni nel periodo</p>
+      </div></div>
+    </div>
+  </section>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-6">
+      <section class="card h-100" aria-labelledby="t-prestiti">
+        <div class="card-header" id="t-prestiti">Prestiti per mese</div>
+        <div class="card-body">
+          <div id="g-prestiti" class="grafico"></div>
+          <details class="mt-2" id="d-prestiti"><summary>Valori di ogni mese</summary>
+            <table class="table table-sm mt-2"><caption class="visually-hidden">Prestiti per mese</caption>
+              <thead><tr><th scope="col">Mese</th><th scope="col" class="text-end">Prestiti</th></tr></thead>
+              <tbody id="tb-prestiti"></tbody></table>
+          </details>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card h-100" aria-labelledby="t-iscrizioni">
+        <div class="card-header" id="t-iscrizioni">Nuove iscrizioni per mese</div>
+        <div class="card-body">
+          <div id="g-iscrizioni" class="grafico"></div>
+          <details class="mt-2" id="d-iscrizioni"><summary>Valori di ogni mese</summary>
+            <table class="table table-sm mt-2"><caption class="visually-hidden">Nuove iscrizioni per mese</caption>
+              <thead><tr><th scope="col">Mese</th><th scope="col" class="text-end">Nuove iscrizioni</th></tr></thead>
+              <tbody id="tb-iscrizioni"></tbody></table>
+          </details>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card h-100" aria-labelledby="t-occupazione">
+        <div class="card-header" id="t-occupazione">Occupazione per tipo di spazio</div>
+        <div class="card-body">
+          <p class="form-text">Fasce utilizzate su fasce disponibili, contando solo le fasce già concluse.</p>
+          <ul class="barre-orizzontali list-unstyled mb-0" id="l-occupazione"></ul>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card h-100" aria-labelledby="t-titoli">
+        <div class="card-header" id="t-titoli">Titoli più prestati</div>
+        <div class="card-body">
+          <table class="table table-sm mb-0">
+            <caption class="visually-hidden">I dieci titoli più prestati nel periodo</caption>
+            <thead><tr><th scope="col">#</th><th scope="col">Titolo</th><th scope="col" class="text-end">Prestiti</th></tr></thead>
+            <tbody id="tb-titoli"></tbody>
+          </table>
+          <p class="form-text mt-2 mb-0 d-none" id="titoli-vuoto">Nessun prestito nel periodo.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>
