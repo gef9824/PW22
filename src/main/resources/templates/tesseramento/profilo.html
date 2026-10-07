@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Il mio profilo – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Il mio profilo</h1>
+  <p class="page-sub">La tessera, i tuoi dati e l'email di accesso.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+  <div id="esito" class="alert alert-ok d-none" role="status" tabindex="-1">L'email è stata salvata.</div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <section class="card card-body tessera-card h-100" id="tessera" aria-labelledby="t-tessera">
+        <h2 class="h5" id="t-tessera">La tessera</h2>
+        <p class="mb-1"><span class="stato stato-neutro" id="tessera-stato">…</span></p>
+        <p class="mb-1" id="tessera-testo"></p>
+        <p class="form-text mb-0">Il rinnovo non si fa online: passa allo sportello.</p>
+      </section>
+    </div>
+    <div class="col-12 col-lg-6">
+      <section class="card card-body h-100" aria-labelledby="t-dati">
+        <h2 class="h5" id="t-dati">I tuoi dati</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Nome</dt><dd class="col-sm-7" id="nome"></dd>
+          <dt class="col-sm-5">Cognome</dt><dd class="col-sm-7" id="cognome"></dd>
+          <dt class="col-sm-5">Data di nascita</dt><dd class="col-sm-7" id="dataNascita"></dd>
+          <dt class="col-sm-5">Codice fiscale</dt><dd class="col-sm-7" id="codiceFiscale"></dd>
+        </dl>
+        <p class="form-text mt-2 mb-0">I dati anagrafici li corregge il personale allo sportello.</p>
+      </section>
+    </div>
+    <div class="col-12 col-lg-6">
+      <form id="form-email" class="card card-body" novalidate aria-labelledby="t-email">
+        <h2 class="h5" id="t-email">L'email di accesso</h2>
+        <div class="mb-3">
+          <label class="form-label req" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="salva">Salva l'email</button>
+      </form>
+    </div>
+    <div class="col-12 col-lg-6">
+      <section class="card card-body h-100" aria-labelledby="t-password">
+        <h2 class="h5" id="t-password">La password</h2>
+        <p>Puoi cambiarla quando vuoi.</p>
+        <p class="mb-0"><a class="btn btn-outline-primary" href="/password">Cambia la password</a></p>
+      </section>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/profilo.js}"></script>
+</body>
+</html>

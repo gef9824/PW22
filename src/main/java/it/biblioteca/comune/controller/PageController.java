@@ -44,6 +44,42 @@ public class PageController {
         return "tesseramento/preiscrizione";
     }
 
+    /** S-03: ricerca nel catalogo (pubblica). */
+    @GetMapping("/catalogo")
+    public String catalogo() {
+        return "catalogo/ricerca";
+    }
+
+    /** S-04: scheda del titolo; il numero e' letto dal percorso dal JavaScript, un percorso non numerico non esiste. */
+    @GetMapping("/catalogo/{id:\\d+}")
+    public String schedaTitolo() {
+        return "catalogo/scheda";
+    }
+
+    /** S-05: disponibilita' e prenotazione degli spazi (pubblica; prenota solo l'utente). */
+    @GetMapping("/spazi")
+    public String spazi() {
+        return "prenotazioni/spazi";
+    }
+
+    /** S-06. */
+    @GetMapping("/me/prenotazioni")
+    public String miePrenotazioni() {
+        return "prenotazioni/mie";
+    }
+
+    /** S-07. */
+    @GetMapping("/me/prestiti")
+    public String miePrestiti() {
+        return "prestiti/miei";
+    }
+
+    /** S-08. */
+    @GetMapping("/me/profilo")
+    public String profilo() {
+        return "tesseramento/profilo";
+    }
+
     /** S-17: dashboard amministrativa (solo AMMINISTRATORE, deciso da {@code RegoleDiAccesso}). */
     @GetMapping("/dashboard")
     public String dashboard() {

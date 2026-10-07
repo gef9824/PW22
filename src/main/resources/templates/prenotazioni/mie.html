@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Le mie prenotazioni – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Le mie prenotazioni</h1>
+  <p class="page-sub">Puoi annullare fino a 2 ore prima dell'inizio della fascia. Il check-in lo registra il personale quando arrivi.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <section aria-labelledby="t-da-fare" class="mb-4">
+    <h2 class="h5" id="t-da-fare">Da fare</h2>
+    <div id="da-fare"></div>
+    <p id="da-fare-vuoto" class="d-none">Non hai prenotazioni da oggi in poi. <a href="/spazi">Prenota un posto</a>.</p>
+    <button type="button" class="btn btn-outline-primary d-none" id="altre-da-fare">Mostra altre</button>
+  </section>
+
+  <section aria-labelledby="t-passate" class="mb-4">
+    <h2 class="h5" id="t-passate">Passate</h2>
+    <p class="form-text">Gli ultimi 6 mesi.</p>
+    <div id="passate"></div>
+    <p id="passate-vuoto" class="d-none">Nessuna prenotazione passata.</p>
+    <button type="button" class="btn btn-outline-primary d-none" id="altre-passate">Mostra altre</button>
+  </section>
+</main>
+<script th:src="@{/js/mie-prenotazioni.js}"></script>
+</body>
+</html>

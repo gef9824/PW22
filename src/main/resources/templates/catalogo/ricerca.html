@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Catalogo – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Catalogo</h1>
+  <p class="page-sub">Cerca un libro per titolo, autore, ISBN o genere. La disponibilità è scritta su ogni scheda.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+
+  <form id="form-ricerca" class="card card-body mb-3" novalidate>
+    <div class="row g-3">
+      <div class="col-12 col-md-4 col-lg-2">
+        <label class="form-label" for="criterio">Cerca per</label>
+        <select class="form-select" id="criterio" name="criterio">
+          <option value="TITOLO">Titolo</option>
+          <option value="AUTORE">Autore</option>
+          <option value="ISBN">ISBN</option>
+          <option value="GENERE">Genere</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-8 col-lg-4" id="blocco-q">
+        <label class="form-label" for="q">Parole da cercare</label>
+        <input class="form-control" id="q" name="q" type="search" maxlength="200" autocomplete="off" aria-describedby="q-aiuto">
+        <div class="form-text" id="q-aiuto">Si trovano anche le parole che iniziano così: «manz» trova «Manzoni».</div>
+      </div>
+      <div class="col-12 col-md-8 col-lg-4 d-none" id="blocco-genere">
+        <label class="form-label" for="genereId">Genere</label>
+        <select class="form-select" id="genereId" name="genereId"></select>
+      </div>
+      <div class="col-12 col-md-4 col-lg-2">
+        <label class="form-label" for="ordina">Ordina per</label>
+        <select class="form-select" id="ordina" name="ordina">
+          <option value="titolo">Titolo</option>
+          <option value="anno">Anno (dal più recente)</option>
+          <option value="disponibilita">Copie disponibili</option>
+        </select>
+      </div>
+      <div class="col-12 col-lg-4 d-flex align-items-end">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="soloDisponibili" name="soloDisponibili">
+          <label class="form-check-label" for="soloDisponibili">Solo titoli con copie disponibili</label>
+        </div>
+      </div>
+      <div class="col-12 col-lg-2 d-grid align-items-end">
+        <button class="btn btn-primary" type="submit" id="cerca">Cerca</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="ignorati" class="alert alert-info2 d-none" role="status"></div>
+  <p id="conteggio" class="fw-semibold" aria-live="polite"></p>
+  <section id="risultati" aria-label="Risultati della ricerca"></section>
+  <nav id="paginazione" class="d-none" aria-label="Pagine dei risultati">
+    <ul class="pagination">
+      <li class="page-item" id="pag-prec"><button class="page-link" type="button">Precedente</button></li>
+      <li class="page-item disabled"><span class="page-link" id="pag-stato"></span></li>
+      <li class="page-item" id="pag-succ"><button class="page-link" type="button">Successiva</button></li>
+    </ul>
+  </nav>
+</main>
+<script th:src="@{/js/catalogo.js}"></script>
+</body>
+</html>

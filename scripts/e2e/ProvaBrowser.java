@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * Uso:  java scripts/e2e/ProvaBrowser.java  URL_BASE  CARTELLA_SCREENSHOT
  * Con un terzo argomento «dashboard» si prova invece la pagina S-17 (passo 3.7): accesso come amministratore, indicatori, grafici, periodo.
+ * Con «schermate-a» si provano le pagine S-03...S-08 (passo 3.8a): catalogo, scheda, spazi, prenotazioni, prestiti e profilo.
  * L'applicazione deve essere gia' in esecuzione su un database di prova con i dati dimostrativi caricati.
  * Chrome blocca ogni indirizzo che non sia localhost: se la pagina chiedesse un file esterno, la prova lo vedrebbe.
  */
@@ -61,8 +62,11 @@ public class ProvaBrowser {
             cdp.invia("Log.enable", Map.of());
             cdp.invia("Emulation.setDeviceMetricsOverride",
                     Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
-            if (argomenti.length > 2 && argomenti[2].equals("dashboard")) {
+            String quale = argomenti.length > 2 ? argomenti[2] : "";
+            if (quale.equals("dashboard")) {
                 scenarioDashboard();
+            } else if (quale.equals("schermate-a")) {
+                scenarioSchermateA();
             } else {
                 scenario();
             }
@@ -303,6 +307,342 @@ public class ProvaBrowser {
         verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
     }
 
+    // ------------------------------------------------------------------ passo 3.8a: S-03 ... S-08
+
+    /** Prima di ogni pagina: permette alla prova di cambiare le risposte delle API (solo per provare i casi rari della pagina). */
+    static final String FORZATURE = "(function(){var f=window.fetch;window.fetch=function(u,o){var forza=sessionStorage.getItem('forza');"
+            + "var url=String(u);var metodo=(o&&o.method)||'GET';"
+            + "if(forza==='conflitto'&&metodo==='POST'&&url.indexOf('/api/v1/prenotazioni')===0){return Promise.resolve(new Response(JSON.stringify("
+            + "{codice:'CONFLITTO_DI_CONCORRENZA',messaggio:'Un\\u2019altra operazione sta usando gli stessi dati: riprova tra qualche istante.'}),"
+            + "{status:409,headers:{'Content-Type':'application/json'}}));}"
+            + "return f.apply(this,arguments).then(function(r){if(forza==='non-annullabile'&&url.indexOf('/api/v1/me/prenotazioni')===0){"
+            + "return r.clone().json().then(function(j){(j.contenuto||[]).forEach(function(p){p.annullabile=false;});"
+            + "return new Response(JSON.stringify(j),{status:r.status,headers:r.headers});});}return r;});};})();";
+
+    static void accedi(String email) throws Exception {
+        navigaA("/accesso");
+        scrivi("#email", email);
+        scrivi("#password", PASSWORD_DEMO);
+        clicca("#form-accesso button[type=submit]");
+        attendi("location.pathname !== '/accesso'");
+        attendiCaricamento();
+    }
+
+    static void esci() throws Exception {
+        verifica(Boolean.TRUE.equals(valuta("document.getElementById('esci').getBoundingClientRect().width > 0")), "il pulsante Esci e' visibile (larghezza finestra " + valuta("window.innerWidth") + ")");
+        clicca("#esci");
+        attendiPercorso("/accesso");
+    }
+
+    static void scegli(String selettore, String valore) throws Exception {
+        valuta("(() => { const s = document.querySelector('" + selettore + "'); s.value = '" + valore + "'; s.dispatchEvent(new Event('change')); })()");
+    }
+
+    static long conta(String selettore) throws Exception {
+        return ((Number) valuta("document.querySelectorAll('" + selettore + "').length")).longValue();
+    }
+
+    static void senzaScorrimento(String nome) throws Exception {
+        verifica(Boolean.TRUE.equals(valuta("document.documentElement.scrollWidth <= document.documentElement.clientWidth")),
+                nome + " a " + valuta("window.innerWidth") + " px: nessuno scorrimento orizzontale");
+    }
+
+    /** Controlli comuni: lingua, link «Vai al contenuto», un solo h1, ogni campo con la sua etichetta. */
+    static void paginaOk(String nome) throws Exception {
+        verifica(testo("document.documentElement.lang").equals("it"), nome + ": lingua italiana");
+        verifica(conta("a.skip-link") == 1 && conta("main h1") == 1, nome + ": «Vai al contenuto» e un solo titolo h1");
+        Object senza = valuta("Array.from(document.querySelectorAll('main input, main select, main textarea')).filter(i => "
+                + "!document.querySelector('label[for=\"' + i.id + '\"]')).map(i => i.id).join(',')");
+        verifica(String.valueOf(senza).isEmpty(), nome + ": ogni campo ha un'etichetta" + (String.valueOf(senza).isEmpty() ? "" : " (mancano " + senza + ")"));
+        verifica(Boolean.TRUE.equals(valuta("['alert','status'].includes(document.querySelector('#banner').getAttribute('role'))")), nome + ": area avvisi con role alert o status");
+    }
+
+    static void scenarioSchermateA() throws Exception {
+        cdp.invia("Page.addScriptToEvaluateOnNewDocument", Map.of("source", FORZATURE));
+
+        // ---- S-03 catalogo, da visitatore
+        navigaA("/catalogo");
+        verifica(testo("document.querySelector('h1').textContent").equals("Catalogo"), "S-03: titolo Catalogo");
+        paginaOk("S-03");
+        attendi("document.querySelectorAll('#genereId option').length > 1");
+        verifica(lista("Array.from(document.querySelectorAll('#menu .navbar-nav a')).map(a => a.textContent.trim())").equals(List.of("Catalogo", "Spazi")),
+                "il visitatore vede solo Catalogo e Spazi");
+        scrivi("#q", "promessi");
+        clicca("#cerca");
+        attendi("document.querySelectorAll('#risultati article').length > 0");
+        verifica(testo("document.querySelector('#conteggio').textContent").equals("1 risultato"), "ricerca per titolo: «" + testo("document.querySelector('#conteggio').textContent") + "»");
+        verifica(testo("document.querySelector('#risultati article').textContent").contains("copie disponibili")
+                || testo("document.querySelector('#risultati article').textContent").contains("copia disponibile"), "la disponibilita' e' scritta in parole");
+        verifica(testo("location.search").contains("q=promessi"), "la ricerca e' nell'indirizzo: " + testo("location.search"));
+        verifica(Boolean.TRUE.equals(valuta("document.querySelector('#conteggio').getAttribute('aria-live') === 'polite'")), "il numero dei risultati e' annunciato (aria-live)");
+        schermata("s03-catalogo-1280");
+
+        svuota("#q");
+        scrivi("#q", "la storia");
+        clicca("#cerca");
+        attendi("!document.querySelector('#ignorati').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#ignorati').textContent").contains("«la»"), "termini ignorati: " + testo("document.querySelector('#ignorati').textContent"));
+        verifica(conta("#risultati article") >= 1, "la ricerca prosegue con gli altri termini");
+
+        svuota("#q");
+        scrivi("#q", "xyzxyzq");
+        clicca("#cerca");
+        attendi("document.querySelector('#conteggio').textContent === 'Nessun titolo trovato'");
+        verifica(testo("document.querySelector('#risultati').textContent").contains("togliere i filtri"), "nessun risultato: suggerimento di togliere i filtri");
+        verifica(testo("document.querySelector('#ignorati').className").contains("d-none"), "l'avviso dei termini ignorati sparisce");
+
+        scegli("#criterio", "GENERE");
+        verifica(!testo("document.querySelector('#blocco-genere').className").contains("d-none")
+                && testo("document.querySelector('#blocco-q').className").contains("d-none"), "criterio Genere: compare l'elenco dei generi");
+        scegli("#genereId", String.valueOf(valuta("Array.from(document.querySelectorAll('#genereId option')).find(o => o.textContent === 'Poesia').value")));
+        clicca("#cerca");
+        attendi("document.querySelectorAll('#risultati article').length > 0");
+        verifica(testo("document.querySelector('#risultati').textContent").contains("La divina commedia"), "ricerca per genere: La divina commedia");
+
+        scegli("#criterio", "TITOLO");
+        svuota("#q");
+        clicca("#cerca");
+        attendi("document.querySelector('#q').classList.contains('is-invalid')");
+        verifica(!testo("document.querySelector('#q-errore').textContent").isEmpty(), "testo mancante: 400 sotto il campo («" + testo("document.querySelector('#q-errore').textContent") + "»)");
+
+        // ---- S-04 scheda: dall'indirizzo con la ricerca si arriva al titolo
+        navigaA("/catalogo?criterio=TITOLO&q=promessi&ordina=titolo&pagina=0");
+        attendi("document.querySelectorAll('#risultati article').length > 0");
+        verifica(testo("document.querySelector('#q').value").equals("promessi"), "la pagina riparte dall'indirizzo: campo compilato");
+        clicca("#risultati article h2 a");
+        attendi("location.pathname.startsWith('/catalogo/')");
+        attendi("!document.querySelector('#scheda').classList.contains('d-none')");
+        verifica(testo("document.querySelector('h1').textContent").equals("I promessi sposi"), "S-04: titolo della scheda");
+        verifica(testo("document.querySelector('#editore').textContent").equals("Editrice Civica"), "S-04: editore");
+        verifica(testo("document.querySelector('#scheda').textContent").contains("non si prestano online"), "S-04: spiega che il prestito si chiede allo sportello");
+        verifica(testo("document.querySelector('#disponibilita').textContent").matches(".*copi[ae] disponibil.*|Nessuna copia disponibile"), "S-04: disponibilita' scritta");
+        paginaOk("S-04");
+        schermata("s04-scheda-1280");
+        navigaA("/catalogo/99999");
+        attendi("!document.querySelector('#non-trovato').classList.contains('d-none')");
+        verifica(testo("document.querySelector('h1').textContent").equals("Titolo inesistente"), "S-04: titolo inesistente (404)");
+        verifica(conta("#non-trovato a.btn") == 1, "S-04: collegamento al catalogo");
+
+        // ---- S-05 spazi, da visitatore
+        navigaA("/spazi");
+        attendi("document.querySelectorAll('#spazi button').length >= 3");
+        paginaOk("S-05");
+        clicca("#spazi button[data-spazio]");
+        attendi("document.querySelectorAll('#giorni button').length === 8");
+        verifica(true, "S-05: 8 giorni (oggi e i 7 successivi)");
+        // la domenica e' mostrata e dice che e' chiusa
+        valuta("Array.from(document.querySelectorAll('#giorni button')).find(b => b.getAttribute('aria-label').startsWith('domenica')).click()");
+        attendi("!document.querySelector('#chiuso').classList.contains('d-none')");
+        verifica(conta("#fasce button") == 0, "S-05: la domenica e' chiusa, nessuna fascia");
+        // oggi: le fasce che non si possono prenotare dicono perche'
+        valuta("Array.from(document.querySelectorAll('#giorni button')).find(b => !b.getAttribute('aria-label').startsWith('domenica')).click()");
+        attendi("document.querySelectorAll('#fasce button').length === 10");
+        verifica(Boolean.TRUE.equals(valuta("Array.from(document.querySelectorAll('#fasce button[disabled]')).every(b => b.querySelector('span').textContent.length > 8)")),
+                "S-05: ogni fascia disabilitata dice il motivo (G-06, V-26)");
+        // un giorno a due giorni da oggi (non domenica): fascia, posto, conferma
+        valuta("Array.from(document.querySelectorAll('#giorni button')).filter(b => !b.getAttribute('aria-label').startsWith('domenica'))[2].click()");
+        attendi("document.querySelectorAll('#fasce button:not([disabled])').length > 0");
+        valuta("Array.from(document.querySelectorAll('#fasce button:not([disabled])')).pop().click()");
+        attendi("document.querySelectorAll('#posti button').length > 0");
+        verifica(testo("document.querySelector('#stato-scelta').textContent").startsWith("Fascia scelta"), "S-05: la scelta e' annunciata ai lettori di schermo");
+        valuta("document.querySelector('#posti button').click()");
+        attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
+        verifica(!testo("document.querySelector('#azione-visitatore').className").contains("d-none")
+                && testo("document.querySelector('#azione-utente').className").contains("d-none"), "S-05: il visitatore vede «Accedi per prenotare», non il pulsante di conferma");
+        verifica(testo("document.querySelector('#azione-visitatore a').getAttribute('href')").equals("/accesso"), "S-05: il collegamento porta all'accesso");
+        schermata("s05-spazi-visitatore-1280");
+
+        // ---- S-05 da utente con la tessera scaduta: 409 con il motivo
+        accedi("andrea.gallo@utenti.example");
+        navigaA("/spazi");
+        attendi("document.querySelectorAll('#spazi button').length >= 3");
+        clicca("#spazi button[data-spazio]");
+        attendi("document.querySelectorAll('#giorni button').length === 8");
+        valuta("Array.from(document.querySelectorAll('#giorni button')).filter(b => !b.getAttribute('aria-label').startsWith('domenica'))[2].click()");
+        attendi("document.querySelectorAll('#fasce button:not([disabled])').length > 0");
+        valuta("Array.from(document.querySelectorAll('#fasce button:not([disabled])')).pop().click()");
+        attendi("document.querySelectorAll('#posti button').length > 0");
+        valuta("document.querySelector('#posti button').click()");
+        attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
+        clicca("#conferma");
+        attendi("!document.querySelector('#banner').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#banner').textContent").contains("Tessera scaduta"),
+                "S-05: tessera scaduta, 409 con il motivo («" + testo("document.querySelector('#banner').textContent") + "»)");
+        verifica(testo("location.pathname").equals("/spazi"), "S-05: dopo l'errore si resta sulla pagina, la scelta resta");
+        esci();
+
+        // ---- S-05 da utente: conflitto, conferma, S-06
+        accedi("giulia.ferrari@utenti.example");
+        verifica(testo("location.pathname").equals("/catalogo"), "l'utente atterra sul catalogo");
+        navigaA("/spazi");
+        attendi("document.querySelectorAll('#spazi button').length >= 3");
+        clicca("#spazi button[data-spazio]");
+        attendi("document.querySelectorAll('#giorni button').length === 8");
+        valuta("Array.from(document.querySelectorAll('#giorni button')).filter(b => !b.getAttribute('aria-label').startsWith('domenica'))[2].click()");
+        attendi("document.querySelectorAll('#fasce button:not([disabled])').length > 0");
+        valuta("Array.from(document.querySelectorAll('#fasce button:not([disabled])')).pop().click()");
+        attendi("document.querySelectorAll('#posti button').length > 1");
+        long postiPrima = conta("#posti button");
+        valuta("Array.from(document.querySelectorAll('#posti button')).pop().click()");
+        attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
+        verifica(!testo("document.querySelector('#azione-utente').className").contains("d-none"), "S-05: l'utente vede il pulsante di conferma");
+        // un'altra richiesta prende il posto prima della conferma: 409 RISORSA_GIA_PRENOTATA, ricarico dei posti liberi
+        Object stato = valutaPromessa("Biblioteca.chiama('POST','/api/v1/prenotazioni',{risorsaId:Number(document.querySelector('#posti button.scelto').dataset.risorsa),"
+                + "inizioFascia:document.querySelector('#fasce button.scelta').dataset.inizio}).then(r => r.stato)");
+        verifica(((Number) stato).intValue() == 201, "preparazione: la prima richiesta prende il posto (" + stato + ")");
+        clicca("#conferma");
+        attendi("!document.querySelector('#banner').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#banner').textContent").contains("già prenotata"),
+                "S-05: conflitto, 409 RISORSA_GIA_PRENOTATA («" + testo("document.querySelector('#banner').textContent") + "»)");
+        attendi("document.querySelector('#passo-conferma').classList.contains('d-none')");
+        attendi("document.querySelectorAll('#posti button').length === " + (postiPrima - 1));
+        verifica(true, "S-05: dopo il conflitto la pagina ricarica i posti liberi (" + postiPrima + " -> " + (postiPrima - 1) + ")");
+        // conflitto di concorrenza (risposta simulata): il messaggio dice di riprovare
+        valuta("document.querySelector('#posti button').click()");
+        attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
+        valuta("sessionStorage.setItem('forza','conflitto')");
+        clicca("#conferma");
+        attendi("document.querySelector('#banner').textContent.includes('riprova')");
+        verifica(true, "S-05: CONFLITTO_DI_CONCORRENZA: «" + testo("document.querySelector('#banner').textContent") + "»");
+        valuta("sessionStorage.removeItem('forza')");
+        // conferma vera
+        attendi("document.querySelectorAll('#posti button').length > 0");
+        valuta("document.querySelector('#posti button').click()");
+        attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
+        senzaScorrimentoTelefono("/spazi");
+        clicca("#conferma");
+        attendiPercorso("/me/prenotazioni");
+
+        // ---- S-06
+        attendi("document.querySelectorAll('#da-fare article').length >= 2");
+        verifica(testo("document.querySelector('#banner').textContent").contains("Prenotazione confermata"), "S-06: banner di conferma dopo la prenotazione");
+        verifica(testo("document.querySelector('h1').textContent").equals("Le mie prenotazioni"), "S-06: titolo");
+        paginaOk("S-06");
+        verifica(conta("#da-fare article button:not([disabled])") >= 2, "S-06: i pulsanti Annulla sono attivi");
+        verifica(testo("document.querySelector('#da-fare article span.form-text').textContent").contains("Annullabile fino alle"), "S-06: il limite e' scritto accanto al pulsante");
+        verifica(conta("#passate article") >= 3, "S-06: le prenotazioni passate dei dati dimostrativi (" + conta("#passate article") + ")");
+        verifica(testo("document.querySelector('#passate').textContent").contains("Mancata presentazione")
+                && testo("document.querySelector('#passate').textContent").contains("Utilizzata"), "S-06: gli stati sono scritti in parole");
+        schermata("s06-prenotazioni-1280");
+        // annulla con conferma nella pagina
+        long prima = conta("#da-fare article button:not([disabled])");
+        clicca("#da-fare article button");
+        attendi("document.querySelectorAll('#da-fare article .btn-danger').length === 1");
+        verifica(testo("document.querySelector('#da-fare article').textContent").contains("Annullare la prenotazione?"), "S-06: conferma scritta nella pagina");
+        clicca("#da-fare article .btn-outline-primary");
+        attendi("document.querySelectorAll('#da-fare article .btn-danger').length === 0");
+        verifica(conta("#da-fare article button:not([disabled])") == prima, "S-06: «No, la tengo» non cambia nulla");
+        clicca("#da-fare article button");
+        attendi("document.querySelectorAll('#da-fare article .btn-danger').length === 1");
+        clicca("#da-fare article .btn-danger");
+        attendi("document.querySelector('#banner').textContent.includes('annullata')");
+        verifica(true, "S-06: «" + testo("document.querySelector('#banner').textContent") + "»");
+        attendi("document.querySelector('#da-fare').textContent.includes('Annullata')");
+        verifica(conta("#da-fare article button:not([disabled])") == prima - 1, "S-06: una prenotazione in meno da annullare");
+        // annullare di nuovo: la pagina non offre piu' il pulsante; l'annullamento non piu' ammesso e' coperto dai test delle API
+        // caso «non piu' annullabile» (risposta delle API modificata): pulsante disabilitato con il motivo
+        valuta("sessionStorage.setItem('forza','non-annullabile')");
+        navigaA("/me/prenotazioni");
+        attendi("document.querySelectorAll('#da-fare article').length >= 2");
+        Object disabilitato = valuta("(() => { const b = document.querySelector('#da-fare article button[disabled]'); if (!b) return 'nessuno';"
+                + " const d = document.getElementById(b.getAttribute('aria-describedby')); return d ? d.textContent : 'senza motivo'; })()");
+        verifica(String.valueOf(disabilitato).startsWith("Non più annullabile"),
+                "S-06: pulsante disabilitato con il motivo collegato (aria-describedby): «" + disabilitato + "»");
+        schermata("s06-non-annullabile-1280");
+        valuta("sessionStorage.removeItem('forza')");
+
+        // ---- S-07
+        navigaA("/me/prestiti");
+        attendi("document.querySelectorAll('#corso article').length > 0");
+        verifica(testo("document.querySelector('h1').textContent").equals("I miei prestiti"), "S-07: titolo");
+        paginaOk("S-07");
+        verifica(conta("#corso article") == 1 && testo("document.querySelector('#corso').textContent").contains("Nei tempi"), "S-07: Giulia ha un prestito in corso, nei tempi");
+        clicca("#scheda-storico");
+        attendi("document.querySelector('#pannello-storico').classList.contains('show')");
+        verifica(conta("#storico article") == 2 && testo("document.querySelector('#storico').textContent").contains("Dal "), "S-07: storico letture con le date");
+        verifica(testo("document.querySelector('#scheda-corso').textContent").contains("(1)"), "S-07: i conteggi sono nelle schede");
+        schermata("s07-prestiti-1280");
+        esci();
+        accedi("luca.colombo@utenti.example");
+        navigaA("/me/prestiti");
+        attendi("document.querySelectorAll('#corso article').length > 0");
+        verifica(testo("document.querySelector('#corso').textContent").contains("In ritardo di 5 giorni"), "S-07: il ritardo e' scritto in parole: " + testo("document.querySelector('#corso').textContent"));
+        verifica(testo("document.querySelector('#avviso-ritardo').className").contains("alert-warn"), "S-07: avviso di ritardo (non ancora bloccato)");
+        verifica(testo("document.querySelector('#storico-vuoto').className").equals("") || !testo("document.querySelector('#storico-vuoto').className").contains("d-none"),
+                "S-07: storico vuoto: «Non hai ancora letture concluse»");
+        esci();
+        accedi("elena.ricci@utenti.example");
+        navigaA("/me/prestiti");
+        attendi("document.querySelectorAll('#corso article').length > 0");
+        verifica(testo("document.querySelector('#avviso-ritardo').className").contains("alert-err")
+                && testo("document.querySelector('#avviso-ritardo').textContent").contains("non puoi prendere nuovi libri"), "S-07: oltre 15 giorni: avviso di blocco");
+        esci();
+
+        // ---- S-08
+        accedi("sara.romano@utenti.example");
+        navigaA("/me/profilo");
+        attendi("document.querySelector('#tessera-stato').textContent !== '\u2026'");
+        verifica(testo("document.querySelector('h1').textContent").equals("Il mio profilo"), "S-08: titolo");
+        paginaOk("S-08");
+        verifica(testo("document.querySelector('#tessera-stato').textContent").equals("Valida"), "S-08: tessera valida");
+        verifica(testo("document.querySelector('#tessera-testo').textContent").contains("Valida fino al "), "S-08: scadenza scritta");
+        verifica(testo("document.querySelector('#codiceFiscale').textContent").equals("DEMOUTE000000003"), "S-08: dati anagrafici in sola lettura");
+        verifica(testo("document.querySelector('#email').value").equals("sara.romano@utenti.example"), "S-08: email attuale nel campo");
+        schermata("s08-profilo-1280");
+        svuota("#email");
+        scrivi("#email", "marco.esposito@utenti.example");
+        clicca("#salva");
+        attendi("document.querySelector('#email').classList.contains('is-invalid')");
+        verifica(testo("document.querySelector('#email-errore').textContent").contains("già"), "S-08: email gia' registrata sotto il campo: " + testo("document.querySelector('#email-errore').textContent"));
+        svuota("#email");
+        scrivi("#email", "non-un-indirizzo");
+        clicca("#salva");
+        attendi("document.querySelector('#email-errore') && document.querySelector('#email-errore').textContent.length > 0 && document.querySelector('#email').classList.contains('is-invalid')");
+        svuota("#email");
+        scrivi("#email", "sara.nuova@utenti.example");
+        clicca("#salva");
+        attendi("!document.querySelector('#esito').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#email').value").equals("sara.nuova@utenti.example"), "S-08: email salvata");
+        verifica(!testo("document.querySelector('#email').className").contains("is-invalid"), "S-08: gli errori di prima sono spariti");
+        esci();
+        accedi("andrea.gallo@utenti.example");
+        navigaA("/me/profilo");
+        attendi("document.querySelector('#tessera-stato').textContent !== '\u2026'");
+        verifica(testo("document.querySelector('#tessera-stato').textContent").equals("Scaduta")
+                && testo("document.querySelector('#tessera-testo').textContent").contains("Scaduta il "), "S-08: tessera scaduta scritta in parole");
+        verifica(testo("document.querySelector('#tessera').className").contains("scaduta"), "S-08: il colore accompagna il testo");
+
+        // ---- 375 px: nessuno scorrimento orizzontale (V-25)
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        for (String percorso : new String[] { "/catalogo?criterio=TITOLO&q=il&ordina=titolo&pagina=0", "/catalogo/1", "/spazi", "/me/prenotazioni", "/me/prestiti", "/me/profilo" }) {
+            navigaA(percorso);
+            Thread.sleep(700);
+            senzaScorrimento(percorso.split("\\?")[0]);
+            schermata(percorso.split("\\?")[0].replace("/", "_").substring(1) + "-375");
+        }
+        verifica(Boolean.TRUE.equals(valuta("Array.from(document.querySelectorAll('main a.btn, main button')).filter(b => b.offsetParent !== null)"
+                + ".every(b => b.getBoundingClientRect().height >= 30)")), "375 px: i pulsanti della pagina hanno un'altezza utilizzabile con il dito (>= 30 px)");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+
+        // ---- permessi: un utente non vede le pagine del personale, un visitatore va all'accesso
+        esci();
+        navigaA("/me/prestiti");
+        verifica(testo("location.pathname").equals("/accesso"), "il visitatore che chiede /me/prestiti va all'accesso");
+
+        verifica(richiesteEsterne.isEmpty(), "nessuna richiesta a indirizzi diversi da localhost" + (richiesteEsterne.isEmpty() ? "" : ": " + richiesteEsterne));
+        List<String> erroriVeri = new ArrayList<>();
+        for (String e : erroriConsole) {
+            if (!e.contains("Failed to load resource")) {
+                erroriVeri.add(e);
+            }
+        }
+        verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
+    }
+
+    static void senzaScorrimentoTelefono(String nome) throws Exception {
+        // nessuna emulazione qui: il controllo a 375 px e' alla fine; questo segnaposto tiene il flusso leggibile
+    }
+
     /** Passo 3.7: S-17 nel browser vero (EP-51...EP-57 chiamati dal JavaScript, grafici SVG, periodo, 375 px). */
     static void scenarioDashboard() throws Exception {
         apri("/accesso");
@@ -523,7 +863,7 @@ public class ProvaBrowser {
     /** Clic reale con il mouse al centro dell'elemento. */
     static void clicca(String selettore) throws Exception {
         Object punto = valuta("(() => { const e = document.querySelector('" + selettore + "'); if (!e) return null; "
-                + "e.scrollIntoView({block:'center'}); const r = e.getBoundingClientRect(); "
+                + "e.scrollIntoView({block:'center', behavior:'instant'}); const r = e.getBoundingClientRect(); "
                 + "return (r.left + r.width / 2) + ',' + (r.top + r.height / 2); })()");
         if (punto == null) {
             throw new IllegalStateException("elemento non trovato: " + selettore);

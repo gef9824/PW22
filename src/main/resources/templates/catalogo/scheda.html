@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Scheda del titolo – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <p><a href="/catalogo">← Torna al catalogo</a></p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+  <h1 class="page-title" id="titolo">Titolo</h1>
+  <article id="scheda" class="card card-body d-none">
+    <p class="page-sub" id="autori"></p>
+    <dl class="row mb-3">
+      <dt class="col-sm-3">Editore</dt><dd class="col-sm-9" id="editore"></dd>
+      <dt class="col-sm-3">Anno</dt><dd class="col-sm-9" id="anno"></dd>
+      <dt class="col-sm-3">ISBN</dt><dd class="col-sm-9" id="isbn"></dd>
+      <dt class="col-sm-3">Genere</dt><dd class="col-sm-9" id="genere"></dd>
+    </dl>
+    <p class="mb-1"><span id="disponibilita" class="stato"></span></p>
+    <p class="text-muted mb-0" id="copie"></p>
+    <hr>
+    <p class="mb-0">I libri non si prestano online: per averlo passa allo sportello della biblioteca con la tua tessera.</p>
+  </article>
+  <div id="non-trovato" class="d-none">
+    <p class="page-sub">Non c'è nessun titolo con questo numero.</p>
+    <a class="btn btn-primary" href="/catalogo">Vai al catalogo</a>
+  </div>
+</main>
+<script th:src="@{/js/scheda-titolo.js}"></script>
+</body>
+</html>

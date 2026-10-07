@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>Spazi – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">Spazi e prenotazioni</h1>
+  <p class="page-sub">Scegli lo spazio, il giorno e la fascia: vedi i posti liberi. Per prenotare serve un account con la tessera valida.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+  <div id="stato-scelta" class="visually-hidden" role="status" aria-live="polite"></div>
+
+  <section aria-labelledby="t-spazio" class="mb-4">
+    <h2 class="h5" id="t-spazio">1. Lo spazio</h2>
+    <div id="spazi" class="row g-2" role="group" aria-labelledby="t-spazio"></div>
+  </section>
+
+  <section aria-labelledby="t-giorno" class="mb-4 d-none" id="passo-giorno">
+    <h2 class="h5" id="t-giorno">2. Il giorno</h2>
+    <p class="form-text">Da oggi ai 7 giorni successivi.</p>
+    <div id="giorni" class="d-flex flex-wrap gap-2" role="group" aria-labelledby="t-giorno"></div>
+  </section>
+
+  <section aria-labelledby="t-fascia" class="mb-4 d-none" id="passo-fascia">
+    <h2 class="h5" id="t-fascia">3. La fascia</h2>
+    <p id="chiuso" class="alert alert-info2 d-none" role="status">In questo giorno la biblioteca è chiusa.</p>
+    <div id="fasce" class="row g-2" role="group" aria-labelledby="t-fascia"></div>
+  </section>
+
+  <section aria-labelledby="t-posto" class="mb-4 d-none" id="passo-posto">
+    <h2 class="h5" id="t-posto">4. Il posto</h2>
+    <p id="nessun-posto" class="alert alert-warn d-none" role="status">Nessun posto libero in questa fascia: scegline un'altra.</p>
+    <div id="posti" role="group" aria-labelledby="t-posto"></div>
+  </section>
+
+  <section aria-labelledby="t-conferma" class="mb-4 d-none" id="passo-conferma">
+    <h2 class="h5" id="t-conferma">5. Conferma</h2>
+    <div class="card card-body">
+      <p id="riepilogo" class="mb-3"></p>
+      <div id="azione-utente" class="d-none">
+        <button type="button" class="btn btn-primary" id="conferma">Conferma la prenotazione</button>
+      </div>
+      <p id="azione-visitatore" class="mb-0 d-none"><a href="/accesso">Accedi per prenotare</a> (o <a href="/preiscrizione">preiscriviti</a> se non hai un account).</p>
+      <p id="azione-personale" class="mb-0 d-none">Il personale della biblioteca non prenota gli spazi: entra con un account utente.</p>
+    </div>
+  </section>
+</main>
+<script th:src="@{/js/spazi.js}"></script>
+</body>
+</html>

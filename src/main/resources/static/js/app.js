@@ -19,6 +19,15 @@
     return null;
   }
 
+  /** Data di oggi del server (AAAA-MM-GG, ora di Roma) ricavata dall'intestazione Date della risposta; null se manca. */
+  function dataDelServer(intestazione) {
+    var d = intestazione ? new Date(intestazione) : null;
+    if (!d || isNaN(d.getTime())) {
+      return null;
+    }
+    return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+  }
+
   /** Chiama le API. Restituisce { ok, stato, dati } dove dati e' il JSON della risposta (o null). */
   function chiama(metodo, url, corpo) {
     var intestazioni = { 'Accept': 'application/json' };
@@ -42,7 +51,7 @@
         if (testo) {
           try { dati = JSON.parse(testo); } catch (e) { dati = null; }
         }
-        return { ok: risposta.ok, stato: risposta.status, dati: dati };
+        return { ok: risposta.ok, stato: risposta.status, dati: dati, dataServer: dataDelServer(risposta.headers.get('Date')) };
       });
     });
   }
@@ -119,6 +128,21 @@
     }
   }
 
+  /** Messaggio comprensibile per una risposta di errore: quello del server se c'e' (CONFLITTO_DI_CONCORRENZA dice di riprovare), altrimenti uno per stato. */
+  function messaggioErrore(risposta) {
+    var errore = risposta.dati || {};
+    if (errore.messaggio) {
+      return errore.messaggio;
+    }
+    switch (risposta.stato) {
+      case 401: return 'La sessione è scaduta. Accedi di nuovo.';
+      case 403: return 'Non hai i permessi per questa operazione.';
+      case 404: return "L'elemento cercato non esiste.";
+      case 409: return "L'operazione non è possibile in questo momento. Riprova.";
+      default: return risposta.stato >= 500 ? 'Il servizio ha avuto un problema. Riprova tra poco.' : 'Operazione non riuscita. Riprova.';
+    }
+  }
+
   /** Mostra un errore delle API: 400 sotto i campi, gli altri nell'avviso. Restituisce i campi non trovati. */
   function mostraErrore(modulo, risposta) {
     var errore = risposta.dati || {};
@@ -140,7 +164,7 @@
       avviso('err', 'Non hai i permessi per questa operazione.');
       return;
     }
-    avviso('err', errore.messaggio || 'Operazione non riuscita. Riprova.');
+    avviso('err', messaggioErrore(risposta));
   }
 
   function valori(modulo) {
@@ -162,6 +186,65 @@
     return '/catalogo';
   }
 
+  /** Crea un elemento: proprieta' semplici (testo con textContent, mai HTML), attributi con la chiave 'attr', figli nodi o testi. */
+  function el(nome, proprieta, figli) {
+    var e = document.createElement(nome);
+    var p = proprieta || {};
+    Object.keys(p).forEach(function (k) {
+      if (k === 'attr') {
+        Object.keys(p.attr).forEach(function (a) { e.setAttribute(a, p.attr[a]); });
+      } else if (k === 'testo') {
+        e.textContent = p.testo;
+      } else if (k === 'classe') {
+        e.className = p.classe;
+      } else {
+        e[k] = p[k];
+      }
+    });
+    (figli || []).forEach(function (f) {
+      e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f);
+    });
+    return e;
+  }
+
+  function vuota(nodo) {
+    while (nodo.firstChild) {
+      nodo.removeChild(nodo.firstChild);
+    }
+  }
+
+  var MESI_LUNGHI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  var GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+
+  /** AAAA-MM-GG (o AAAA-MM-GGThh:mm:ss) -> gg/mm/aaaa. */
+  function data(iso) {
+    if (!iso) { return ''; }
+    var p = iso.substring(0, 10).split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  /** Data in lettere: «lunedì 12 ottobre». Il giorno della settimana si ricava dalla data, senza fuso. */
+  function dataEstesa(iso) {
+    var p = iso.substring(0, 10).split('-').map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return GIORNI[d.getUTCDay()] + ' ' + p[2] + ' ' + MESI_LUNGHI[p[1] - 1];
+  }
+
+  /** hh:mm di un istante AAAA-MM-GGThh:mm:ss. */
+  function ora(iso) {
+    return iso.substring(11, 16);
+  }
+
+  /** Aggiunge giorni a una data AAAA-MM-GG (solo per elencare i giorni di un calendario). */
+  function piuGiorni(iso, n) {
+    var p = iso.split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().substring(0, 10);
+  }
+
+  function intero(n) {
+    return Number(n).toLocaleString('it-IT');
+  }
+
   function disabilita(pulsante, disabilitato) {
     if (pulsante) {
       pulsante.disabled = disabilitato;
@@ -178,6 +261,14 @@
     mostraErrore: mostraErrore,
     valori: valori,
     paginaIniziale: paginaIniziale,
+    messaggioErrore: messaggioErrore,
+    el: el,
+    vuota: vuota,
+    data: data,
+    dataEstesa: dataEstesa,
+    ora: ora,
+    piuGiorni: piuGiorni,
+    intero: intero,
     disabilita: disabilita
   };
 

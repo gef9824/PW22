@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
+<head>
+  <title>I miei prestiti – Biblioteca Civica</title>
+</head>
+<body>
+<main id="contenuto" class="container py-4">
+  <h1 class="page-title">I miei prestiti</h1>
+  <p class="page-sub">I libri che hai con te e lo storico delle tue letture. I prestiti si registrano allo sportello.</p>
+  <div id="banner" class="alert d-none" role="alert"></div>
+  <div id="avviso-ritardo" class="alert d-none" role="alert"></div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="scheda-corso" data-bs-toggle="tab" data-bs-target="#pannello-corso" type="button" role="tab"
+              aria-controls="pannello-corso" aria-selected="true">In corso <span id="n-corso"></span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="scheda-storico" data-bs-toggle="tab" data-bs-target="#pannello-storico" type="button" role="tab"
+              aria-controls="pannello-storico" aria-selected="false">Storico letture <span id="n-storico"></span></button>
+    </li>
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="pannello-corso" role="tabpanel" aria-labelledby="scheda-corso" tabindex="0">
+      <div id="corso"></div>
+      <p id="corso-vuoto" class="d-none">Non hai prestiti in corso.</p>
+      <button type="button" class="btn btn-outline-primary d-none" id="altri-corso">Mostra altri</button>
+    </div>
+    <div class="tab-pane fade" id="pannello-storico" role="tabpanel" aria-labelledby="scheda-storico" tabindex="0">
+      <div id="storico"></div>
+      <p id="storico-vuoto" class="d-none">Non hai ancora letture concluse.</p>
+      <button type="button" class="btn btn-outline-primary d-none" id="altri-storico">Mostra altri</button>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/miei-prestiti.js}"></script>
+</body>
+</html>
