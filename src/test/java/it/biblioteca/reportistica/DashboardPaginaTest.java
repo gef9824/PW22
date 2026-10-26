@@ -44,7 +44,8 @@ class DashboardPaginaTest {
         assertThat(r.getResponse().getStatus()).isEqualTo(200);
         String html = r.getResponse().getContentAsString();
         assertThat(html).contains("<h1", "Dashboard", "id=\"form-periodo\"", "id=\"da\"", "id=\"a\"", "k-utenti-attivi", "k-ritardo", "k-mancata",
-                "k-iscrizioni", "g-prestiti", "g-iscrizioni", "l-occupazione", "tb-titoli", "/js/dashboard.js", "/js/app.js");
+                "k-iscrizioni", "g-prestiti", "g-iscrizioni", "l-occupazione", "tb-titoli");
+        assertThat(html).containsPattern("/js/dashboard(-[0-9a-f]+)?\\.js").containsPattern("/js/app(-[0-9a-f]+)?\\.js");
         assertThat(html).as("menu e guscio dal frammento comune").contains("Biblioteca Civica").contains("skip-link");
         assertThat(html).as("nessuna risorsa fuori dal server").doesNotContain("http://").doesNotContain("https://")
                 .doesNotContain("cdn.");

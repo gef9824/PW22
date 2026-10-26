@@ -18,7 +18,7 @@
     }
     delete dati.password2;
     B.disabilita(invio, true);
-    B.chiama('POST', '/api/v1/preiscrizioni', dati).then(function (r) {
+    B.chiama('POST', B.URL.preiscrizioni, dati).then(function (r) {
       if (r.ok) {
         modulo.classList.add('d-none');
         var esito = document.getElementById('esito');

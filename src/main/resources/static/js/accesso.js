@@ -14,7 +14,7 @@
     B.pulisciErrori(modulo);
     B.nascondiAvviso();
     B.disabilita(invio, true);
-    B.chiama('POST', '/api/v1/autenticazione/accesso', B.valori(modulo)).then(function (r) {
+    B.chiama('POST', B.URL.accesso, B.valori(modulo)).then(function (r) {
       if (r.ok) {
         // password provvisoria: prima si cambia (A-04); altrimenti ogni ruolo va alla sua pagina iniziale (G-04)
         window.location.href = r.dati.cambioPasswordRichiesto ? '/password' : B.paginaIniziale(r.dati.ruoli);

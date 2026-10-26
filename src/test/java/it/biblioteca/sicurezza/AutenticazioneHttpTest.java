@@ -217,6 +217,11 @@ class AutenticazioneHttpTest {
     // ------------------------------------------------------------------ preiscrizione solo da anonimo (V-13)
 
     @Test
+    void ilGestoreFinaleDei500LasciaAlloStatoProprioDiSpringIl404() throws Exception {
+        assertThat(browser.get("/js/non-esiste.js").getResponse().getStatus()).as("risorsa statica mancante").isEqualTo(404);
+    }
+
+    @Test
     void laPreiscrizioneEPerGliAnonimiESenzaLocation() throws Exception {
         ClienteHttp anonimo = new ClienteHttp(mvc).visitaPaginaPubblica();
         MvcResult r = anonimo.post("/api/v1/preiscrizioni", PREISCRIZIONE);

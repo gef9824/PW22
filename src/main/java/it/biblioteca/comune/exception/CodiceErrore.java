@@ -3,7 +3,7 @@ package it.biblioteca.comune.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- * Catalogo dei 45 codici applicativi di 2.4 (§2.4.5). Ogni codice ha uno stato HTTP fisso (D-11)
+ * Catalogo dei codici applicativi di 2.4 piu' ERRORE_INTERNO (§2.4.5). Ogni codice ha uno stato HTTP fisso (D-11)
  * e il messaggio di esempio del catalogo, usato quando il servizio non ne fornisce uno piu' preciso.
  */
 public enum CodiceErrore {
@@ -68,7 +68,10 @@ public enum CodiceErrore {
     TESSERA_NON_VALIDA(HttpStatus.CONFLICT, "La tessera non è valida."),
     ULTIMO_AMMINISTRATORE(HttpStatus.CONFLICT, "Deve restare almeno un amministratore attivo."),
     UTENTE_BLOCCATO_PER_RITARDO(HttpStatus.CONFLICT,
-            "L'utente ha un prestito in ritardo da più di 15 giorni.");
+            "L'utente ha un prestito in ritardo da più di 15 giorni."),
+
+    // 500
+    ERRORE_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Si è verificato un errore interno. Riprova tra poco.");
 
     private final HttpStatus stato;
     private final String messaggioPredefinito;

@@ -19,6 +19,30 @@
     return null;
   }
 
+  /** Percorsi base delle API usati dalle pagine (B.URL): le parti variabili (identificativo, parametri) le aggiunge chi chiama. */
+  var PERCORSI = {
+    titoli: '/api/v1/titoli',
+    generi: '/api/v1/generi',
+    autori: '/api/v1/autori',
+    copie: '/api/v1/copie',
+    utenti: '/api/v1/utenti',
+    personale: '/api/v1/personale',
+    prestiti: '/api/v1/prestiti',
+    prenotazioni: '/api/v1/prenotazioni',
+    spazi: '/api/v1/spazi',
+    risorse: '/api/v1/risorse',
+    disponibilita: '/api/v1/disponibilita',
+    report: '/api/v1/report',
+    preiscrizioni: '/api/v1/preiscrizioni',
+    mePrenotazioni: '/api/v1/me/prenotazioni',
+    mePrestiti: '/api/v1/me/prestiti',
+    meProfilo: '/api/v1/me/profilo',
+    sessione: '/api/v1/autenticazione/sessione',
+    accesso: '/api/v1/autenticazione/accesso',
+    uscita: '/api/v1/autenticazione/uscita',
+    password: '/api/v1/autenticazione/password'
+  };
+
   /** Data di oggi del server (AAAA-MM-GG, ora di Roma) ricavata dall'intestazione Date della risposta; null se manca. */
   function dataDelServer(intestazione) {
     var d = intestazione ? new Date(intestazione) : null;
@@ -33,6 +57,10 @@
     var intestazioni = { 'Accept': 'application/json' };
     if (corpo !== undefined) {
       intestazioni['Content-Type'] = 'application/json';
+    }
+    // identificativo della richiesta per i log del server; fuori da HTTPS e localhost randomUUID non c'e': ne crea uno il server
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      intestazioni['X-Request-Id'] = window.crypto.randomUUID();
     }
     if (metodo !== 'GET') {
       var token = cookie('XSRF-TOKEN');
@@ -76,6 +104,51 @@
       }
     }
     return false;
+  }
+
+  /** Elemento della pagina per id (scorciatoia di document.getElementById, non e' una libreria). */
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  /**
+   * Elenco a pagine con pulsante «altri»: opzioni url(pagina), zona, altri, riga(elemento), vuoto (id, opzionale), errore(risposta),
+   * dopo(risposta, aggiungi) e fallimento() (opzionali). Restituisce carica(aggiungi): false riparte dalla prima pagina.
+   */
+  function elencoPaginato(opzioni) {
+    var pagina = 0;
+    function carica(aggiungi) {
+      if (!aggiungi) {
+        pagina = 0;
+      }
+      var promessa = chiama('GET', opzioni.url(pagina)).then(function (r) {
+        if (!r.ok) {
+          if (!gestisciComune(r)) {
+            if (opzioni.errore) {
+              opzioni.errore(r);
+            } else {
+              avviso('err', messaggioErrore(r));
+            }
+          }
+          return;
+        }
+        var zona = $(opzioni.zona);
+        if (!aggiungi) {
+          vuota(zona);
+        }
+        r.dati.contenuto.forEach(function (elemento) { zona.appendChild(opzioni.riga(elemento)); });
+        if (opzioni.vuoto) {
+          $(opzioni.vuoto).classList.toggle('d-none', r.dati.totaleElementi > 0);
+        }
+        $(opzioni.altri).classList.toggle('d-none', pagina + 1 >= r.dati.totalePagine);
+        if (opzioni.dopo) {
+          opzioni.dopo(r, aggiungi);
+        }
+      });
+      return opzioni.fallimento ? promessa.catch(opzioni.fallimento) : promessa;
+    }
+    $(opzioni.altri).addEventListener('click', function () { pagina++; carica(true); });
+    return carica;
   }
 
   function pulisciErrori(modulo) {
@@ -303,7 +376,10 @@
   }
 
   window.Biblioteca = {
+    $: $,
+    URL: PERCORSI,
     chiama: chiama,
+    elencoPaginato: elencoPaginato,
     gestisciComune: gestisciComune,
     pulisciErrori: pulisciErrori,
     erroreSulCampo: erroreSulCampo,
@@ -328,7 +404,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var nome = document.getElementById('sessione-nome');
     if (nome) {
-      chiama('GET', '/api/v1/autenticazione/sessione').then(function (r) {
+      chiama('GET', PERCORSI.sessione).then(function (r) {
         if (r.ok && r.dati) {
           nome.textContent = r.dati.nome + ' ' + r.dati.cognome;
         } else {
@@ -340,7 +416,7 @@
     if (esci) {
       esci.addEventListener('click', function () {
         disabilita(esci, true);
-        chiama('POST', '/api/v1/autenticazione/uscita').then(function () {
+        chiama('POST', PERCORSI.uscita).then(function () {
           window.location.href = '/accesso';
         });
       });

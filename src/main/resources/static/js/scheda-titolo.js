@@ -8,7 +8,7 @@
     document.getElementById(idElemento).textContent = valore || '—';
   }
 
-  B.chiama('GET', '/api/v1/titoli/' + encodeURIComponent(id)).then(function (r) {
+  B.chiama('GET', B.URL.titoli + '/' + encodeURIComponent(id)).then(function (r) {
     if (r.ok) {
       var t = r.dati;
       document.title = t.titolo + ' – Biblioteca Civica';

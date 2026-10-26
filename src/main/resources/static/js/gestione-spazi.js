@@ -11,9 +11,7 @@
   var inCorso = false;
   var apertiPrima = {}; // quali spazi erano aperti, per non richiuderli a ogni ricarico
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  var $ = B.$;
 
   function esegui(pulsanti, richiesta, alRitorno) {
     if (inCorso) {
@@ -79,7 +77,7 @@
     B.pulisciErrori(this);
     B.nascondiAvviso();
     esegui([$('crea-spazio')], function () {
-      return B.chiama('POST', '/api/v1/spazi', { nome: $('spazio-nome').value, tipo: $('spazio-tipo').value });
+      return B.chiama('POST', B.URL.spazi, { nome: $('spazio-nome').value, tipo: $('spazio-tipo').value });
     }, function (r) {
       if (r.ok) {
         $('form-spazio').reset();
@@ -116,7 +114,7 @@
       e.preventDefault();
       B.pulisciErrori(formNome);
       B.nascondiAvviso();
-      esegui([salvaNome], function () { return B.chiama('PUT', '/api/v1/spazi/' + s.id, { nome: $(idNome).value }); }, function (r) {
+      esegui([salvaNome], function () { return B.chiama('PUT', B.URL.spazi + '/' + s.id, { nome: $(idNome).value }); }, function (r) {
         if (r.ok) {
           B.avviso('ok', 'Spazio rinominato: ' + r.dati.nome + '.');
           carica();
@@ -158,7 +156,7 @@
       B.pulisciErrori(formNuova);
       B.nascondiAvviso();
       esegui([aggiungi], function () {
-        return B.chiama('POST', '/api/v1/spazi/' + s.id + '/risorse', { codice: $(idCodice).value, capienza: Number($(idCapienza).value) });
+        return B.chiama('POST', B.URL.spazi + '/' + s.id + '/risorse', { codice: $(idCodice).value, capienza: Number($(idCapienza).value) });
       }, function (r) {
         if (r.ok) {
           apertiPrima['s' + s.id] = true;
@@ -200,7 +198,7 @@
       var riapri = B.el('button', { type: 'button', classe: 'btn btn-outline-primary btn-sm ms-1', testo: 'Riapri', attr: { 'aria-label': 'Riapri ' + r.codice } });
       riapri.addEventListener('click', function () {
         B.nascondiAvviso();
-        esegui([riapri], function () { return B.chiama('POST', '/api/v1/risorse/' + r.id + '/attivazione'); }, function (x) {
+        esegui([riapri], function () { return B.chiama('POST', B.URL.risorse + '/' + r.id + '/attivazione'); }, function (x) {
           if (x.ok) {
             B.avviso('ok', r.codice + ' riaperto: torna prenotabile.');
             B.annuncia(r.codice + ' riaperto');
@@ -235,7 +233,7 @@
       B.pulisciErrori(form);
       B.nascondiAvviso();
       esegui([salva, annulla], function () {
-        return B.chiama('PUT', '/api/v1/risorse/' + r.id, { codice: $(idC).value, capienza: Number($(idK).value) });
+        return B.chiama('PUT', B.URL.risorse + '/' + r.id, { codice: $(idC).value, capienza: Number($(idK).value) });
       }, function (x) {
         if (x.ok) {
           B.avviso('ok', 'Modifiche salvate: ' + x.dati.codice + '.');
@@ -261,7 +259,7 @@
     no.addEventListener('click', function () { mostraAzioni(azioni, s, r); });
     si.addEventListener('click', function () {
       B.nascondiAvviso();
-      esegui([si, no], function () { return B.chiama('POST', '/api/v1/risorse/' + r.id + '/disattivazione'); }, function (x) {
+      esegui([si, no], function () { return B.chiama('POST', B.URL.risorse + '/' + r.id + '/disattivazione'); }, function (x) {
         if (!x.ok) {
           errore($('spazi'), x, null);
           return;
@@ -280,7 +278,7 @@
   }
 
   function carica() {
-    return B.chiama('GET', '/api/v1/spazi').then(function (r) {
+    return B.chiama('GET', B.URL.spazi).then(function (r) {
       if (!r.ok) {
         if (!B.gestisciComune(r)) {
           B.avviso('err', B.messaggioErrore(r));

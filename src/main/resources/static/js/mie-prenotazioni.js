@@ -11,10 +11,11 @@
     ANNULLATA: ['Annullata', 'stato-neutro'], MANCATA_PRESENTAZIONE: ['Mancata presentazione', 'stato-err'] };
   var DIMENSIONE = 20;
   var oggi = null;
-  var liste = {
-    daFare: { zona: 'da-fare', vuoto: 'da-fare-vuoto', altre: 'altre-da-fare', pagina: 0, url: null },
-    passate: { zona: 'passate', vuoto: 'passate-vuoto', altre: 'altre-passate', pagina: 0, url: null }
-  };
+  var basi = { daFare: null, passate: null }; // indirizzi dei due elenchi, noti solo dopo aver letto la data del server
+
+  function indirizzo(chiave) {
+    return function (pagina) { return basi[chiave] + '&pagina=' + pagina + '&dimensione=' + DIMENSIONE; };
+  }
 
   function ultimoIstanteAnnullabile(limite) {
     // limiteAnnullamento e' il primo istante rifiutato (per le 10:00 e' 08:01:00): si scrive l'ultimo minuto ammesso
@@ -60,7 +61,7 @@
     no.addEventListener('click', function () { caricaTutto(); });
     si.addEventListener('click', function () {
       B.disabilita(si, true);
-      B.chiama('POST', '/api/v1/prenotazioni/' + p.id + '/annullamento').then(function (r) {
+      B.chiama('POST', B.URL.prenotazioni + '/' + p.id + '/annullamento').then(function (r) {
         if (r.ok) {
           B.avviso('ok', 'Prenotazione annullata.');
         } else if (!B.gestisciComune(r)) {
@@ -74,41 +75,17 @@
     });
   }
 
-  function carica(chiave, aggiungi) {
-    var l = liste[chiave];
-    if (!aggiungi) {
-      l.pagina = 0;
-    }
-    return B.chiama('GET', l.url + '&pagina=' + l.pagina + '&dimensione=' + DIMENSIONE).then(function (r) {
-      var zona = document.getElementById(l.zona);
-      if (!r.ok) {
-        if (!B.gestisciComune(r)) {
-          B.avviso('err', B.messaggioErrore(r));
-        }
-        return;
-      }
-      if (!aggiungi) {
-        B.vuota(zona);
-      }
-      r.dati.contenuto.forEach(function (p) { zona.appendChild(scheda(p)); });
-      document.getElementById(l.vuoto).classList.toggle('d-none', r.dati.totaleElementi > 0);
-      document.getElementById(l.altre).classList.toggle('d-none', l.pagina + 1 >= r.dati.totalePagine);
-    });
-  }
+  var carica = {
+    daFare: B.elencoPaginato({ url: indirizzo('daFare'), zona: 'da-fare', vuoto: 'da-fare-vuoto', altri: 'altre-da-fare', riga: scheda }),
+    passate: B.elencoPaginato({ url: indirizzo('passate'), zona: 'passate', vuoto: 'passate-vuoto', altri: 'altre-passate', riga: scheda })
+  };
 
   function caricaTutto() {
-    return Promise.all([carica('daFare', false), carica('passate', false)]);
+    return Promise.all([carica.daFare(false), carica.passate(false)]);
   }
 
-  ['daFare', 'passate'].forEach(function (chiave) {
-    document.getElementById(liste[chiave].altre).addEventListener('click', function () {
-      liste[chiave].pagina++;
-      carica(chiave, true);
-    });
-  });
-
   // la data di oggi viene dal server (intestazione Date), non dall'orologio del computer
-  B.chiama('GET', '/api/v1/me/prenotazioni?dimensione=1').then(function (r) {
+  B.chiama('GET', B.URL.mePrenotazioni + '?dimensione=1').then(function (r) {
     if (!r.ok) {
       if (!B.gestisciComune(r)) {
         B.avviso('err', B.messaggioErrore(r));
@@ -116,8 +93,8 @@
       return;
     }
     oggi = r.dataServer || new Date().toLocaleDateString('sv-SE');
-    liste.daFare.url = '/api/v1/me/prenotazioni?da=' + oggi;
-    liste.passate.url = '/api/v1/me/prenotazioni?da=' + B.piuGiorni(oggi, -180) + '&a=' + B.piuGiorni(oggi, -1);
+    basi.daFare = B.URL.mePrenotazioni + '?da=' + oggi;
+    basi.passate = B.URL.mePrenotazioni + '?da=' + B.piuGiorni(oggi, -180) + '&a=' + B.piuGiorni(oggi, -1);
     if (new URLSearchParams(window.location.search).has('confermata')) {
       B.avviso('ok', 'Prenotazione confermata. Ti aspettiamo: il check-in si registra allo sportello all\'inizio della fascia.');
     }

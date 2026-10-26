@@ -95,7 +95,7 @@
 
   // ---------------------------------------------------------------- passo 3: fasce
   function caricaFasce() {
-    var url = '/api/v1/disponibilita/fasce?spazioId=' + scelta.spazio.id + '&data=' + scelta.giorno;
+    var url = B.URL.disponibilita + '/fasce?spazioId=' + scelta.spazio.id + '&data=' + scelta.giorno;
     return B.chiama('GET', url).then(function (r) {
       if (!r.ok) {
         gestisciErrore(r);
@@ -134,7 +134,7 @@
 
   // ---------------------------------------------------------------- passo 4: posti
   function caricaPosti() {
-    var url = '/api/v1/disponibilita/risorse?spazioId=' + scelta.spazio.id + '&inizioFascia=' + encodeURIComponent(scelta.fascia);
+    var url = B.URL.disponibilita + '/risorse?spazioId=' + scelta.spazio.id + '&inizioFascia=' + encodeURIComponent(scelta.fascia);
     return B.chiama('GET', url).then(function (r) {
       if (!r.ok) {
         gestisciErrore(r);
@@ -173,7 +173,7 @@
     var pulsante = document.getElementById('conferma');
     B.nascondiAvviso();
     B.disabilita(pulsante, true);
-    B.chiama('POST', '/api/v1/prenotazioni', { risorsaId: scelta.risorsa.id, inizioFascia: scelta.fascia }).then(function (r) {
+    B.chiama('POST', B.URL.prenotazioni, { risorsaId: scelta.risorsa.id, inizioFascia: scelta.fascia }).then(function (r) {
       B.disabilita(pulsante, false);
       if (r.ok) {
         window.location.href = '/me/prenotazioni?confermata=' + r.dati.id;
@@ -202,7 +202,7 @@
 
   document.getElementById('conferma').addEventListener('click', conferma);
 
-  Promise.all([B.chiama('GET', '/api/v1/autenticazione/sessione'), B.chiama('GET', '/api/v1/spazi')]).then(function (r) {
+  Promise.all([B.chiama('GET', B.URL.sessione), B.chiama('GET', B.URL.spazi)]).then(function (r) {
     ruoli = r[0].ok && r[0].dati ? r[0].dati.ruoli : null;
     if (r[0].ok && r[0].dati && r[0].dati.cambioPasswordRichiesto) {
       B.gestisciComune({ stato: 403, dati: { codice: 'CAMBIO_PASSWORD_RICHIESTO' } });

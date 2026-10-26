@@ -41,7 +41,7 @@
     document.getElementById('email').value = p.email;
   }
 
-  B.chiama('GET', '/api/v1/me/profilo').then(function (r) {
+  B.chiama('GET', B.URL.meProfilo).then(function (r) {
     if (r.ok) {
       mostra(r.dati);
     } else if (!B.gestisciComune(r)) {
@@ -57,7 +57,7 @@
     B.nascondiAvviso();
     document.getElementById('esito').classList.add('d-none');
     B.disabilita(invio, true);
-    B.chiama('PUT', '/api/v1/me/profilo', { email: document.getElementById('email').value }).then(function (r) {
+    B.chiama('PUT', B.URL.meProfilo, { email: document.getElementById('email').value }).then(function (r) {
       B.disabilita(invio, false);
       if (r.ok) {
         mostra(r.dati);

@@ -1,5 +1,7 @@
 package it.biblioteca.comune.controller;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -13,8 +15,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -40,6 +45,8 @@ import jakarta.validation.ConstraintViolationException;
 public class GestoreErrori {
 
     private static final Logger LOG = LoggerFactory.getLogger(GestoreErrori.class);
+
+    private static final String PREFISSO_API = "/api/";
 
     /** Nome del vincolo di unicita' del database (V-06) -> codice 409. */
     private static final Map<String, CodiceErrore> VINCOLI = new LinkedHashMap<>();
@@ -139,7 +146,8 @@ public class GestoreErrori {
 
     /**
      * Una violazione di unicita' sfuggita ai controlli del servizio (concorrenza, V-09) diventa il 409 del vincolo
-     * violato. Un vincolo non previsto non e' un errore del chiamante: l'eccezione prosegue come errore del server.
+     * violato. Un vincolo non previsto non e' un errore del chiamante: e' un 500, di cui si registrano solo tipo e codice SQL
+     * (il messaggio del database puo' contenere il valore duplicato, cioe' un dato personale).
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErroreDto> integritaViolata(DataIntegrityViolationException e,
@@ -155,7 +163,10 @@ public class GestoreErrori {
                 }
             }
         }
-        throw e;
+        SQLException sql = e.getMostSpecificCause() instanceof SQLException s ? s : null;
+        LOG.error("Vincolo non previsto su {} {}: {} (SQLState {}, codice {})", richiesta.getMethod(), richiesta.getRequestURI(),
+                e.getClass().getSimpleName(), sql == null ? "?" : sql.getSQLState(), sql == null ? "?" : sql.getErrorCode());
+        return erroreInterno(richiesta);
     }
 
     /**
@@ -170,6 +181,26 @@ public class GestoreErrori {
         return risposta(codice, codice.messaggioPredefinito(), richiesta, null);
     }
 
+    /**
+     * Ultimo gestore (C-10): un errore non previsto sulle API e' un 500 generico; metodo, percorso e stack trace vanno solo nel log.
+     * Prosegue invece, con il suo stato, cio' che ne ha gia' uno (404, 405, 415...: {@link ErrorResponse}), 401 e 403 di Spring
+     * Security, la connessione chiusa dal client e ogni errore fuori da {@code /api/} (la pagina di errore HTML).
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErroreDto> erroreNonPrevisto(Exception e, HttpServletRequest richiesta) throws Exception {
+        if (e instanceof ErrorResponse || e instanceof AccessDeniedException || e instanceof AuthenticationException
+                || e instanceof IOException || !richiesta.getRequestURI().startsWith(PREFISSO_API)) {
+            throw e;
+        }
+        LOG.error("Errore non previsto su {} {}", richiesta.getMethod(), richiesta.getRequestURI(), e);
+        return erroreInterno(richiesta);
+    }
+
+    private ResponseEntity<ErroreDto> erroreInterno(HttpServletRequest richiesta) {
+        CodiceErrore codice = CodiceErrore.ERRORE_INTERNO;
+        return risposta(codice, codice.messaggioPredefinito(), richiesta, null);
+    }
+
     private ResponseEntity<ErroreDto> richiestaNonValida(HttpServletRequest richiesta, List<CampoErrore> campi) {
         CodiceErrore codice = CodiceErrore.RICHIESTA_NON_VALIDA;
         return risposta(codice, codice.messaggioPredefinito(), richiesta, campi);
@@ -177,6 +208,15 @@ public class GestoreErrori {
 
     private ResponseEntity<ErroreDto> risposta(CodiceErrore codice, String messaggio, HttpServletRequest richiesta,
             List<CampoErrore> campi) {
+        if (codice.stato().is4xxClientError()) {
+            // solo metodo, percorso (senza i parametri, che possono contenere dati personali), codice e nomi dei campi: mai i valori
+            if (campi == null || campi.isEmpty()) {
+                LOG.info("{} {} -> {} {}", richiesta.getMethod(), richiesta.getRequestURI(), codice.stato().value(), codice.name());
+            } else {
+                LOG.info("{} {} -> {} {}, campi: {}", richiesta.getMethod(), richiesta.getRequestURI(), codice.stato().value(),
+                        codice.name(), campi.stream().map(CampoErrore::campo).toList());
+            }
+        }
         ErroreDto corpo = new ErroreDto(codice.name(), messaggio, LocalDateTime.now(clock),
                 richiesta.getRequestURI(), campi);
         return ResponseEntity.status(codice.stato()).body(corpo);

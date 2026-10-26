@@ -7,10 +7,6 @@
   var B = window.Biblioteca;
   var DIMENSIONE = 20;
   var GIORNI_PRIMA_DEL_BLOCCO = 15; // RB-10: dal 16° giorno di ritardo non si prendono nuovi libri
-  var liste = {
-    corso: { stato: 'IN_CORSO', zona: 'corso', vuoto: 'corso-vuoto', altri: 'altri-corso', conteggio: 'n-corso', pagina: 0 },
-    storico: { stato: 'CONCLUSI', zona: 'storico', vuoto: 'storico-vuoto', altri: 'altri-storico', conteggio: 'n-storico', pagina: 0 }
-  };
   var maxRitardo = 0;
 
   function giorni(n) {
@@ -48,48 +44,36 @@
     }
   }
 
-  function carica(chiave, aggiungi) {
-    var l = liste[chiave];
-    if (!aggiungi) {
-      l.pagina = 0;
-    }
-    return B.chiama('GET', '/api/v1/me/prestiti?stato=' + l.stato + '&pagina=' + l.pagina + '&dimensione=' + DIMENSIONE).then(function (r) {
-      if (!r.ok) {
-        if (!B.gestisciComune(r)) {
-          B.avviso('err', B.messaggioErrore(r));
-        }
-        return;
-      }
-      var zona = document.getElementById(l.zona);
+  var caricaInCorso = B.elencoPaginato({
+    url: function (pagina) { return B.URL.mePrestiti + '?stato=IN_CORSO&pagina=' + pagina + '&dimensione=' + DIMENSIONE; },
+    zona: 'corso',
+    vuoto: 'corso-vuoto',
+    altri: 'altri-corso',
+    riga: function (p) { return scheda(p, true); },
+    dopo: function (r, aggiungi) {
       if (!aggiungi) {
-        B.vuota(zona);
-        if (chiave === 'corso') {
-          maxRitardo = 0;
-        }
+        maxRitardo = 0;
       }
       r.dati.contenuto.forEach(function (p) {
-        zona.appendChild(scheda(p, chiave === 'corso'));
-        if (chiave === 'corso' && p.inRitardo) {
+        if (p.inRitardo) {
           maxRitardo = Math.max(maxRitardo, p.giorniDiRitardo);
         }
       });
-      document.getElementById(l.vuoto).classList.toggle('d-none', r.dati.totaleElementi > 0);
-      document.getElementById(l.altri).classList.toggle('d-none', l.pagina + 1 >= r.dati.totalePagine);
-      document.getElementById(l.conteggio).textContent = '(' + r.dati.totaleElementi + ')';
-      if (chiave === 'corso') {
-        avvisoRitardo();
-      }
-    });
-  }
-
-  ['corso', 'storico'].forEach(function (chiave) {
-    document.getElementById(liste[chiave].altri).addEventListener('click', function () {
-      liste[chiave].pagina++;
-      carica(chiave, true);
-    });
+      document.getElementById('n-corso').textContent = '(' + r.dati.totaleElementi + ')';
+      avvisoRitardo();
+    }
   });
 
-  Promise.all([carica('corso', false), carica('storico', false)]).catch(function () {
+  var caricaConclusi = B.elencoPaginato({
+    url: function (pagina) { return B.URL.mePrestiti + '?stato=CONCLUSI&pagina=' + pagina + '&dimensione=' + DIMENSIONE; },
+    zona: 'storico',
+    vuoto: 'storico-vuoto',
+    altri: 'altri-storico',
+    riga: function (p) { return scheda(p, false); },
+    dopo: function (r) { document.getElementById('n-storico').textContent = '(' + r.dati.totaleElementi + ')'; }
+  });
+
+  Promise.all([caricaInCorso(false), caricaConclusi(false)]).catch(function () {
     B.avviso('err', 'Il server non risponde. Riprova tra poco.');
   });
 })();

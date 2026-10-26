@@ -16,9 +16,7 @@
   var prestito = null; // codice inventario della copia con il prestito da chiudere
   var inCorso = false; // una richiesta e' in volo: ogni altro invio e' ignorato
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  var $ = B.$;
 
   function nomeCompleto(u) {
     return u.nome + ' ' + u.cognome;
@@ -104,7 +102,7 @@
   }
 
   function scegliUtente(u) {
-    esegui(function () { return B.chiama('GET', '/api/v1/utenti/' + u.id); }, function (r) {
+    esegui(function () { return B.chiama('GET', B.URL.utenti + '/' + u.id); }, function (r) {
       if (!r.ok) {
         B.avviso('err', B.messaggioErrore(r));
         return;
@@ -130,7 +128,7 @@
     $('scheda-utente').classList.add('d-none');
     B.vuota($('risultati-utente'));
     aggiornaPulsanti();
-    esegui(function () { return B.chiama('GET', '/api/v1/utenti?q=' + encodeURIComponent(q) + '&dimensione=10'); }, function (r) {
+    esegui(function () { return B.chiama('GET', B.URL.utenti + '?q=' + encodeURIComponent(q) + '&dimensione=10'); }, function (r) {
       if (!r.ok) {
         if (r.stato === 400) {
           B.erroreSulCampo($('form-utente'), 'q-utente', 'Scrivi almeno 2 caratteri: il codice fiscale, l\x27email o l\x27inizio del cognome.');
@@ -183,7 +181,7 @@
       B.erroreSulCampo($('form-copia-prestito'), 'codice-prestito', 'Scrivi o leggi il codice della copia.');
       return;
     }
-    esegui(function () { return B.chiama('GET', '/api/v1/copie?codiceInventario=' + encodeURIComponent(codice)); }, function (r) {
+    esegui(function () { return B.chiama('GET', B.URL.copie + '?codiceInventario=' + encodeURIComponent(codice)); }, function (r) {
       if (!r.ok) {
         if (r.stato === 404) {
           B.erroreSulCampo($('form-copia-prestito'), 'codice-prestito', r.dati && r.dati.messaggio ? r.dati.messaggio : 'Copia non trovata.');
@@ -227,7 +225,7 @@
     B.nascondiAvviso();
     var scelto = utente;
     var codice = copia;
-    esegui(function () { return B.chiama('POST', '/api/v1/prestiti', { utenteId: scelto.id, codiceInventario: codice }); }, function (r) {
+    esegui(function () { return B.chiama('POST', B.URL.prestiti, { utenteId: scelto.id, codiceInventario: codice }); }, function (r) {
       if (!r.ok) {
         // i dati inseriti restano; il messaggio e' quello del server (tessera, limite, blocco, copia ritirata o gia' in prestito)
         B.avviso('err', B.messaggioErrore(r));
@@ -267,7 +265,7 @@
       B.erroreSulCampo($('form-restituzione'), 'codice-restituzione', 'Scrivi o leggi il codice della copia.');
       return;
     }
-    esegui(function () { return B.chiama('GET', '/api/v1/prestiti/aperti?codiceInventario=' + encodeURIComponent(codice)); }, function (r) {
+    esegui(function () { return B.chiama('GET', B.URL.prestiti + '/aperti?codiceInventario=' + encodeURIComponent(codice)); }, function (r) {
       if (!r.ok) {
         if (r.stato === 404) {
           B.erroreSulCampo($('form-restituzione'), 'codice-restituzione', r.dati && r.dati.messaggio ? r.dati.messaggio : 'Prestito non trovato.');
@@ -305,7 +303,7 @@
     B.nascondiAvviso();
     var codice = prestito;
     var ritira = $('ritira').checked;
-    esegui(function () { return B.chiama('POST', '/api/v1/prestiti/restituzioni', { codiceInventario: codice, ritiraCopia: ritira }); }, function (r) {
+    esegui(function () { return B.chiama('POST', B.URL.prestiti + '/restituzioni', { codiceInventario: codice, ritiraCopia: ritira }); }, function (r) {
       if (!r.ok) {
         var testo = r.dati && r.dati.codice === 'NESSUN_PRESTITO_APERTO'
           ? 'Questa copia non ha un prestito aperto: la restituzione è già stata registrata. Non serve fare altro.'
@@ -338,7 +336,7 @@
   });
 
   // la data di oggi viene dal server (intestazione Date) e serve solo all'anteprima della scadenza
-  B.chiama('GET', '/api/v1/autenticazione/sessione').then(function (r) {
+  B.chiama('GET', B.URL.sessione).then(function (r) {
     oggi = r.dataServer;
     if (!r.ok) {
       B.gestisciComune(r);

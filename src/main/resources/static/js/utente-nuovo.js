@@ -12,9 +12,7 @@
   var idCorrezione = null;
   var inCorso = false;
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  var $ = B.$;
 
   function svuotaPassword() {
     $('password-provvisoria').textContent = '';
@@ -70,8 +68,8 @@
     inCorso = true;
     B.disabilita(invio, true);
     var richiesta = idCorrezione === null
-      ? B.chiama('POST', '/api/v1/utenti', dati())
-      : B.chiama('PUT', '/api/v1/utenti/' + idCorrezione, dati());
+      ? B.chiama('POST', B.URL.utenti, dati())
+      : B.chiama('PUT', B.URL.utenti + '/' + idCorrezione, dati());
     richiesta.then(function (r) {
       inCorso = false;
       B.disabilita(invio, false);
@@ -128,7 +126,7 @@
     $('titolo-pagina').textContent = 'Correggi i dati di un utente';
     $('sottotitolo').textContent = 'Modifica i dati anagrafici. La tessera e la password non cambiano.';
     invio.textContent = 'Salva le correzioni';
-    B.chiama('GET', '/api/v1/utenti/' + id).then(function (r) {
+    B.chiama('GET', B.URL.utenti + '/' + id).then(function (r) {
       if (r.ok) {
         compila(r.dati);
       } else if (!B.gestisciComune(r)) {

@@ -104,7 +104,7 @@
     B.disabilita(invio, true);
     paginaCorrente = pagina;
     var query = parametri(pagina);
-    return B.chiama('GET', '/api/v1/titoli?' + query).then(function (r) {
+    return B.chiama('GET', B.URL.titoli + '?' + query).then(function (r) {
       B.disabilita(invio, false);
       if (r.ok) {
         if (aggiornaIndirizzo) {
@@ -132,7 +132,7 @@
   window.addEventListener('popstate', function () { var p = dagliIndirizzo(); if (p !== null) { cerca(p, false); } });
 
   // elenco dei generi (EP-22); poi, se l'indirizzo ha gia' una ricerca, la si esegue
-  B.chiama('GET', '/api/v1/generi').then(function (r) {
+  B.chiama('GET', B.URL.generi).then(function (r) {
     var sel = document.getElementById('genereId');
     if (r.ok) {
       r.dati.forEach(function (g) { sel.appendChild(B.el('option', { value: String(g.id), testo: g.nome })); });

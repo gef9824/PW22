@@ -62,7 +62,7 @@
     inCorso = true;
     B.nascondiAvviso();
     B.disabilita(bottone, true);
-    B.chiama('POST', '/api/v1/prenotazioni/' + p.id + '/check-in').then(function (r) {
+    B.chiama('POST', B.URL.prenotazioni + '/' + p.id + '/check-in').then(function (r) {
       inCorso = false;
       if (r.ok) {
         B.avviso('ok', 'Check-in registrato: ' + p.utente.nome + ' ' + p.utente.cognome + ', ' + p.risorsa.spazio.nome + ' ' + p.risorsa.codice + '.');
@@ -101,7 +101,7 @@
     if (spazio) {
       q += '&spazioId=' + encodeURIComponent(spazio);
     }
-    return B.chiama('GET', '/api/v1/prenotazioni?' + q).then(function (r) {
+    return B.chiama('GET', B.URL.prenotazioni + '?' + q).then(function (r) {
       if (!r.ok) {
         if (!B.gestisciComune(r)) {
           B.mostraErrore(document.getElementById('form-filtri'), r);
@@ -128,7 +128,7 @@
   });
   document.getElementById('altre').addEventListener('click', function () { pagina++; carica(true); });
 
-  Promise.all([B.chiama('GET', '/api/v1/spazi')]).then(function (r) {
+  Promise.all([B.chiama('GET', B.URL.spazi)]).then(function (r) {
     if (!r[0].ok) {
       B.gestisciComune(r[0]);
       return;

@@ -13,15 +13,16 @@ import org.springframework.http.HttpStatus;
 class CodiceErroreTest {
 
     @Test
-    void sonoQuarantaseiConLaRipartizioneDi2_4() {
+    void sonoQuarantasetteConLaRipartizioneDi2_4PiuLErroreInterno() {
         Map<HttpStatus, Long> perStato = Arrays.stream(CodiceErrore.values())
                 .collect(Collectors.groupingBy(CodiceErrore::stato, Collectors.counting()));
-        assertThat(CodiceErrore.values()).hasSize(46);
+        assertThat(CodiceErrore.values()).hasSize(47);
         assertThat(perStato).containsEntry(HttpStatus.BAD_REQUEST, 1L)
                 .containsEntry(HttpStatus.UNAUTHORIZED, 2L)
                 .containsEntry(HttpStatus.FORBIDDEN, 3L)
                 .containsEntry(HttpStatus.NOT_FOUND, 9L)
-                .containsEntry(HttpStatus.CONFLICT, 31L);
+                .containsEntry(HttpStatus.CONFLICT, 31L)
+                .containsEntry(HttpStatus.INTERNAL_SERVER_ERROR, 1L);
     }
 
     @Test

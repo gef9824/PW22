@@ -8,7 +8,7 @@
   var ruoli = [];
 
   // Con la password provvisoria il cambio e' obbligatorio: la pagina lo dice e, a cambio avvenuto, prosegue.
-  B.chiama('GET', '/api/v1/autenticazione/sessione').then(function (r) {
+  B.chiama('GET', B.URL.sessione).then(function (r) {
     if (r.ok && r.dati) {
       ruoli = r.dati.ruoli;
       if (r.dati.cambioPasswordRichiesto) {
@@ -25,7 +25,7 @@
     B.pulisciErrori(modulo);
     B.nascondiAvviso();
     B.disabilita(invio, true);
-    B.chiama('PUT', '/api/v1/autenticazione/password', B.valori(modulo)).then(function (r) {
+    B.chiama('PUT', B.URL.password, B.valori(modulo)).then(function (r) {
       if (r.ok) {
         modulo.reset();
         document.getElementById('avviso-provvisoria').classList.add('d-none');

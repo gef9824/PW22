@@ -8,15 +8,12 @@
   'use strict';
   var B = window.Biblioteca;
   var DIMENSIONE = 20;
-  var pagina = 0;
   var ultimaRicerca = '';
   var aperto = null;
   var oggi = null;
   var inCorso = false;
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  var $ = B.$;
 
   function situazione(t) {
     switch (t.situazione) {
@@ -47,35 +44,27 @@
     ]);
   }
 
-  function cerca(aggiungi) {
-    if (!aggiungi) {
-      pagina = 0;
-    }
-    return B.chiama('GET', '/api/v1/utenti?q=' + encodeURIComponent(ultimaRicerca) + '&pagina=' + pagina + '&dimensione=' + DIMENSIONE).then(function (r) {
-      if (!r.ok) {
-        if (!B.gestisciComune(r)) {
-          if (r.stato === 400) {
-            B.erroreSulCampo($('form-ricerca'), 'q', 'Scrivi almeno 2 caratteri: il codice fiscale, l\x27email o l\x27inizio del cognome.');
-          } else {
-            B.avviso('err', B.messaggioErrore(r));
-          }
-        }
-        return;
+  var cerca = B.elencoPaginato({
+    url: function (pagina) { return B.URL.utenti + '?q=' + encodeURIComponent(ultimaRicerca) + '&pagina=' + pagina + '&dimensione=' + DIMENSIONE; },
+    zona: 'righe',
+    altri: 'altri',
+    riga: riga,
+    errore: function (r) {
+      if (r.stato === 400) {
+        B.erroreSulCampo($('form-ricerca'), 'q', 'Scrivi almeno 2 caratteri: il codice fiscale, l\x27email o l\x27inizio del cognome.');
+      } else {
+        B.avviso('err', B.messaggioErrore(r));
       }
-      var corpo = $('righe');
-      if (!aggiungi) {
-        B.vuota(corpo);
-      }
-      r.dati.contenuto.forEach(function (u) { corpo.appendChild(riga(u)); });
+    },
+    dopo: function (r, aggiungi) {
       var n = r.dati.totaleElementi;
       $('conteggio').textContent = n === 0 ? 'Nessun utente trovato' : n + (n === 1 ? ' utente trovato' : ' utenti trovati');
       $('tabella').classList.toggle('d-none', n === 0);
-      $('altri').classList.toggle('d-none', pagina + 1 >= r.dati.totalePagine);
       if (!aggiungi && n > 0) {
         $('righe').querySelector('button').focus();
       }
-    });
-  }
+    }
+  });
 
   function mostraTessera(t) {
     var s = situazione(t);
@@ -120,7 +109,7 @@
       B.disabilita(si, true);
       B.disabilita(no, true);
       B.nascondiAvviso();
-      var percorso = '/api/v1/utenti/' + aperto.id + '/tessera/' + (rinnovo ? 'rinnovo' : 'attivazione');
+      var percorso = B.URL.utenti + '/' + aperto.id + '/tessera/' + (rinnovo ? 'rinnovo' : 'attivazione');
       B.chiama('POST', percorso).then(function (r) {
         inCorso = false;
         if (r.ok) {
@@ -154,7 +143,7 @@
   }
 
   function apriScheda(id) {
-    return B.chiama('GET', '/api/v1/utenti/' + id).then(function (r) {
+    return B.chiama('GET', B.URL.utenti + '/' + id).then(function (r) {
       if (!r.ok) {
         if (!B.gestisciComune(r)) {
           B.avviso('err', B.messaggioErrore(r));
@@ -184,11 +173,10 @@
     ultimaRicerca = $('q').value.trim();
     cerca(false).catch(function () { B.avviso('err', 'Il server non risponde. Riprova tra poco.'); });
   });
-  $('altri').addEventListener('click', function () { pagina++; cerca(true); });
 
   // l'identificativo (non e' un dato personale) puo' stare nell'indirizzo: si arriva dalla registrazione o da un collegamento
   var id = new URLSearchParams(window.location.search).get('id');
-  B.chiama('GET', '/api/v1/autenticazione/sessione').then(function (r) {
+  B.chiama('GET', B.URL.sessione).then(function (r) {
     oggi = r.dataServer;
     if (!r.ok) {
       B.gestisciComune(r);

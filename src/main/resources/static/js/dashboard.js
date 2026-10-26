@@ -153,7 +153,7 @@
     B.nascondiAvviso();
     B.disabilita(aggiorna, true);
     var p = parametri();
-    var base = '/api/v1/report/';
+    var base = B.URL.report + '/';
     return Promise.all([
       B.chiama('GET', base + 'utenti-attivi'),
       B.chiama('GET', base + 'prestiti-in-ritardo'),

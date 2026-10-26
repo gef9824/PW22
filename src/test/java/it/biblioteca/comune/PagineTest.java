@@ -100,13 +100,14 @@ class PagineTest {
                     .contains("Accedi").contains("Preiscriviti")           // menu del visitatore
                     .doesNotContain("Esci").doesNotContain("Banco prestiti");
             // Bootstrap e i nostri file arrivano dall'applicazione, nessun indirizzo esterno (V-23)
-            assertThat(pagina).contains("/webjars/bootstrap/5.3.8/css/bootstrap.min.css").contains("/css/app.css")
-                    .contains("/js/app.js").doesNotContain("http://").doesNotContain("https://");
+            // i nostri file portano l'impronta del contenuto nel nome (app-<impronta>.js), il percorso senza impronta resta ammesso
+            assertThat(pagina).contains("/webjars/bootstrap/5.3.8/css/bootstrap.min.css").containsPattern("/css/app(-[0-9a-f]+)?\\.css")
+                    .containsPattern("/js/app(-[0-9a-f]+)?\\.js").doesNotContain("http://").doesNotContain("https://");
         }
         assertThat(html(visitatore.get("/accesso"))).contains("id=\"form-accesso\"").contains("for=\"email\"")
-                .contains("for=\"password\"").contains("/js/accesso.js");
+                .contains("for=\"password\"").containsPattern("/js/accesso(-[0-9a-f]+)?\\.js");
         assertThat(html(visitatore.get("/preiscrizione"))).contains("id=\"form-preiscrizione\"")
-                .contains("for=\"codiceFiscale\"").contains("type=\"date\"").contains("/js/preiscrizione.js")
+                .contains("for=\"codiceFiscale\"").contains("type=\"date\"").containsPattern("/js/preiscrizione(-[0-9a-f]+)?\\.js")
                 .doesNotContain("datetime-local");
     }
 
@@ -117,6 +118,20 @@ class PagineTest {
                 "/webjars/bootstrap/js/bootstrap.bundle.min.js", "/css/app.css", "/js/app.js", "/js/accesso.js",
                 "/js/preiscrizione.js", "/js/password.js")) {
             assertThat(b.get(percorso).getResponse().getStatus()).as(percorso).isEqualTo(200);
+        }
+    }
+
+    @Test
+    void iPercorsiConLImprontaScrittiNelleSchedeSiApronoEDannoLoStessoContenuto() throws Exception {
+        ClienteHttp b = new ClienteHttp(mvc);
+        String pagina = html(b.get("/accesso"));
+        for (String estensione : List.of("js", "css")) {
+            var trovato = java.util.regex.Pattern.compile("/" + estensione + "/app(-[0-9a-f]+)?\\." + estensione).matcher(pagina);
+            assertThat(trovato.find()).as("app." + estensione + " nella pagina").isTrue();
+            MvcResult conImpronta = b.get(trovato.group());
+            MvcResult senzaImpronta = b.get("/" + estensione + "/app." + estensione);
+            assertThat(conImpronta.getResponse().getStatus()).as(trovato.group()).isEqualTo(200);
+            assertThat(conImpronta.getResponse().getContentAsString()).isEqualTo(senzaImpronta.getResponse().getContentAsString());
         }
     }
 

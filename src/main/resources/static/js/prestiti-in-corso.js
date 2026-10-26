@@ -9,7 +9,6 @@
   var DIMENSIONE = 20;
   var GIORNI_PRIMA_DEL_BLOCCO = 15;
   var stato = 'APERTI';
-  var pagina = 0;
 
   function cella(etichetta, contenuto) {
     var td = B.el('td', { attr: { 'data-label': etichetta } });
@@ -37,33 +36,24 @@
     ]);
   }
 
-  function carica(aggiungi) {
-    if (!aggiungi) {
-      pagina = 0;
-    }
-    B.nascondiAvviso();
-    return B.chiama('GET', '/api/v1/prestiti?stato=' + stato + '&pagina=' + pagina + '&dimensione=' + DIMENSIONE).then(function (r) {
-      if (!r.ok) {
-        if (!B.gestisciComune(r)) {
-          B.avviso('err', B.messaggioErrore(r));
-        }
-        return;
-      }
-      var corpo = document.getElementById('righe');
-      if (!aggiungi) {
-        B.vuota(corpo);
-      }
-      r.dati.contenuto.forEach(function (p) { corpo.appendChild(riga(p)); });
-      var vuoto = document.getElementById('vuoto');
-      vuoto.textContent = stato === 'IN_RITARDO' ? 'Nessun prestito in ritardo.' : 'Nessun prestito aperto.';
-      vuoto.classList.toggle('d-none', r.dati.totaleElementi > 0);
+  var carica = B.elencoPaginato({
+    url: function (pagina) {
+      B.nascondiAvviso(); // a ogni caricamento, anche con «altri», l'avviso precedente sparisce
+      return B.URL.prestiti + '?stato=' + stato + '&pagina=' + pagina + '&dimensione=' + DIMENSIONE;
+    },
+    zona: 'righe',
+    vuoto: 'vuoto',
+    altri: 'altri',
+    riga: riga,
+    dopo: function (r) {
+      document.getElementById('vuoto').textContent = stato === 'IN_RITARDO' ? 'Nessun prestito in ritardo.' : 'Nessun prestito aperto.';
       document.getElementById(stato === 'IN_RITARDO' ? 'n-ritardo' : 'n-aperti').textContent = '(' + B.intero(r.dati.totaleElementi) + ')';
-      document.getElementById('altri').classList.toggle('d-none', pagina + 1 >= r.dati.totalePagine);
       B.annuncia(B.intero(r.dati.totaleElementi) + (r.dati.totaleElementi === 1 ? ' prestito' : ' prestiti') + (stato === 'IN_RITARDO' ? ' in ritardo' : ' aperti'));
-    }).catch(function () {
+    },
+    fallimento: function () {
       B.avviso('err', 'Il server non risponde. Riprova tra poco.');
-    });
-  }
+    }
+  });
 
   function scegli(nuovo) {
     stato = nuovo;
@@ -77,10 +67,9 @@
   // le due schede condividono il pannello: la scelta cambia solo il filtro e ricarica l'elenco
   document.getElementById('scheda-aperti').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); scegli('APERTI'); });
   document.getElementById('scheda-ritardo').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); scegli('IN_RITARDO'); });
-  document.getElementById('altri').addEventListener('click', function () { pagina++; carica(true); });
 
   // il conteggio dei ritardi si legge subito, senza cambiare la scheda attiva
-  B.chiama('GET', '/api/v1/prestiti?stato=IN_RITARDO&pagina=0&dimensione=1').then(function (r) {
+  B.chiama('GET', B.URL.prestiti + '?stato=IN_RITARDO&pagina=0&dimensione=1').then(function (r) {
     if (r.ok) {
       document.getElementById('n-ritardo').textContent = '(' + B.intero(r.dati.totaleElementi) + ')';
     }

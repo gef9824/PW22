@@ -11,9 +11,7 @@
   var autoriScelti = [];     // [{ id, cognome, nome }]
   var inCorso = false;
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  var $ = B.$;
 
   function nomeAutore(a) {
     return a.nome ? a.nome + ' ' + a.cognome : a.cognome;
@@ -42,7 +40,7 @@
 
   // ------------------------------------------------------------ generi
   function caricaGeneri(selezionato) {
-    return B.chiama('GET', '/api/v1/generi').then(function (r) {
+    return B.chiama('GET', B.URL.generi).then(function (r) {
       var sel = $('genereId');
       B.vuota(sel);
       sel.appendChild(B.el('option', { value: '', testo: 'Scegli il genere' }));
@@ -59,7 +57,7 @@
     e.preventDefault();
     B.pulisciErrori(this);
     B.nascondiAvviso();
-    esegui([$('crea-genere')], function () { return B.chiama('POST', '/api/v1/generi', { nome: $('genere-nome').value }); }, function (r) {
+    esegui([$('crea-genere')], function () { return B.chiama('POST', B.URL.generi, { nome: $('genere-nome').value }); }, function (r) {
       if (r.ok) {
         $('form-genere').reset();
         B.avviso('ok', 'Genere creato: ' + r.dati.nome + '. È già scelto nella scheda del titolo.');
@@ -125,7 +123,7 @@
       B.erroreSulCampo($('form-titolo'), 'autore-q', 'Scrivi almeno 2 lettere del cognome.');
       return;
     }
-    esegui([$('cerca-autore')], function () { return B.chiama('GET', '/api/v1/autori?q=' + encodeURIComponent(q)); }, function (r) {
+    esegui([$('cerca-autore')], function () { return B.chiama('GET', B.URL.autori + '?q=' + encodeURIComponent(q)); }, function (r) {
       if (!r.ok) {
         B.avviso('err', B.messaggioErrore(r));
         return;
@@ -155,7 +153,7 @@
     B.pulisciErrori(this);
     B.nascondiAvviso();
     esegui([$('crea-autore')], function () {
-      return B.chiama('POST', '/api/v1/autori', { cognome: $('autore-cognome').value, nome: $('autore-nome').value });
+      return B.chiama('POST', B.URL.autori, { cognome: $('autore-cognome').value, nome: $('autore-nome').value });
     }, function (r) {
       if (r.ok) {
         $('form-autore').reset();
@@ -182,7 +180,7 @@
   }
 
   function apriTitolo(id) {
-    return B.chiama('GET', '/api/v1/titoli/' + id).then(function (r) {
+    return B.chiama('GET', B.URL.titoli + '/' + id).then(function (r) {
       if (!r.ok) {
         if (!B.gestisciComune(r)) {
           B.avviso('err', B.messaggioErrore(r));
@@ -229,7 +227,7 @@
     B.nascondiAvviso();
     var modifica = titoloAperto !== null;
     var richiesta = function () {
-      return modifica ? B.chiama('PUT', '/api/v1/titoli/' + titoloAperto.id, corpoTitolo()) : B.chiama('POST', '/api/v1/titoli', corpoTitolo());
+      return modifica ? B.chiama('PUT', B.URL.titoli + '/' + titoloAperto.id, corpoTitolo()) : B.chiama('POST', B.URL.titoli, corpoTitolo());
     };
     esegui([$('salva')], richiesta, function (r) {
       if (r.ok) {
@@ -260,7 +258,7 @@
     var q = $('q').value.trim();
     B.vuota($('risultati'));
     $('nessun-titolo').classList.add('d-none');
-    esegui([$('cerca')], function () { return B.chiama('GET', '/api/v1/titoli?criterio=TITOLO&q=' + encodeURIComponent(q) + '&dimensione=20'); }, function (r) {
+    esegui([$('cerca')], function () { return B.chiama('GET', B.URL.titoli + '?criterio=TITOLO&q=' + encodeURIComponent(q) + '&dimensione=20'); }, function (r) {
       if (!r.ok) {
         if (r.stato === 400) {
           B.erroreSulCampo($('form-ricerca'), 'q', 'Scrivi almeno una parola del titolo da cercare.');
@@ -290,7 +288,7 @@
   }
 
   function caricaCopie() {
-    return B.chiama('GET', '/api/v1/titoli/' + titoloAperto.id + '/copie').then(function (r) {
+    return B.chiama('GET', B.URL.titoli + '/' + titoloAperto.id + '/copie').then(function (r) {
       if (!r.ok) {
         if (!B.gestisciComune(r)) {
           B.avviso('err', B.messaggioErrore(r));
@@ -336,7 +334,7 @@
     si.focus();
     no.addEventListener('click', function () { caricaCopie(); });
     si.addEventListener('click', function () {
-      esegui([si, no], function () { return B.chiama('POST', '/api/v1/copie/' + c.id + '/ritiro'); }, function (r) {
+      esegui([si, no], function () { return B.chiama('POST', B.URL.copie + '/' + c.id + '/ritiro'); }, function (r) {
         if (r.ok) {
           B.avviso('ok', 'Copia ritirata: ' + c.codiceInventario + '.');
           B.annuncia('Copia ritirata.');
@@ -363,7 +361,7 @@
     B.pulisciErrori(this);
     B.nascondiAvviso();
     esegui([$('aggiungi-copia')], function () {
-      return B.chiama('POST', '/api/v1/titoli/' + titoloAperto.id + '/copie', { codiceInventario: $('codice-copia').value });
+      return B.chiama('POST', B.URL.titoli + '/' + titoloAperto.id + '/copie', { codiceInventario: $('codice-copia').value });
     }, function (r) {
       if (r.ok) {
         $('form-copia').reset();

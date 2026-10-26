@@ -10,14 +10,11 @@
   var DIMENSIONE = 20;
   var RUOLI = [['OPERATORE', 'Operatore'], ['BIBLIOTECARIO', 'Bibliotecario'], ['AMMINISTRATORE', 'Amministratore'], ['UTENTE', 'Utente']];
   var ETICHETTA = { OPERATORE: 'Operatore', BIBLIOTECARIO: 'Bibliotecario', AMMINISTRATORE: 'Amministratore', UTENTE: 'Utente' };
-  var pagina = 0;
   var ultimaRicerca = '';
   var mioId = null;
   var inCorso = false;
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  var $ = B.$;
 
   function esegui(pulsanti, richiesta, alRitorno) {
     if (inCorso) {
@@ -91,7 +88,7 @@
         attr: { 'aria-label': 'Riattiva ' + a.nome + ' ' + a.cognome } });
       ria.addEventListener('click', function () {
         B.nascondiAvviso();
-        esegui([ria], function () { return B.chiama('POST', '/api/v1/personale/' + a.id + '/riattivazione'); }, function (r) {
+        esegui([ria], function () { return B.chiama('POST', B.URL.personale + '/' + a.id + '/riattivazione'); }, function (r) {
           if (r.ok) {
             B.avviso('ok', 'Account riattivato: ' + a.nome + ' ' + a.cognome + ' può di nuovo accedere.');
             B.annuncia('Account riattivato.');
@@ -119,7 +116,7 @@
     no.addEventListener('click', function () { mostraAzioni(azioni, a, tu); });
     si.addEventListener('click', function () {
       B.nascondiAvviso();
-      esegui([si, no], function () { return B.chiama('POST', '/api/v1/personale/' + a.id + '/disattivazione'); }, function (r) {
+      esegui([si, no], function () { return B.chiama('POST', B.URL.personale + '/' + a.id + '/disattivazione'); }, function (r) {
         if (r.ok) {
           B.avviso('ok', 'Account disattivato: ' + a.nome + ' ' + a.cognome + '.');
           B.annuncia('Account disattivato.');
@@ -158,7 +155,7 @@
       B.pulisciErrori(form);
       B.nascondiAvviso();
       var scelti = RUOLI.map(function (r) { return r[0]; }).filter(function (r) { return $('m-' + a.id + '-' + r).checked; });
-      esegui([salva, annulla], function () { return B.chiama('PUT', '/api/v1/personale/' + a.id + '/ruoli', { ruoli: scelti }); }, function (r) {
+      esegui([salva, annulla], function () { return B.chiama('PUT', B.URL.personale + '/' + a.id + '/ruoli', { ruoli: scelti }); }, function (r) {
         if (r.ok) {
           B.avviso('ok', 'Ruoli salvati: ' + ruoliTesto(r.dati) + '. Valgono dal prossimo accesso di ' + a.nome + ' ' + a.cognome + '.');
           B.annuncia('Ruoli salvati.');
@@ -179,35 +176,30 @@
     });
   }
 
-  function carica(aggiungi) {
-    if (!aggiungi) {
-      pagina = 0;
-    }
-    var q = ultimaRicerca ? '&q=' + encodeURIComponent(ultimaRicerca) : '';
-    return B.chiama('GET', '/api/v1/personale?pagina=' + pagina + '&dimensione=' + DIMENSIONE + q).then(function (r) {
-      if (!r.ok) {
-        if (!B.gestisciComune(r)) {
-          if (r.stato === 400) {
-            B.erroreSulCampo($('form-ricerca'), 'q', 'Scrivi almeno 2 caratteri: il codice fiscale, l’email o l’inizio del cognome.');
-          } else {
-            B.avviso('err', B.messaggioErrore(r));
-          }
-        }
-        return;
+  var carica = B.elencoPaginato({
+    url: function (pagina) {
+      var q = ultimaRicerca ? '&q=' + encodeURIComponent(ultimaRicerca) : '';
+      return B.URL.personale + '?pagina=' + pagina + '&dimensione=' + DIMENSIONE + q;
+    },
+    zona: 'righe',
+    vuoto: 'vuoto',
+    altri: 'altri',
+    riga: riga,
+    errore: function (r) {
+      if (r.stato === 400) {
+        B.erroreSulCampo($('form-ricerca'), 'q', 'Scrivi almeno 2 caratteri: il codice fiscale, l’email o l’inizio del cognome.');
+      } else {
+        B.avviso('err', B.messaggioErrore(r));
       }
-      var corpo = $('righe');
-      if (!aggiungi) {
-        B.vuota(corpo);
-      }
-      r.dati.contenuto.forEach(function (a) { corpo.appendChild(riga(a)); });
+    },
+    dopo: function (r) {
       var n = r.dati.totaleElementi;
       $('conteggio').textContent = n + (n === 1 ? ' account' : ' account');
-      $('vuoto').classList.toggle('d-none', n > 0);
-      $('altri').classList.toggle('d-none', pagina + 1 >= r.dati.totalePagine);
-    }).catch(function () {
+    },
+    fallimento: function () {
       B.avviso('err', 'Il server non risponde. Riprova tra poco.');
-    });
-  }
+    }
+  });
 
   $('form-ricerca').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -216,7 +208,6 @@
     ultimaRicerca = $('q').value.trim();
     carica(false);
   });
-  $('altri').addEventListener('click', function () { pagina++; carica(true); });
 
   // ------------------------------------------------------------ nuovo account
   RUOLI.forEach(function (r) {
@@ -237,7 +228,7 @@
     var ruoli = RUOLI.map(function (r) { return r[0]; }).filter(function (r) { return $('nuovo-' + r).checked; });
     var corpo = { nome: $('nome').value, cognome: $('cognome').value, dataNascita: $('dataNascita').value,
       codiceFiscale: $('codiceFiscale').value, email: $('email').value, ruoli: ruoli };
-    esegui([$('crea')], function () { return B.chiama('POST', '/api/v1/personale', corpo); }, function (r) {
+    esegui([$('crea')], function () { return B.chiama('POST', B.URL.personale, corpo); }, function (r) {
       if (!r.ok) {
         var codice = r.dati && r.dati.codice;
         if (codice === 'CODICE_FISCALE_GIA_REGISTRATO') {
@@ -272,7 +263,7 @@
   window.addEventListener('pagehide', svuotaPassword);
   window.addEventListener('beforeunload', svuotaPassword);
 
-  B.chiama('GET', '/api/v1/autenticazione/sessione').then(function (r) {
+  B.chiama('GET', B.URL.sessione).then(function (r) {
     if (r.ok) {
       mioId = r.dati.id;
     } else {
