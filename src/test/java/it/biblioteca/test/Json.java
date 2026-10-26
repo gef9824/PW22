@@ -33,12 +33,33 @@ public final class Json {
         return b.append('}').toString();
     }
 
+    /** Il corpo {@code base} (campi in ordine di inserimento) con un campo sostituito o, con {@link #ASSENTE}, tolto. */
+    public static String con(java.util.Map<String, Object> base, String campo, Object nuovo) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>(base);
+        m.put(campo, nuovo);
+        java.util.List<Object> coppie = new java.util.ArrayList<>();
+        m.forEach((k, v) -> {
+            coppie.add(k);
+            coppie.add(v);
+        });
+        return oggetto(coppie.toArray());
+    }
+
     public static String valore(Object v) {
         if (v == null) {
             return "null";
         }
         if (v instanceof Number || v instanceof Boolean) {
             return v.toString();
+        }
+        if (v instanceof java.util.Map<?, ?> m) {
+            Object[] coppie = new Object[m.size() * 2];
+            int i = 0;
+            for (java.util.Map.Entry<?, ?> e : m.entrySet()) {
+                coppie[i++] = e.getKey();
+                coppie[i++] = e.getValue();
+            }
+            return oggetto(coppie);
         }
         if (v instanceof Collection<?> c) {
             StringBuilder b = new StringBuilder("[");

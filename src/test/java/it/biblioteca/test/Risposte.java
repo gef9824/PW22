@@ -33,11 +33,19 @@ public final class Risposte {
 
     /** Verifica un errore del formato unico di API-05 con stato e codice attesi. */
     public static void assertErrore(MvcResult r, int stato, String codice) throws Exception {
+        verificaErrore(r, stato, codice);
+        RegistroErrori.registra(r, stato, codice);
+    }
+
+    /**
+     * Come {@link #assertErrore(MvcResult, int, String)} ma senza lasciare traccia nel {@link RegistroErrori}: per i
+     * controlli trasversali (CSRF, password provvisoria), che non provano il codice proprio di un endpoint.
+     */
+    public static void verificaErrore(MvcResult r, int stato, String codice) throws Exception {
         assertThat(stato(r)).as(corpo(r)).isEqualTo(stato);
         assertThat(campo(r, "$.codice")).isEqualTo(codice);
         assertThat(campo(r, "$.messaggio")).isNotBlank();
         assertThat(campo(r, "$.istante")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}");
-        RegistroErrori.registra(r, stato, codice);
     }
 
     /** Come {@link #assertErrore(MvcResult, int, String)}, con il nome del caso nel messaggio quando il test e' una tabella di casi. */
