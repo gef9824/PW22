@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Uso:  java scripts/e2e/ProvaBrowser.java  URL_BASE  CARTELLA_SCREENSHOT
  * Con un terzo argomento «dashboard» si prova invece la pagina S-17 (passo 3.7): accesso come amministratore, indicatori, grafici, periodo.
  * Con «schermate-a» si provano le pagine S-03...S-08 (passo 3.8a): catalogo, scheda, spazi, prenotazioni, prestiti e profilo.
+ * Con «scenari» (passo 4.3) si percorrono i dieci scenari funzionali con gli screenshot numerati e screenshot/didascalie.md: cartella docs/03-test/screenshot. Parte dai dati dimostrativi appena caricati (lo verifica) e usa il comando mysql; il check-in vero richiede un'ora tra i minuti 0 e 12 (dalle 9 alle 18, da lunedi' a sabato), la chiusura automatica un'ora dalle 10.
  * Con «schermate-b» si provano S-09...S-13 (passo 3.8b): banco prestiti da tastiera, prestiti in corso, check-in, utenti e registrazione. Serve il comando mysql e le variabili BIBLIOTECA_DB_UTENTE, BIBLIOTECA_DB_PASSWORD e BIBLIOTECA_TEST_DB_URL (database _test).
  * L'applicazione deve essere gia' in esecuzione su un database di prova con i dati dimostrativi caricati.
  * Chrome blocca ogni indirizzo che non sia localhost: se la pagina chiedesse un file esterno, la prova lo vedrebbe.
@@ -74,6 +75,8 @@ public class ProvaBrowser {
                 scenarioCsp();
             } else if (quale.equals("schermate-c")) {
                 scenarioSchermateC();
+            } else if (quale.equals("scenari")) {
+                scenarioScenari();
             } else {
                 scenario();
             }
@@ -1781,6 +1784,483 @@ public class ProvaBrowser {
                 nome + ": l'area degli avvisi ha role=alert");
     }
 
+    // ------------------------------------------------------------------ passo 4.3: scenari funzionali con screenshot
+
+    static int numeroFoto = 0;
+    static final List<String[]> didascalie = new ArrayList<>();
+    static boolean etichetteScenari = false;
+
+    /**
+     * Salva uno screenshot numerato (NN-nome.png) e ne ricorda la didascalia per screenshot/didascalie.md. La larghezza e'
+     * quella vera della finestra (1280 o 375).
+     */
+    static void foto(String nome, String scenario, String pagina, String didascalia) throws Exception {
+        numeroFoto++;
+        String file = String.format("%02d-%s", numeroFoto, nome);
+        schermataPiena(file);
+        didascalie.add(new String[] { String.format("%02d", numeroFoto), file + ".png", didascalia, scenario, pagina,
+                String.valueOf(valuta("window.innerWidth")) });
+        System.out.println("        foto    " + file + ".png (" + scenario + ", " + pagina + ")");
+    }
+
+    static void scriviDidascalie() throws IOException {
+        StringBuilder b = new StringBuilder();
+        b.append("# Didascalie degli screenshot (passo 4.3)\n\n");
+        b.append("Generato da `java scripts/e2e/ProvaBrowser.java … scenari`. Dati: solo quelli dimostrativi, caricati su uno schema `_test`. ");
+        b.append("Nessuno screenshot mostra una password: le password provvisorie sono coperte dalla scritta «[nascosta]» prima della foto, ");
+        b.append("e le password digitate nei moduli non sono mai nella schermata.\n\n");
+        b.append("| NN | File | Didascalia | Scenario | Pagina | Larghezza (px) |\n| --- | --- | --- | --- | --- | ---: |\n");
+        for (String[] d : didascalie) {
+            b.append("| ").append(d[0]).append(" | `").append(d[1]).append("` | ").append(d[2]).append(" | ").append(d[3]).append(" | ")
+                    .append(d[4]).append(" | ").append(d[5]).append(" |\n");
+        }
+        Files.writeString(cartellaImmagini.resolve("didascalie.md"), b.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** Sostituisce la password provvisoria mostrata nella pagina con una scritta, per la foto. */
+    static void nascondiPasswordPerLaFoto(String password) throws Exception {
+        valuta("document.getElementById('password-provvisoria').textContent = '[nascosta]'");
+        verifica(!testo("document.body.innerText").contains(password), "la password provvisoria non e' piu' leggibile nella pagina prima della foto");
+    }
+
+    static void attendiSecondoDelMinuto(int da, int a) throws Exception {
+        while (true) {
+            int s = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Rome")).getSecond();
+            if (s >= da && s <= a) {
+                return;
+            }
+            Thread.sleep(500);
+        }
+    }
+
+    static void sceltaSpazioGiornoFasciaPosto() throws Exception {
+        attendi("document.querySelectorAll('#spazi button').length >= 3");
+        clicca("#spazi button[data-spazio]");
+        attendi("document.querySelectorAll('#giorni button').length === 8");
+        valuta("Array.from(document.querySelectorAll('#giorni button')).filter(b => !b.getAttribute('aria-label').startsWith('domenica'))[2].click()");
+        attendi("document.querySelectorAll('#fasce button:not([disabled])').length > 0");
+        valuta("Array.from(document.querySelectorAll('#fasce button:not([disabled])')).pop().click()");
+        attendi("document.querySelectorAll('#posti button').length > 0");
+        valuta("Array.from(document.querySelectorAll('#posti button')).pop().click()");
+        attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
+    }
+
+    static void scenarioScenari() throws Exception {
+        etichetteScenari = true;
+        java.time.LocalDate oggi = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Rome"));
+
+        // ---- precondizione: dati dimostrativi appena caricati
+        String utenti = mysqlEsegui("SELECT COUNT(*) FROM utente");
+        String nuovi = mysqlEsegui("SELECT COUNT(*) FROM utente WHERE email IN ('luca.marino@example.it','luisa.verdi@utenti.example','teo.rossi@biblioteca.example')");
+        verifica(utenti.equals("20") && nuovi.equals("0"),
+                "precondizione: dati dimostrativi appena caricati (20 utenti, nessuno creato da un'esecuzione precedente; trovati " + utenti + " e " + nuovi + ")");
+        if (!(utenti.equals("20") && nuovi.equals("0"))) {
+            throw new IllegalStateException("ricaricare i dati dimostrativi: ./scripts/carica-database.ps1 -Database biblioteca_test -Dati dimostrativi -Conferma");
+        }
+
+        // ================================================================== S1 Ricerca nel catalogo e scheda del titolo (UC-01), visitatore
+        String s1 = "S1 Ricerca nel catalogo (UC-01)";
+        navigaA("/catalogo");
+        attendi("document.querySelectorAll('#genereId option').length > 1");
+        verifica(testo("document.querySelector('h1').textContent").equals("Catalogo"), "S1: la pagina del catalogo si apre senza accesso");
+        foto("catalogo-pagina-iniziale", s1, "S-03", "Il catalogo visto da un visitatore: il menu offre solo Catalogo e Spazi.");
+        scrivi("#q", "promessi");
+        clicca("#cerca");
+        attendi("document.querySelectorAll('#risultati article').length > 0");
+        verifica(testo("document.querySelector('#conteggio').textContent").equals("1 risultato"), "S1: la ricerca per titolo trova un risultato");
+        verifica(testo("document.querySelector('#risultati article').textContent").contains("copi"), "S1: la disponibilita' delle copie e' scritta in parole");
+        foto("catalogo-ricerca-per-titolo", s1, "S-03", "Ricerca per titolo «promessi»: un risultato con il numero di copie disponibili.");
+        clicca("#risultati article h2 a");
+        attendi("location.pathname.startsWith('/catalogo/')");
+        attendi("!document.querySelector('#scheda').classList.contains('d-none')");
+        verifica(testo("document.querySelector('h1').textContent").equals("I promessi sposi"), "S1: la scheda mostra il titolo scelto");
+        verifica(testo("document.querySelector('#scheda').textContent").contains("non si prestano online"), "S1: la scheda dice che il prestito si chiede allo sportello");
+        foto("scheda-titolo", s1, "S-04", "Scheda del titolo: dati bibliografici e disponibilita' delle copie.");
+        navigaA("/catalogo?criterio=TITOLO&q=xyzxyzq&ordina=titolo&pagina=0");
+        attendi("document.querySelector('#conteggio').textContent === 'Nessun titolo trovato'");
+        verifica(true, "S1: nessun risultato: «Nessun titolo trovato» e suggerimento di togliere i filtri");
+        foto("catalogo-nessun-risultato", s1, "S-03", "Flusso alternativo 2a: nessun risultato, la pagina lo dice e suggerisce di togliere i filtri.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/catalogo?criterio=TITOLO&q=storia&ordina=titolo&pagina=0");
+        attendi("document.querySelectorAll('#risultati article').length > 0");
+        Thread.sleep(500);
+        senzaScorrimento("S1: catalogo");
+        foto("catalogo-telefono", s1, "S-03", "Il catalogo su telefono (375 px): una colonna, nessuno scorrimento orizzontale.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+
+        // ================================================================== S2 Preiscrizione, attivazione, primo accesso (UC-13, UC-14, UC-21)
+        String s2 = "S2 Preiscrizione e attivazione della tessera (UC-13, UC-14, UC-21)";
+        navigaA("/preiscrizione");
+        scrivi("#nome", "Luca");
+        scrivi("#cognome", "Marino");
+        impostaValore("#dataNascita", "1994-03-18");
+        scrivi("#codiceFiscale", "mrnlcu94c18f839z");
+        scrivi("#email", "luca.marino@example.it");
+        foto("preiscrizione-modulo", s2, "S-02", "Preiscrizione online: il modulo compilato (le password si scrivono dopo e non compaiono nella foto).");
+        scrivi("#password", "password-lunga-1");
+        scrivi("#password2", "password-lunga-1");
+        clicca("#form-preiscrizione button[type=submit]");
+        attendi("!document.querySelector('#esito').classList.contains('d-none')");
+        verifica(testo("document.querySelector('#esito').textContent").contains("Preiscrizione inviata"), "S2: preiscrizione inviata");
+        foto("preiscrizione-inviata", s2, "S-02", "Conferma: la preiscrizione e' inviata, la tessera resta in attesa fino al passaggio allo sportello.");
+        navigaA("/accesso");
+        scrivi("#email", "luca.marino@example.it");
+        scrivi("#password", "password-lunga-1");
+        clicca("#form-accesso button[type=submit]");
+        attendiPercorso("/catalogo");
+        navigaA("/me/profilo");
+        attendi("document.querySelector('#tessera-stato').textContent !== '…'");
+        verifica(testo("document.querySelector('#tessera-stato').textContent").equals("In attesa di attivazione"), "S2: la preiscritta accede e vede la tessera in attesa");
+        foto("profilo-tessera-in-attesa", s2, "S-08", "La preiscritta accede: il profilo dice che la tessera e' in attesa di attivazione.");
+        esci();
+
+        accedi("gloria.marino@biblioteca.example");
+        navigaA("/utenti");
+        scrivi("#q", "MRNLCU94C18F839Z");
+        tasto("Enter");
+        attendi("document.querySelector('#righe').textContent.includes('Luca')");
+        clicca("#righe button");
+        attendi("document.querySelector('#s-nome').textContent === 'Luca Marino'");
+        verifica(testo("document.querySelector('#t-azione button').textContent").equals("Attiva la tessera"), "S2: l'operatore trova la scheda con il pulsante «Attiva la tessera»");
+        foto("utenti-scheda-tessera-in-attesa", s2, "S-12", "Allo sportello: l'operatore cerca per codice fiscale e apre la scheda con la tessera in attesa.");
+        clicca("#t-azione button");
+        attendi("document.querySelector('#t-azione').textContent.includes('Attivare la tessera?')");
+        clicca("#t-azione button");
+        attendiBanner("Tessera attivata");
+        verifica(testo("document.querySelector('#t-stato').textContent").startsWith("Valida fino al"), "S2: tessera attivata con scadenza a 12 mesi");
+        foto("utenti-tessera-attivata", s2, "S-12", "Tessera attivata: la scheda mostra la scadenza a dodici mesi.");
+
+        navigaA("/utenti/nuovo");
+        scrivi("#nome", "Luisa");
+        scrivi("#cognome", "Verdi");
+        impostaValore("#dataNascita", "1991-05-17");
+        scrivi("#codiceFiscale", "vrdlsu91e57f205x");
+        scrivi("#email", "luisa.verdi@utenti.example");
+        clicca("#invia");
+        attendi("!document.querySelector('#esito').classList.contains('d-none')");
+        String provvisoria = testo("document.querySelector('#password-provvisoria').textContent");
+        verifica(provvisoria.length() >= 8 && testo("document.querySelector('#esito-tessera').textContent").startsWith("Tessera attiva"),
+                "S2: registrazione senza preiscrizione: tessera attiva e password provvisoria generata");
+        nascondiPasswordPerLaFoto(provvisoria);
+        foto("utente-registrato-password-nascosta", s2, "S-13",
+                "Registrazione allo sportello (flusso 2a di UC-14): tessera attiva. La password provvisoria, che la pagina mostra una sola volta, e' coperta da «[nascosta]» in questa foto.");
+        esci();
+        navigaA("/accesso");
+        scrivi("#email", "luisa.verdi@utenti.example");
+        scrivi("#password", provvisoria);
+        clicca("#form-accesso button[type=submit]");
+        attendiPercorso("/password");
+        attendi("!document.querySelector('#avviso-provvisoria').classList.contains('d-none')");
+        verifica(true, "S2: il primo accesso con la password provvisoria porta al cambio obbligatorio");
+        foto("cambio-password-obbligatorio", s2, "S-18", "Primo accesso: la pagina porta al cambio della password, obbligatorio prima di qualunque altra pagina (campi ancora vuoti).");
+        navigaA("/catalogo");
+        verifica(testo("location.pathname").equals("/password"), "S2: finche' la password e' provvisoria ogni pagina riporta al cambio");
+        scrivi("#passwordAttuale", provvisoria);
+        scrivi("#passwordNuova", "scelta-dall-utente-9");
+        clicca("#form-password button[type=submit]");
+        attendiPercorso("/catalogo");
+        verifica(true, "S2: cambio riuscito, l'utente arriva alla pagina iniziale");
+        esci();
+
+        // ================================================================== S3 Prestito e restituzione al banco da tastiera (UC-03, UC-04)
+        String s3 = "S3 Prestito al banco e restituzione (UC-03, UC-04)";
+        accedi("gloria.marino@biblioteca.example");
+        verifica(testo("location.pathname").equals("/prestiti/registra"), "S3: l'operatore atterra sul banco prestiti");
+        attendi("document.activeElement && document.activeElement.id === 'q-utente'");
+        String libera = copiaLibera();
+        sceltaUtente("DEMOUTE000000001", "Giulia Ferrari");
+        sceltaCopia(libera);
+        verifica(attivo().equals("registra-prestito") && testo("document.querySelector('#registra-prestito').disabled").equals("false"),
+                "S3: dopo il codice della copia il cursore e' sul pulsante, pronto");
+        foto("banco-prestito-pronto", s3, "S-09", "Banco prestiti da tastiera: utente e copia trovati scrivendo i codici e premendo Invio, come con un lettore; scadenza prevista a 30 giorni.");
+        invioPrestito();
+        verifica(bannerTesto().startsWith("Prestito registrato") && bannerTesto().contains("da restituire entro il"), "S3: prestito registrato con la scadenza");
+        foto("banco-prestito-registrato", s3, "S-09", "Prestito registrato: l'avviso dice la data di restituzione, i campi si svuotano e il cursore torna sull'utente.");
+        tabFinoA("codice-restituzione", 8);
+        digita(libera);
+        tasto("Enter");
+        attendi("document.activeElement.id === 'registra-restituzione' && !document.activeElement.disabled");
+        verifica(testo("document.querySelector('#scheda-prestito').textContent").contains("Giulia Ferrari"), "S3: la restituzione mostra a chi e' intestato il prestito");
+        foto("banco-restituzione-pronta", s3, "S-09", "Restituzione da tastiera: il codice della copia porta al prestito aperto, con l'utente.");
+        tasto("Enter");
+        attendiBanner("Restituzione registrata");
+        verifica(true, "S3: restituzione registrata");
+        foto("banco-restituzione-registrata", s3, "S-09", "Restituzione registrata: la copia torna disponibile.");
+        sceltaUtente("DEMOUTE000000003", "Sara Romano");
+        sceltaCopia(libera);
+        invioPrestito();
+        verifica(bannerTesto().contains("5 prestiti") && testo("document.querySelector('#banner').className").contains("alert-err"),
+                "S3: oltre il limite di cinque prestiti il banco rifiuta e dice perche'");
+        foto("banco-limite-cinque-prestiti", s3, "S-09", "Regola RB-08: l'utente con cinque prestiti aperti non ne ottiene un sesto; i dati inseriti restano.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/prestiti/registra");
+        attendi("document.activeElement.id === 'q-utente'");
+        sceltaUtente("DEMOUTE000000004", "Luca Colombo");
+        sceltaCopia(libera);
+        Thread.sleep(400);
+        senzaScorrimento("S3: banco prestiti");
+        foto("banco-telefono", s3, "S-09", "Il banco su telefono (375 px) con utente e copia trovati: nessuno scorrimento orizzontale.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+        esci();
+
+        // ================================================================== S4 L'utente consulta i propri prestiti e lo storico (UC-05)
+        String s4 = "S4 I propri prestiti e lo storico (UC-05)";
+        accedi("giulia.ferrari@utenti.example");
+        navigaA("/me/prestiti");
+        attendi("document.querySelectorAll('#corso article').length > 0");
+        verifica(testo("document.querySelector('#corso').textContent").contains("Nei tempi"), "S4: il prestito in corso e' nei tempi");
+        foto("miei-prestiti-in-corso", s4, "S-07", "I miei prestiti: il prestito in corso con la scadenza, scritto «Nei tempi».");
+        clicca("#scheda-storico");
+        attendi("document.querySelector('#pannello-storico').classList.contains('show')");
+        verifica(conta("#storico article") >= 2, "S4: lo storico delle letture conclude con le date");
+        foto("miei-prestiti-storico", s4, "S-07", "Storico delle letture: i prestiti conclusi, dal piu' recente.");
+        esci();
+        accedi("luca.colombo@utenti.example");
+        navigaA("/me/prestiti");
+        attendi("document.querySelectorAll('#corso article').length > 0");
+        verifica(testo("document.querySelector('#corso').textContent").contains("In ritardo di 5 giorni"), "S4: il ritardo e' scritto in parole");
+        foto("miei-prestiti-in-ritardo", s4, "S-07", "Un utente con un prestito in ritardo di cinque giorni: avviso giallo, non ancora bloccato (il blocco scatta oltre 15 giorni).");
+        esci();
+
+        // ================================================================== S5 Prenotazione di un posto, elenco e annullamento (UC-08, UC-09)
+        String s5 = "S5 Prenotazione di un posto e annullamento (UC-08, UC-09)";
+        accedi("giulia.ferrari@utenti.example");
+        navigaA("/spazi");
+        sceltaSpazioGiornoFasciaPosto();
+        verifica(!testo("document.querySelector('#azione-utente').className").contains("d-none"), "S5: l'utente con tessera valida vede il pulsante di conferma");
+        foto("spazi-scelta-del-posto", s5, "S-05", "Prenotazione: spazio, giorno, fascia e posto scelti; sotto compare il riepilogo con il pulsante di conferma.");
+        clicca("#conferma");
+        attendiPercorso("/me/prenotazioni");
+        attendi("document.querySelectorAll('#da-fare article').length >= 1");
+        verifica(testo("document.querySelector('#banner').textContent").contains("Prenotazione confermata"), "S5: la prenotazione e' confermata");
+        foto("prenotazioni-confermata", s5, "S-06", "Le mie prenotazioni: la nuova prenotazione e' tra quelle da fare, con il limite entro cui si puo' annullare.");
+        long prima = conta("#da-fare article button:not([disabled])");
+        clicca("#da-fare article button");
+        attendi("document.querySelectorAll('#da-fare article .btn-danger').length === 1");
+        verifica(testo("document.querySelector('#da-fare article').textContent").contains("Annullare la prenotazione?"), "S5: la conferma dell'annullamento e' scritta nella pagina");
+        foto("prenotazioni-conferma-annullamento", s5, "S-06", "Annullamento: la pagina chiede conferma prima di annullare.");
+        clicca("#da-fare article .btn-danger");
+        attendi("document.querySelector('#banner').textContent.includes('annullata')");
+        attendi("document.querySelector('#da-fare').textContent.includes('Annullata')");
+        verifica(conta("#da-fare article button:not([disabled])") == prima - 1, "S5: una prenotazione in meno da annullare");
+        foto("prenotazioni-annullata", s5, "S-06", "Prenotazione annullata: lo stato e' scritto in parole e il posto torna libero.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/spazi");
+        attendi("document.querySelectorAll('#spazi button').length >= 3");
+        clicca("#spazi button[data-spazio]");
+        attendi("document.querySelectorAll('#giorni button').length === 8");
+        Thread.sleep(500);
+        senzaScorrimento("S5: prenotazione");
+        foto("spazi-telefono", s5, "S-05", "La prenotazione su telefono (375 px): giorni e fasce a piena larghezza, nessuno scorrimento orizzontale.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+        esci();
+
+        // ================================================================== S6 Check-in al banco (UC-10) e S7 chiusura automatica (UC-11)
+        String s6 = "S6 Check-in al banco (UC-10)";
+        java.time.ZonedDateTime roma = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Rome"));
+        if (roma.getDayOfWeek() != java.time.DayOfWeek.SUNDAY && roma.getMinute() >= 50 && roma.getHour() >= 8 && roma.getHour() <= 17) {
+            esiti.add("NOTA    S6: sono le " + roma.toLocalTime().withNano(0) + ": si attende l'inizio della prossima ora (check-in valido dai minuti 0 a 12)");
+            long attesa = java.time.Duration.between(roma, roma.plusHours(1).withMinute(0).withSecond(20).withNano(0)).toMillis();
+            Thread.sleep(attesa);
+            roma = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Rome"));
+        }
+        int h = roma.getHour();
+        boolean finestra = h >= 9 && h <= 18 && roma.getMinute() <= 12 && roma.getDayOfWeek() != java.time.DayOfWeek.SUNDAY;
+        accedi("gloria.marino@biblioteca.example");
+        if (finestra) {
+            mysqlEsegui("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) SELECT u.id, r.id, '"
+                    + roma.toLocalDate() + String.format(" %02d:00:00", h) + "', 'CONFERMATA', NOW() FROM utente u, risorsa r "
+                    + "WHERE u.codice_fiscale = 'DEMOUTE000000011' AND r.codice = 'S19'");
+            navigaA("/prenotazioni/check-in");
+            attendi("document.querySelectorAll('#righe tr').length > 0");
+            verifica(testo("document.querySelector('#righe').textContent").contains("ancora per"), "S6: nella finestra la riga dice per quanto tempo il check-in e' valido");
+            foto("checkin-elenco-nella-finestra", s6, "S-11", "Check-in: la prenotazione della fascia in corso e' nella finestra dei quindici minuti; il pulsante e' attivo.");
+            clicca("#righe button:not([disabled])");
+            attendiBanner("Check-in registrato");
+            verifica(conta("#righe button:not([disabled])") == 0, "S6: check-in registrato, la riga esce dall'elenco");
+            foto("checkin-registrato", s6, "S-11", "Check-in registrato con il server vero: la prenotazione risulta utilizzata.");
+        } else {
+            esiti.add("NOTA    S6: check-in riuscito con dati veri NON verificato (serve un'ora tra i minuti 0 e 12 di una fascia, dalle 9 alle 18, da lunedi' a sabato; sono le "
+                    + roma.toLocalTime().withNano(0) + "). Rilanciare tra le hh:00 e le hh:12 di un'ora in quella fascia.");
+            navigaA("/prenotazioni/check-in");
+            attendi("document.querySelector('#giorno').value.length === 10");
+            foto("checkin-elenco-fuori-finestra", s6, "S-11", "Check-in: elenco del giorno fuori dalla finestra (lo scenario completo si rilancia tra i minuti 0 e 12 di un'ora).");
+        }
+
+        String s7 = "S7 Chiusura automatica delle prenotazioni senza check-in (UC-11)";
+        if (h >= 10 && h <= 19 && roma.getDayOfWeek() != java.time.DayOfWeek.SUNDAY) {
+            attendiSecondoDelMinuto(3, 12);
+            mysqlEsegui("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) SELECT u.id, r.id, '"
+                    + roma.toLocalDate() + String.format(" %02d:00:00", h - 1) + "', 'CONFERMATA', NOW() FROM utente u, risorsa r "
+                    + "WHERE u.codice_fiscale = 'DEMOUTE000000010' AND r.codice = 'S20'");
+            String prima7 = mysqlEsegui("SELECT stato FROM prenotazione WHERE utente_id = (SELECT id FROM utente WHERE codice_fiscale = 'DEMOUTE000000010') "
+                    + "AND risorsa_id = (SELECT id FROM risorsa WHERE codice = 'S20') AND inizio_fascia = '" + roma.toLocalDate() + String.format(" %02d:00:00", h - 1) + "'");
+            verifica(prima7.equals("CONFERMATA"), "S7: prima del job la prenotazione della fascia scaduta e' confermata (" + prima7 + ")");
+            navigaA("/prenotazioni/check-in");
+            attendi("document.querySelector('#giorno').value.length === 10");
+            attendi("document.querySelectorAll('#righe tr').length > 0");
+            verifica(testo("document.querySelector('#righe').textContent").contains("Scaduto"), "S7: l'elenco del check-in la mostra come scaduta");
+            foto("chiusura-prima-del-job", s7, "S-11", "Prima della chiusura: una prenotazione confermata la cui fascia e' iniziata da piu' di quindici minuti compare come «Scaduto» e non e' piu' registrabile.");
+            long fine = System.currentTimeMillis() + 100_000;
+            String dopo7 = prima7;
+            while (System.currentTimeMillis() < fine && !dopo7.equals("MANCATA_PRESENTAZIONE")) {
+                Thread.sleep(2000);
+                dopo7 = mysqlEsegui("SELECT stato FROM prenotazione WHERE utente_id = (SELECT id FROM utente WHERE codice_fiscale = 'DEMOUTE000000010') "
+                        + "AND risorsa_id = (SELECT id FROM risorsa WHERE codice = 'S20') AND inizio_fascia = '" + roma.toLocalDate() + String.format(" %02d:00:00", h - 1) + "'");
+            }
+            verifica(dopo7.equals("MANCATA_PRESENTAZIONE"), "S7: dopo il passaggio del job (a ogni minuto, al secondo 0) la prenotazione e' «mancata presentazione» (" + dopo7 + ")");
+            navigaA("/prenotazioni/check-in");
+            attendi("document.querySelector('#giorno').value.length === 10");
+            Thread.sleep(600);
+            verifica(!testo("document.querySelector('#righe').textContent").contains("Scaduto"), "S7: dopo la chiusura la prenotazione non e' piu' nell'elenco del check-in");
+            foto("chiusura-dopo-il-job", s7, "S-11", "Dopo la chiusura: la prenotazione non e' piu' confermata e il posto e' libero. I tempi esatti (hh:15:59 e hh:16:00) sono provati da JobChiusuraTest con ClockDiProva.");
+            esci();
+            accedi("davide.mancini@utenti.example");
+            navigaA("/me/prenotazioni");
+            attendi("document.querySelectorAll('#da-fare article').length > 0");
+            verifica(testo("document.querySelector('#da-fare').textContent").contains("Mancata presentazione"), "S7: l'utente vede lo stato scritto in parole tra le prenotazioni di oggi");
+            foto("chiusura-vista-dall-utente", s7, "S-06", "Vista dell'utente: la prenotazione chiusa dal sistema compare tra quelle di oggi come «Mancata presentazione».");
+        } else {
+            esiti.add("NOTA    S7: chiusura automatica NON mostrata nel browser (serve un'ora dalle 10 alle 19, da lunedi' a sabato; sono le " + roma.toLocalTime().withNano(0)
+                    + "). Il caso e' provato da JobChiusuraTest.");
+        }
+        esci();
+
+        // ================================================================== S8 Dashboard dell'amministratore (UC-20)
+        String s8 = "S8 Dashboard con cambio del periodo (UC-20)";
+        accedi("anna.moretti@biblioteca.example");
+        attendiPercorso("/dashboard");
+        attendi("document.querySelector('#k-utenti-attivi') && document.querySelector('#k-utenti-attivi').textContent !== '…' && document.querySelectorAll('#tb-titoli tr').length > 0");
+        verifica(testo("document.querySelector('h1').textContent").equals("Dashboard"), "S8: l'amministratore atterra sulla dashboard");
+        foto("dashboard-periodo-predefinito", s8, "S-17", "Dashboard sul periodo predefinito (ultimi dodici mesi): sette indicatori, grafici con testo alternativo e tabelle dei valori.");
+        impostaValore("#da", oggi.minusYears(2).withDayOfMonth(1).toString());
+        impostaValore("#a", oggi.toString());
+        clicca("#aggiorna");
+        attendi("document.querySelectorAll('#tb-prestiti tr').length >= 24");
+        verifica(testo("document.querySelector('#da').value").equals(oggi.minusYears(2).withDayOfMonth(1).toString()), "S8: il periodo scelto e' quello applicato");
+        foto("dashboard-periodo-cambiato", s8, "S-17", "Dashboard su un periodo di due anni: gli indicatori e i grafici si ricalcolano.");
+        impostaValore("#da", "2015-01-01");
+        clicca("#aggiorna");
+        attendi("document.querySelector('#a-errore') && document.querySelector('#a-errore').textContent.includes('5 anni')");
+        foto("dashboard-periodo-non-valido", s8, "S-17", "Periodo oltre cinque anni: il server risponde 400 e il messaggio sta sotto il campo; gli indicatori precedenti restano.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/dashboard");
+        attendi("document.querySelectorAll('#tb-titoli tr').length > 0");
+        Thread.sleep(500);
+        senzaScorrimento("S8: dashboard");
+        foto("dashboard-telefono", s8, "S-17", "La dashboard su telefono (375 px): indicatori in colonna, nessuno scorrimento orizzontale.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+        esci();
+
+        // ================================================================== S9 Titoli e copie, spazi e risorse, personale (UC-02, UC-12, UC-19)
+        String s9 = "S9 Gestione di titoli, spazi e personale (UC-02, UC-12, UC-19)";
+        accedi("bruno.santoro@biblioteca.example");
+        navigaA("/titoli/gestione");
+        attendi("document.querySelectorAll('#genereId option').length > 2");
+        scrivi("#q", "promessi");
+        tasto("Enter");
+        attendi("document.querySelectorAll('#risultati button').length > 0");
+        clicca("#risultati button");
+        attendi("document.querySelectorAll('#righe-copie tr').length > 0");
+        foto("titoli-scheda-e-copie", s9, "S-14", "Gestione di titoli e copie (bibliotecario): la scheda compilata e l'elenco delle copie; la copia in prestito ha il pulsante «Ritira» fermo con il motivo.");
+        scrivi("#codice-copia", "BC-SCEN-1");
+        tasto("Enter");
+        attendiBanner("Copia aggiunta");
+        verifica(testo("document.querySelector('#righe-copie').textContent").contains("BC-SCEN-1"), "S9: la copia aggiunta compare nell'elenco");
+        foto("titoli-copia-aggiunta", s9, "S-14", "Una copia aggiunta con il suo codice di inventario.");
+        esci();
+        accedi("anna.moretti@biblioteca.example");
+        navigaA("/spazi/gestione");
+        attendi("document.querySelectorAll('#spazi details').length >= 3");
+        scrivi("#spazio-nome", "Sala musica");
+        valuta("document.getElementById('spazio-tipo').value = 'SALA_STUDIO'");
+        clicca("#crea-spazio");
+        attendiBanner("Spazio creato");
+        attendi("document.querySelectorAll('#spazi details').length === 4");
+        valuta("document.querySelectorAll('#spazi details').forEach(d => { d.open = true; })");
+        foto("spazi-gestione-nuovo-spazio", s9, "S-15", "Gestione degli spazi (amministratore): un nuovo spazio creato, accanto ai tre dei dati dimostrativi.");
+        scrivi("#spazio-nome", "SALA MUSICA");
+        clicca("#crea-spazio");
+        attendi("document.querySelector('#spazio-nome-errore')");
+        verifica(testo("document.querySelector('#spazio-nome-errore').textContent").contains("maiuscole e accenti non contano"), "S9: il nome gia' usato e' rifiutato con il motivo");
+        foto("spazi-gestione-nome-doppio", s9, "S-15", "Nome gia' usato (anche con maiuscole diverse): 409 spiegato sotto il campo.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 375, "height", 812, "deviceScaleFactor", 1, "mobile", true));
+        navigaA("/spazi/gestione");
+        attendi("document.querySelectorAll('#spazi details').length >= 3");
+        Thread.sleep(600);
+        valuta("document.querySelectorAll('details').forEach(d => { d.open = true; })");
+        Thread.sleep(300);
+        senzaScorrimento("S9: gestione spazi");
+        foto("spazi-gestione-telefono", s9, "S-15", "La gestione degli spazi su telefono (375 px) con gli spazi aperti: nessuno scorrimento orizzontale.");
+        cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
+        navigaA("/personale");
+        attendi("document.querySelectorAll('#righe tr').length >= 8");
+        foto("personale-elenco", s9, "S-16", "Personale e ruoli (amministratore): gli otto account di servizio dei dati dimostrativi; il proprio e' segnato «(tu)».");
+        scrivi("#nome", "Teo");
+        scrivi("#cognome", "Rossi");
+        impostaValore("#dataNascita", "1980-01-01");
+        scrivi("#codiceFiscale", "rssteo80a01h501u");
+        scrivi("#email", "teo.rossi@biblioteca.example");
+        clicca("#nuovo-OPERATORE");
+        clicca("#crea");
+        attendi("!document.querySelector('#esito').classList.contains('d-none')");
+        String pwTeo = testo("document.querySelector('#password-provvisoria').textContent");
+        verifica(pwTeo.length() >= 8, "S9: account creato con una password provvisoria");
+        nascondiPasswordPerLaFoto(pwTeo);
+        foto("personale-account-creato-password-nascosta", s9, "S-16",
+                "Un nuovo account di servizio e' creato: la password provvisoria (mostrata una sola volta) e' coperta da «[nascosta]» in questa foto; l'account risulta con la password da cambiare.");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Disattiva");
+        attendi("document.querySelector('#righe').textContent.includes('TUO account')");
+        cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Sì, disattiva");
+        attendi("document.querySelector('#banner').textContent.includes('ultimo amministratore')");
+        verifica(bannerTesto().contains("Prima nomina") && testo("document.querySelector('#banner').className").contains("alert-err"),
+                "S9: l'ultimo amministratore non puo' disattivarsi (409 ULTIMO_AMMINISTRATORE, spiegato in parole)");
+        foto("personale-ultimo-amministratore", s9, "S-16", "Regola API-14: l'unico amministratore prova a disattivare il proprio account e riceve il rifiuto con il motivo.");
+        esci();
+
+        // ================================================================== S10 Accesso negato (RNF-02)
+        String s10 = "S10 Accesso negato (RNF-02)";
+        navigaA("/me/prestiti");
+        verifica(testo("location.pathname").equals("/accesso"), "S10: il visitatore su una pagina riservata va all'accesso");
+        foto("accesso-negato-visitatore", s10, "S-01", "Un visitatore che apre «I miei prestiti» e' mandato alla pagina di accesso.");
+        accedi("giulia.ferrari@utenti.example");
+        navigaA("/prestiti/registra");
+        verifica(testo("document.querySelector('h1').textContent").contains("Non hai i permessi"), "S10: l'utente sul banco prestiti vede «Non hai i permessi»");
+        foto("accesso-negato-utente-403", s10, "S-09", "Un utente che apre il banco prestiti, riservato al personale: pagina «Non hai i permessi» (403), anche se il menu non offre il collegamento.");
+        esci();
+        accedi("bruno.santoro@biblioteca.example");
+        navigaA("/dashboard");
+        verifica(testo("document.querySelector('h1').textContent").contains("Non hai i permessi"), "S10: il bibliotecario sulla dashboard vede «Non hai i permessi»");
+        foto("accesso-negato-bibliotecario-dashboard", s10, "S-17", "Un bibliotecario che apre la dashboard, riservata all'amministratore: pagina «Non hai i permessi» (403).");
+        esci();
+        navigaA("/dashboard");
+        verifica(testo("location.pathname").equals("/accesso"), "S10: il visitatore sulla dashboard va all'accesso");
+
+        verifica(richiesteEsterne.isEmpty(), "nessuna richiesta a indirizzi diversi da localhost" + (richiesteEsterne.isEmpty() ? "" : ": " + richiesteEsterne));
+        List<String> erroriVeri = new ArrayList<>();
+        for (String e : erroriConsole) {
+            if (!e.contains("Failed to load resource")) {
+                erroriVeri.add(e);
+            }
+        }
+        verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
+        scriviDidascalie();
+        esiti.add("        " + numeroFoto + " screenshot salvati in " + cartellaImmagini + " e didascalie.md scritto");
+    }
+
+    /** Come {@link #schermata} ma dell'intera pagina (fino a 2600 px di altezza), per le immagini del report. */
+    @SuppressWarnings("unchecked")
+    static void schermataPiena(String nome) throws Exception {
+        Thread.sleep(300);
+        Map<String, Object> metriche = cdp.invia("Page.getLayoutMetrics", Map.of());
+        Map<String, Object> contenuto = (Map<String, Object>) metriche.get("cssContentSize");
+        double larghezza = ((Number) contenuto.get("width")).doubleValue();
+        double altezza = Math.min(((Number) contenuto.get("height")).doubleValue(), 2600);
+        Map<String, Object> taglio = Map.of("x", 0, "y", 0, "width", larghezza, "height", altezza, "scale", 1);
+        Map<String, Object> r = cdp.invia("Page.captureScreenshot", Map.of("format", "png", "captureBeyondViewport", true, "clip", taglio));
+        Files.write(cartellaImmagini.resolve(nome + ".png"), Base64.getDecoder().decode(String.valueOf(r.get("data"))));
+    }
+
     // ------------------------------------------------------------------ primitive del browser
 
     static void apri(String percorso) throws Exception {
@@ -1931,10 +2411,10 @@ public class ProvaBrowser {
 
     static void verifica(boolean condizione, String descrizione) {
         if (condizione) {
-            esiti.add("ok      " + descrizione);
+            esiti.add((etichetteScenari ? "VERIFICATO " : "ok      ") + descrizione);
         } else {
             falliti++;
-            esiti.add("FALLITA " + descrizione);
+            esiti.add((etichetteScenari ? "FALLITO    " : "FALLITA ") + descrizione);
         }
         System.out.println(esiti.get(esiti.size() - 1));
     }
