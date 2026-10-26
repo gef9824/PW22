@@ -280,4 +280,13 @@ class PersonaleHttpTest {
                 "UTENTE_NON_TROVATO");
         assertRichiestaNonValida("id non numerico", admin.post("/api/v1/personale/abc/riattivazione"), "id");
     }
+
+    // ------------------------------------------------------------------ ordine dei controlli del servizio (API-07)
+
+    @Test
+    void conIlCodiceFiscaleEL_emailGiaRegistratiSiSegnalaSempreIlCodiceFiscale() throws Exception {
+        String doppio = Json.con(java.util.Map.of("nome", "Mario", "cognome", "Verdi", "dataNascita", "1990-04-12",
+                "codiceFiscale", "DEMOBIB000000001", "email", "bruno.santoro@biblioteca.example", "ruoli", List.of("OPERATORE")), "nome", "Mario");
+        assertErrore("EP-16", admin.post("/api/v1/personale", doppio), 409, "CODICE_FISCALE_GIA_REGISTRATO");
+    }
 }

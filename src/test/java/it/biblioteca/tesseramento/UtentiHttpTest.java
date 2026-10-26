@@ -480,4 +480,16 @@ class UtentiHttpTest {
         assertThat(jdbc.queryForObject("SELECT email FROM utente WHERE id = ?", String.class, utente("Ferrari")))
                 .isEqualTo("giulia.ferrari@utenti.example");
     }
+
+    // ------------------------------------------------------------------ ordine dei controlli del servizio (API-07)
+
+    @Test
+    void conIlCodiceFiscaleEL_emailGiaRegistratiSiSegnalaSempreIlCodiceFiscale() throws Exception {
+        String cf = "DEMOUTE000000001";
+        String email = "giulia.ferrari@utenti.example";
+        String doppio = Json.con(Map.of("nome", "Mario", "cognome", "Verdi", "dataNascita", "1990-04-12", "codiceFiscale", cf, "email", email),
+                "nome", "Mario");
+        assertErrore("EP-08", operatore.post("/api/v1/utenti", doppio), 409, "CODICE_FISCALE_GIA_REGISTRATO");
+        assertErrore("EP-09", operatore.put("/api/v1/utenti/" + utente("Fontana"), doppio), 409, "CODICE_FISCALE_GIA_REGISTRATO");
+    }
 }

@@ -198,4 +198,14 @@ class SpaziAdminHttpTest {
                 utente, l06, passato.atTime(9, 0));
         assertThat(campo(admin.post("/api/v1/risorse/" + l06 + "/disattivazione"), "$.prenotazioniFutureConfermate")).isEqualTo("1");
     }
+
+    // ------------------------------------------------------------------ ordine dei controlli del servizio (API-07)
+
+    @Test
+    void conUnCodiceGiaUsatoEUnaCapienzaNonCoerenteSiSegnalaPrimaIlCodice() throws Exception {
+        int lettura = spazio("SALA_LETTURA");
+        int l01 = risorsa("L01");
+        assertErrore("EP-47", admin.post("/api/v1/spazi/" + lettura + "/risorse", risorsaJson("L02", 3)), 409, "RISORSA_GIA_PRESENTE");
+        assertErrore("EP-48", admin.put("/api/v1/risorse/" + l01, risorsaJson("L02", 3)), 409, "RISORSA_GIA_PRESENTE");
+    }
 }

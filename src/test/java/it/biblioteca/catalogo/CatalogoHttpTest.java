@@ -451,4 +451,11 @@ class CatalogoHttpTest {
         assertErrore(accedutoComeDa(OPERATORE).get("/api/v1/autori?q=Le"), 403, "ACCESSO_NEGATO");
         assertErrore(bibliotecario.senzaCsrf().post("/api/v1/generi", "{\"nome\":\"Y\"}"), 403, "ACCESSO_NEGATO");
     }
+
+    // ------------------------------------------------------------------ ordine dei controlli del servizio (API-07)
+
+    @Test
+    void unTitoloInesistenteVinceSuUnCodiceDiInventarioGiaUsato() throws Exception {
+        assertErrore(bibliotecario.post("/api/v1/titoli/9999/copie", "{\"codiceInventario\":\"INV-000001\"}"), 404, "TITOLO_NON_TROVATO");
+    }
 }
