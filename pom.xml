@@ -129,6 +129,36 @@
 				<test.excludedGroups>nessuno</test.excludedGroups>
 			</properties>
 		</profile>
+
+		<!-- Copertura del codice (JaCoCo), a parte per non rallentare la suite normale: mvn test -Pcopertura
+		     Rapporto in target/site/jacoco/index.html e target/site/jacoco/jacoco.csv -->
+		<profile>
+			<id>copertura</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>0.8.13</version>
+						<executions>
+							<execution>
+								<id>agente</id>
+								<goals>
+									<goal>prepare-agent</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>rapporto</id>
+								<phase>test</phase>
+								<goals>
+									<goal>report</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 	</profiles>
 
 </project>
