@@ -189,7 +189,7 @@ I moduli hanno regole di dipendenza fisse (2.1, §2.1.5), controllate da un test
 Il resto, con le ragioni, è in `docs/02-implementazione/note-per-il-report.md`.
 
 - Prototipo didattico: una sola istanza, un solo MySQL; nessun HTTPS in locale (il cookie dell'accesso non è `Secure`); la disconnessione non revoca il token (valido 8 ore).
-- Nessuna protezione contro i tentativi ripetuti di accesso; un errore del server fuori catalogo risponde 500 senza dettagli.
+- Nessuna protezione contro i tentativi ripetuti di accesso; un errore interno imprevisto risponde 500 con il codice `ERRORE_INTERNO` e senza dettagli (metodo, percorso e traccia sono solo nel log, insieme all'`X-Request-Id` della risposta).
 - Chiudere un posto non annulla le prenotazioni già confermate (la pagina dice quante restano).
 - Provato con Chrome headless, a 1280 e a 375 px; non con un telefono, un lettore di schermo o un lettore di codici veri.
-- Le immagini SVG di alcuni diagrammi (`sd-3`, `sd-4`, `sd-5`, `classi-dominio`) non sono rigenerate dopo gli ultimi aggiornamenti dei sorgenti `.puml` (PlantUML non è installato).
+- L'immagine SVG `classi-dominio` non è rigenerata dopo gli ultimi aggiornamenti del sorgente `.puml` (serve Graphviz); `sd-3`, `sd-4` e `sd-5` sono già rigenerati.

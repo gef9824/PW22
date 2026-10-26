@@ -15,7 +15,7 @@ Documento di lavoro, aggiornato a ogni passo della Fase 3. Raccoglie ciò che se
 | Chiudere una risorsa non annulla le prenotazioni future (la risposta ne indica il numero) | G-11, API-15 | — |
 | Non esiste un endpoint per correggere i dati anagrafici di un dipendente senza il ruolo UTENTE (per EP-06…EP-11 «utente» è un account con il ruolo UTENTE) | decisione 3.3 | 3.3 |
 | Nessuna protezione contro i tentativi ripetuti di accesso (blocco dopo N errori, ritardo, CAPTCHA) | nuovo | 3.3 |
-| Un errore interno o la violazione di un vincolo non previsto risponde 500 senza codice del catalogo e senza messaggio (nessun dettaglio verso il client). Timeout di blocco e deadlock non rientrano più qui: sono il 409 `CONFLITTO_DI_CONCORRENZA` (passo 3.6, seguito) | nuovo (3.2) | 3.2 |
+| ~~Un errore interno o la violazione di un vincolo non previsto risponde 500 senza codice del catalogo~~ **Chiuso dopo la Fase 3 (commit `efa7181`)**: il 500 resta per i vincoli di unicità non previsti e per ogni errore interno, ma ora ha il codice `ERRORE_INTERNO` e il corpo `ErroreDto`, senza dettagli verso il client. Timeout di blocco e deadlock sono il 409 `CONFLITTO_DI_CONCORRENZA` (passo 3.6, seguito) | nuovo (3.2) | 3.2 → efa7181 |
 | Il token CSRF non usa la codifica XOR contro BREACH (gestore semplice, valore del cookie = valore dell'intestazione). Accettabile per API JSON; da dichiarare | nuovo | 3.3 |
 | In locale l'applicazione gira in HTTP: il cookie del token non è `Secure` (lo diventa con HTTPS). Se `BIBLIOTECA_JWT_KEY` manca, nel profilo `local` si genera una chiave e i token non sopravvivono al riavvio | A-02 | 3.3 |
 | Prova nel browser: solo Chrome in modalità headless, solo controlli automatici (nessuna prova a occhio, nessun altro browser, nessun lettore di schermo) | nuovo | 3.3 |
@@ -208,6 +208,18 @@ Pagine S-14, S-15, S-16 (`MatricePagineTest`: S-01…S-18, 90 casi) e prova nel 
 **Maven wrapper.** `./mvnw -v` da Git Bash e `.\mvnw.cmd test` dal clone funzionano (Maven 3.9.16). `.gitignore` esclude `application-local.properties`, `.env` e `.mvn/wrapper/maven-wrapper.jar` (non serve: il wrapper è di tipo `only-script`).
 
 **Diagrammi.** PlantUML 1.2026.8 scaricato da Maven Central con la somma SHA-1 verificata (il file `.jar` sta fuori dal repository). Rigenerati `sd-3`, `sd-4` e `sd-5` dal sorgente `sequenze.puml`. **Non rigenerato `classi-dominio.svg`**: serve Graphviz (`dot`), che non è installato. Le tre immagini nuove hanno larghezze un po' diverse da `sd-1` e `sd-2` (metriche dei caratteri di questo computer): stesso contenuto, aspetto non identico.
+
+## Dopo la Fase 3: commit efa7181
+
+Il commit `efa7181` («refactoring») ha cambiato il comportamento osservabile in quattro punti; 2.4 (v1.3), 2.6 (v1.3) e il README sono stati allineati nel passo 4.0.
+
+- **Identificativo di richiesta.** `IdentificativoRichiestaFilter` (ordine di precedenza massimo, prima della catena di sicurezza) legge `X-Request-Id`; lo accetta solo se è un UUID in forma canonica, altrimenti ne genera uno; lo mette in MDC (`requestId`), lo rimanda nella risposta e lo toglie a fine richiesta. Il pattern di log mostra l'identificativo dopo il livello. *Motivo:* ritrovare nel log l'errore segnalato da un utente; un valore libero permetterebbe di falsificare righe di log, perciò il formato è controllato.
+- **`ERRORE_INTERNO`.** Nuovo codice (500) nel catalogo, 47 codici in tutto. `GestoreErrori` ha un gestore finale per gli errori non previsti sotto `/api/` (esclusi ciò che ha già uno stato proprio, 401 e 403 di Spring Security, la connessione chiusa dal client e le pagine fuori da `/api/`) e usa lo stesso codice per i vincoli di unicità non previsti. *Motivo:* il client riceve sempre un `ErroreDto` e mai un dettaglio interno.
+- **Log senza dati personali.** Per i 4xx solo metodo, percorso (senza parametri), stato, codice e nomi dei campi errati; per un vincolo non previsto solo tipo di eccezione, SQLState e codice SQL, perché il messaggio del database può contenere il valore duplicato. *Motivo:* il log non deve diventare una seconda copia dei dati personali.
+- **Risorse statiche con impronta.** `spring.web.resources.chain.strategy.content` aggiunge l'impronta del contenuto ai nomi di JS e CSS (`app-<impronta>.js`); i riferimenti `th:src` e `th:href` la riportano da soli e il vecchio percorso continua a funzionare. *Motivo:* dopo una modifica il browser non usa una copia vecchia in cache.
+- **Riordino del JavaScript.** Funzioni comuni in `app.js` (`Biblioteca.URL`, `elencoPaginato`), usate dalle pagine di elenco (prestiti, prenotazioni, utenti, personale, spazi, titoli, banco). *Motivo:* meno codice duplicato; nessun cambiamento di comportamento voluto.
+
+Test aggiunti dal commit: `IdentificativoRichiestaFilterTest`, `IdentificativoRichiestaHttpTest`, estensioni di `GestoreErroriTest`, `CodiceErroreTest`, `PagineTest`, `AutenticazioneHttpTest`.
 
 ## Verifiche programmate chiuse nel passo 3.4
 
