@@ -190,11 +190,12 @@ class SpaziAdminHttpTest {
         int l06 = risorsa("L06");
         int utente = jdbc.queryForObject("SELECT id FROM utente WHERE cognome = 'Ferrari'", Integer.class);
         LocalDate oggi = LocalDateTime.now(clock).toLocalDate();
-        // oggi alle 8:00 una fascia delle 9:00 e' ancora futura; una di ieri no
+        // oggi alle 8:00 una fascia delle 9:00 e' ancora futura; una del giorno feriale precedente no (il lunedi' si torna a sabato: la domenica non ha fasce, ck_pren_fascia)
+        LocalDate passato = oggi.minusDays(oggi.getDayOfWeek() == DayOfWeek.MONDAY ? 2 : 1);
         jdbc.update("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) VALUES (?, ?, ?, 'CONFERMATA', NOW())",
                 utente, l06, oggi.atTime(9, 0));
         jdbc.update("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) VALUES (?, ?, ?, 'CONFERMATA', NOW())",
-                utente, l06, oggi.minusDays(1).atTime(9, 0));
+                utente, l06, passato.atTime(9, 0));
         assertThat(campo(admin.post("/api/v1/risorse/" + l06 + "/disattivazione"), "$.prenotazioniFutureConfermate")).isEqualTo("1");
     }
 }
