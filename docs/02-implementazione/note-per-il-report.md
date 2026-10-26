@@ -221,6 +221,8 @@ Il commit `efa7181` («refactoring») ha cambiato il comportamento osservabile i
 
 Test aggiunti dal commit: `IdentificativoRichiestaFilterTest`, `IdentificativoRichiestaHttpTest`, estensioni di `GestoreErroriTest`, `CodiceErroreTest`, `PagineTest`, `AutenticazioneHttpTest`.
 
+**Diagramma delle classi (passo 4.0).** `classi-dominio.svg` rigenerato con PlantUML 1.2026.8 e il motore di layout interno `smetana` (la riga `!pragma layout smetana` è già nel sorgente `.puml`, quindi non serve Graphviz): `Prestito.blocca` non compare più e le 16 relazioni del sorgente sono tutte presenti. Il tracciato dei collegamenti è quello di smetana, diverso da quello di Graphviz.
+
 ## Verifiche programmate chiuse nel passo 3.4
 
 

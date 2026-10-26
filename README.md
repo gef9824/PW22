@@ -192,4 +192,3 @@ Il resto, con le ragioni, è in `docs/02-implementazione/note-per-il-report.md`.
 - Nessuna protezione contro i tentativi ripetuti di accesso; un errore interno imprevisto risponde 500 con il codice `ERRORE_INTERNO` e senza dettagli (metodo, percorso e traccia sono solo nel log, insieme all'`X-Request-Id` della risposta).
 - Chiudere un posto non annulla le prenotazioni già confermate (la pagina dice quante restano).
 - Provato con Chrome headless, a 1280 e a 375 px; non con un telefono, un lettore di schermo o un lettore di codici veri.
-- L'immagine SVG `classi-dominio` non è rigenerata dopo gli ultimi aggiornamenti del sorgente `.puml` (serve Graphviz); `sd-3`, `sd-4` e `sd-5` sono già rigenerati.
