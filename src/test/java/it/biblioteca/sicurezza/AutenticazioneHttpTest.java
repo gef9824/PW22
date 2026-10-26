@@ -75,6 +75,7 @@ class AutenticazioneHttpTest {
         assertThat(campo(r, "$.messaggio")).isNotBlank();
         assertThat(campo(r, "$.percorso")).startsWith("/");
         assertThat(campo(r, "$.istante")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*");
+        it.biblioteca.test.RegistroErrori.registra(r, stato, codice);
     }
 
     private ClienteHttp accedutoComeDa(String email) throws Exception {

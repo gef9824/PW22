@@ -37,5 +37,31 @@ public final class Risposte {
         assertThat(campo(r, "$.codice")).isEqualTo(codice);
         assertThat(campo(r, "$.messaggio")).isNotBlank();
         assertThat(campo(r, "$.istante")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}");
+        RegistroErrori.registra(r, stato, codice);
+    }
+
+    /** Come {@link #assertErrore(MvcResult, int, String)}, con il nome del caso nel messaggio quando il test e' una tabella di casi. */
+    public static void assertErrore(String caso, MvcResult r, int stato, String codice) throws Exception {
+        try {
+            assertErrore(r, stato, codice);
+        } catch (AssertionError e) {
+            throw new AssertionError(caso + ": " + e.getMessage(), e);
+        }
+    }
+
+    public static void assertRichiestaNonValida(String caso, MvcResult r, String... campi) throws Exception {
+        try {
+            assertRichiestaNonValida(r, campi);
+        } catch (AssertionError e) {
+            throw new AssertionError(caso + ": " + e.getMessage(), e);
+        }
+    }
+
+    /** Come {@link #assertErrore} per un 400 {@code RICHIESTA_NON_VALIDA}, e verifica che l'elenco {@code campi} contenga i nomi indicati. */
+    public static void assertRichiestaNonValida(MvcResult r, String... campi) throws Exception {
+        assertErrore(r, 400, "RICHIESTA_NON_VALIDA");
+        if (campi.length > 0) {
+            assertThat(lista(r, "$.campi[*].campo")).as(corpo(r)).contains((Object[]) campi);
+        }
     }
 }
