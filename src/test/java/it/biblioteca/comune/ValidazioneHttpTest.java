@@ -322,4 +322,29 @@ class ValidazioneHttpTest {
         provaParametri(admin, casi);
         assertThat(casi).hasSize(30);
     }
+
+    // ------------------------------------------------------------------ API-07: il 400 di formato vince su 404 e 409
+
+    @Test
+    void unCorpoNonValidoVinceSuUnaRisorsaInesistenteESuUnConflitto() throws Exception {
+        String isbnEsistente = jdbc.queryForObject("SELECT isbn FROM titolo WHERE isbn IS NOT NULL LIMIT 1", String.class);
+        String spazioEsistente = jdbc.queryForObject("SELECT nome FROM spazio LIMIT 1", String.class);
+        // EP-26: titolo vuoto, genere e autore inesistenti, ISBN gia' usato
+        assertRichiestaNonValida("EP-26", bibliotecario.post("/api/v1/titoli", Json.oggetto("isbn", isbnEsistente, "titolo", "",
+                "genereId", 99999, "autoreIds", List.of(99999))), "titolo");
+        // EP-32: utente inesistente e codice di inventario vuoto
+        assertRichiestaNonValida("EP-32", operatore.post("/api/v1/prestiti", Json.oggetto("utenteId", 99999, "codiceInventario", "")),
+                "codiceInventario");
+        // EP-40: risorsa inesistente e fascia assente
+        assertRichiestaNonValida("EP-40", utente.post("/api/v1/prenotazioni", Json.oggetto("risorsaId", 30000)), "inizioFascia");
+        // EP-45: nome gia' usato e tipo assente
+        assertRichiestaNonValida("EP-45", admin.post("/api/v1/spazi", Json.oggetto("nome", spazioEsistente)), "tipo");
+        // EP-47: spazio inesistente, codice gia' usato e capienza zero
+        assertRichiestaNonValida("EP-47", admin.post("/api/v1/spazi/9999/risorse", Json.oggetto("codice", "L01", "capienza", 0)), "capienza");
+        // EP-48: risorsa inesistente e capienza zero
+        assertRichiestaNonValida("EP-48", admin.put("/api/v1/risorse/9999", Json.oggetto("codice", "L01", "capienza", 0)), "capienza");
+        // EP-38 e EP-39: spazio inesistente e data o fascia non valida
+        assertRichiestaNonValida("EP-38", visitatore.get("/api/v1/disponibilita/fasce?spazioId=99999&data=2030-02-30"), "data");
+        assertRichiestaNonValida("EP-39", visitatore.get("/api/v1/disponibilita/risorse?spazioId=99999&inizioFascia=2030-01-07"), "inizioFascia");
+    }
 }
