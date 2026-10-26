@@ -373,4 +373,20 @@ class AutenticazioneHttpTest {
 
     static final String UTENTE_NUOVO = "{\"nome\":\"Mario\",\"cognome\":\"Nuovo\",\"dataNascita\":\"1990-04-12\","
             + "\"codiceFiscale\":\"NVUMRA90D12H501X\",\"email\":\"mario.nuovo@example.it\"}";
+
+    // ------------------------------------------------------------------ sessione (EP-04)
+
+    @Test
+    void laSessioneDaIdentitaERuoliDelTokenSenzaDatiRiservati() throws Exception {
+        MvcResult r = accedutoComeDa(UTENTE).get("/api/v1/autenticazione/sessione");
+        assertThat(r.getResponse().getStatus()).as(corpo(r)).isEqualTo(200);
+        assertThat(campo(r, "$.id")).isEqualTo(String.valueOf(jdbc.queryForObject("SELECT id FROM utente WHERE email = ?", Integer.class, UTENTE)));
+        assertThat(campo(r, "$.nome")).isEqualTo("Giulia");
+        assertThat(campo(r, "$.cognome")).isEqualTo("Ferrari");
+        assertThat(JsonPath.<List<String>>read(corpo(r), "$.ruoli")).containsExactly("UTENTE");
+        assertThat(campo(r, "$.cambioPasswordRichiesto")).isEqualTo("false");
+        assertThat(corpo(r)).doesNotContain("password").doesNotContain("email").doesNotContain("codiceFiscale");
+        assertThat(JsonPath.<List<String>>read(corpo(accedutoComeDa(AMMINISTRATORE).get("/api/v1/autenticazione/sessione")), "$.ruoli"))
+                .containsExactly("AMMINISTRATORE");
+    }
 }
