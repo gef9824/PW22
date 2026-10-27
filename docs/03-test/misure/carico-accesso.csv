@@ -1,0 +1,7 @@
+carico;client;richieste;richieste_al_secondo;mediana_ms;p95_ms
+accesso;1;163;16,264;61,079;64,141
+accesso;2;332;33,149;59,841;62,876
+accesso;4;644;64,300;61,473;64,604
+accesso;8;1200;119,226;66,069;73,950
+accesso;16;1436;142,111;111,766;129,023
+accesso;32;1436;140,513;224,640;249,189

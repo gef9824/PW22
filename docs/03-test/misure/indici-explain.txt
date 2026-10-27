@@ -1,0 +1,327 @@
+=== ricerca titolo per parole — CON (Ricerca per titolo: «giardino mare»)
+SELECT t.id FROM titolo t WHERE MATCH(t.titolo) AGAINST ('+giardino* +mare*' IN BOOLEAN MODE) ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (cost=0.621 rows=1) (actual time=0.677..0.713 rows=20 loops=1)
+    -> Sort row IDs: t.titolo, t.id, limit input to 20 row(s) per chunk  (cost=0.621 rows=1) (actual time=0.675..0.71 rows=20 loops=1)
+        -> Filter: (match t.titolo against ('+giardino* +mare*' in boolean mode))  (cost=0.621 rows=1) (actual time=0.0727..0.524 rows=75 loops=1)
+            -> Full-text index search on t using ft_titolo (titolo='+giardino* +mare*')  (cost=0.621 rows=1) (actual time=0.0702..0.5 rows=75 loops=1)
+
+
+=== ricerca titolo per parole — SENZA (senza FULLTEXT: LIKE '%…%' (scansione dell'intera tabella))
+SELECT t.id FROM titolo t WHERE t.titolo LIKE '%giardino%' AND t.titolo LIKE '%mare%' ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (cost=1856 rows=20) (actual time=24.2..24.2 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (cost=1856 rows=18153) (actual time=24.2..24.2 rows=20 loops=1)
+        -> Filter: ((t.titolo like '%giardino%') and (t.titolo like '%mare%'))  (cost=1856 rows=18153) (actual time=0.0458..24 rows=75 loops=1)
+            -> Table scan on t  (cost=1856 rows=18153) (actual time=0.0416..11.2 rows=18000 loops=1)
+
+
+=== ricerca autore per cognome — CON (Ricerca per autore: «barbieri» (tabella derivata, come l'applicazione))
+SELECT t.id FROM titolo t JOIN (SELECT DISTINCT ta.titolo_id FROM autore a JOIN titolo_autore ta ON ta.autore_id = a.id WHERE MATCH(a.cognome, a.nome) AGAINST ('+barbieri*' IN BOOLEAN MODE)) m ON m.titolo_id = t.id ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (actual time=5.93..5.93 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (actual time=5.93..5.93 rows=20 loops=1)
+        -> Stream results  (cost=7.7 rows=3.19) (actual time=3.08..5.45 rows=450 loops=1)
+            -> Nested loop inner join  (cost=7.7 rows=3.19) (actual time=3.07..5 rows=450 loops=1)
+                -> Table scan on m  (cost=4.89..6.63 rows=3.19) (actual time=3.06..3.21 rows=450 loops=1)
+                    -> Materialize  (cost=4.09..4.09 rows=3.19) (actual time=3.06..3.06 rows=450 loops=1)
+                        -> Table scan on <temporary>  (cost=2.03..3.78 rows=3.19) (actual time=2.85..2.94 rows=450 loops=1)
+                            -> Temporary table with deduplication  (cost=1.24..1.24 rows=3.19) (actual time=2.84..2.84 rows=450 loops=1)
+                                -> Nested loop inner join  (cost=0.919 rows=3.19) (actual time=0.12..2.54 rows=450 loops=1)
+                                    -> Filter: (match a.cognome,a.nome against ('+barbieri*' in boolean mode))  (cost=0.35 rows=1) (actual time=0.091..1.14 rows=175 loops=1)
+                                        -> Full-text index search on a using ft_autore (cognome='+barbieri*')  (cost=0.35 rows=1) (actual time=0.0888..1.07 rows=175 loops=1)
+                                    -> Covering index lookup on ta using ix_ta_autore (autore_id=a.id)  (cost=0.569 rows=3.19) (actual time=0.00513..0.00717 rows=2.57 loops=175)
+                -> Single-row index lookup on t using PRIMARY (id=m.titolo_id)  (cost=0.283 rows=1) (actual time=0.00353..0.00358 rows=1 loops=450)
+
+
+=== ricerca autore per cognome — SENZA (senza FULLTEXT: LIKE '%…%' su cognome e nome (scansione di autore))
+SELECT t.id FROM titolo t JOIN (SELECT DISTINCT ta.titolo_id FROM autore a IGNORE INDEX (ix_autore_cognome_nome) JOIN titolo_autore ta ON ta.autore_id = a.id WHERE CONCAT(a.cognome, ' ', a.nome) LIKE '%barbieri%') m ON m.titolo_id = t.id ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (actual time=15.1..15.1 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (actual time=15.1..15.1 rows=20 loops=1)
+        -> Stream results  (cost=17772 rows=22623) (actual time=11.8..14.7 rows=450 loops=1)
+            -> Nested loop inner join  (cost=17772 rows=22623) (actual time=11.8..14.2 rows=450 loops=1)
+                -> Table scan on m  (cost=9568..9854 rows=22623) (actual time=11.8..11.9 rows=450 loops=1)
+                    -> Materialize  (cost=9568..9568 rows=22623) (actual time=11.8..11.8 rows=450 loops=1)
+                        -> Table scan on <temporary>  (cost=7021..7306 rows=22623) (actual time=11.6..11.7 rows=450 loops=1)
+                            -> Temporary table with deduplication  (cost=7021..7021 rows=22623) (actual time=11.6..11.6 rows=450 loops=1)
+                                -> Nested loop inner join  (cost=4758 rows=22623) (actual time=0.221..11.1 rows=450 loops=1)
+                                    -> Filter: (concat(a.cognome,' ',a.nome) like '%barbieri%')  (cost=716 rows=7099) (actual time=0.188..9.59 rows=175 loops=1)
+                                        -> Table scan on a  (cost=716 rows=7099) (actual time=0.142..5.79 rows=7000 loops=1)
+                                    -> Covering index lookup on ta using ix_ta_autore (autore_id=a.id)  (cost=0.251 rows=3.19) (actual time=0.00538..0.00774 rows=2.57 loops=175)
+                -> Single-row index lookup on t using PRIMARY (id=m.titolo_id)  (cost=0.25 rows=1) (actual time=0.00455..0.00461 rows=1 loops=450)
+
+
+=== ricerca autore, forma IN — CON (Stessa ricerca scritta con IN (SELECT … MATCH …): la forma scartata nel passo 3.4)
+SELECT t.id FROM titolo t JOIN (SELECT DISTINCT ta.titolo_id FROM autore a JOIN titolo_autore ta ON ta.autore_id = a.id WHERE MATCH(a.cognome, a.nome) AGAINST ('+barbieri*' IN BOOLEAN MODE)) m ON m.titolo_id = t.id ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (actual time=1.21..1.21 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (actual time=1.21..1.21 rows=20 loops=1)
+        -> Stream results  (cost=7.7 rows=3.19) (actual time=0.674..1.13 rows=450 loops=1)
+            -> Nested loop inner join  (cost=7.7 rows=3.19) (actual time=0.672..1.07 rows=450 loops=1)
+                -> Table scan on m  (cost=4.89..6.63 rows=3.19) (actual time=0.667..0.69 rows=450 loops=1)
+                    -> Materialize  (cost=4.09..4.09 rows=3.19) (actual time=0.667..0.667 rows=450 loops=1)
+                        -> Table scan on <temporary>  (cost=2.03..3.78 rows=3.19) (actual time=0.612..0.635 rows=450 loops=1)
+                            -> Temporary table with deduplication  (cost=1.24..1.24 rows=3.19) (actual time=0.611..0.611 rows=450 loops=1)
+                                -> Nested loop inner join  (cost=0.919 rows=3.19) (actual time=0.0407..0.56 rows=450 loops=1)
+                                    -> Filter: (match a.cognome,a.nome against ('+barbieri*' in boolean mode))  (cost=0.35 rows=1) (actual time=0.0316..0.266 rows=175 loops=1)
+                                        -> Full-text index search on a using ft_autore (cognome='+barbieri*')  (cost=0.35 rows=1) (actual time=0.0305..0.258 rows=175 loops=1)
+                                    -> Covering index lookup on ta using ix_ta_autore (autore_id=a.id)  (cost=0.569 rows=3.19) (actual time=0.00113..0.00152 rows=2.57 loops=175)
+                -> Single-row index lookup on t using PRIMARY (id=m.titolo_id)  (cost=0.283 rows=1) (actual time=752e-6..766e-6 rows=1 loops=450)
+
+
+=== ricerca autore, forma IN — SENZA (stessi indici, forma IN invece della tabella derivata (confronto fra due piani, non fra indici))
+SELECT t.id FROM titolo t WHERE t.id IN (SELECT ta.titolo_id FROM autore a JOIN titolo_autore ta ON ta.autore_id = a.id WHERE MATCH(a.cognome, a.nome) AGAINST ('+barbieri*' IN BOOLEAN MODE)) ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (actual time=6.36..6.37 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (actual time=6.36..6.36 rows=20 loops=1)
+        -> Stream results  (cost=2.03 rows=3.19) (actual time=0.245..5.8 rows=450 loops=1)
+            -> Remove duplicate t rows using temporary table (weedout)  (cost=2.03 rows=3.19) (actual time=0.239..5.29 rows=450 loops=1)
+                -> Nested loop inner join  (cost=2.03 rows=3.19) (actual time=0.221..4.72 rows=450 loops=1)
+                    -> Nested loop inner join  (cost=0.919 rows=3.19) (actual time=0.206..2.82 rows=450 loops=1)
+                        -> Filter: (match a.cognome,a.nome against ('+barbieri*' in boolean mode))  (cost=0.35 rows=1) (actual time=0.165..1.26 rows=175 loops=1)
+                            -> Full-text index search on a using ft_autore (cognome='+barbieri*')  (cost=0.35 rows=1) (actual time=0.163..1.18 rows=175 loops=1)
+                        -> Covering index lookup on ta using ix_ta_autore (autore_id=a.id)  (cost=0.569 rows=3.19) (actual time=0.00526..0.00825 rows=2.57 loops=175)
+                    -> Single-row index lookup on t using PRIMARY (id=ta.titolo_id)  (cost=0.281 rows=1) (actual time=0.00375..0.00381 rows=1 loops=450)
+
+
+=== ricerca per ISBN — CON (Ricerca per ISBN esatto)
+SELECT t.id FROM titolo t WHERE t.isbn = '9788000009001'
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..200e-6 rows=1 loops=1)
+
+
+=== ricerca per ISBN — SENZA (indice univoco tolto (DROP INDEX))
+SELECT t.id FROM titolo t WHERE t.isbn = '9788000009001'
+-> Filter: (t.isbn = '9788000009001')  (cost=1856 rows=1815) (actual time=3.66..11.6 rows=1 loops=1)
+    -> Table scan on t  (cost=1856 rows=18153) (actual time=0.217..7.93 rows=18000 loops=1)
+
+
+=== titoli di un genere — CON (Titoli di un genere, in ordine alfabetico, prima pagina)
+SELECT t.id FROM titolo t WHERE t.genere_id = 4 ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (cost=211 rows=20) (actual time=5.03..5.04 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (cost=211 rows=900) (actual time=5.03..5.04 rows=20 loops=1)
+        -> Index lookup on t using ix_titolo_genere (genere_id=4)  (cost=211 rows=900) (actual time=0.257..4.6 rows=900 loops=1)
+
+
+=== titoli di un genere — SENZA (IGNORE INDEX (l'indice e' richiesto dalla chiave esterna: non si puo' togliere))
+SELECT t.id FROM titolo t IGNORE INDEX (ix_titolo_genere) WHERE t.genere_id = 4 ORDER BY t.titolo, t.id LIMIT 20
+-> Limit: 20 row(s)  (cost=1856 rows=20) (actual time=17.5..17.5 rows=20 loops=1)
+    -> Sort: t.titolo, t.id, limit input to 20 row(s) per chunk  (cost=1856 rows=18153) (actual time=17.5..17.5 rows=20 loops=1)
+        -> Filter: (t.genere_id = 4)  (cost=1856 rows=18153) (actual time=0.112..16.8 rows=900 loops=1)
+            -> Table scan on t  (cost=1856 rows=18153) (actual time=0.109..15 rows=18000 loops=1)
+
+
+=== disponibilita di un titolo — CON (Copie disponibili di un titolo (Q-03, scheda del titolo))
+SELECT COUNT(*) FROM copia c WHERE c.titolo_id = 4321 AND NOT c.ritirata AND NOT EXISTS (SELECT 1 FROM prestito p WHERE p.copia_id = c.id AND p.data_restituzione IS NULL)
+-> Aggregate: count(0)  (cost=3.27 rows=1) (actual time=0.0269..0.0269 rows=1 loops=1)
+    -> Nested loop antijoin  (cost=3.07 rows=2) (actual time=0.0192..0.0243 rows=2 loops=1)
+        -> Covering index lookup on c using ix_copia_titolo_ritirata (titolo_id=4321, ritirata=0)  (cost=1.15 rows=2) (actual time=0.0132..0.0159 rows=2 loops=1)
+        -> Filter: (p.data_restituzione is null)  (cost=0.909 rows=1) (actual time=0.00375..0.00375 rows=0 loops=2)
+            -> Covering index lookup on p using ix_prestito_copia_restituzione (copia_id=c.id, data_restituzione=NULL)  (cost=0.909 rows=1) (actual time=0.00355..0.00355 rows=0 loops=2)
+
+
+=== disponibilita di un titolo — SENZA (IGNORE INDEX su copia e prestito (indici richiesti da chiavi esterne))
+SELECT COUNT(*) FROM copia c IGNORE INDEX (ix_copia_titolo_ritirata, uq_copia_inventario) WHERE c.titolo_id = 4321 AND NOT c.ritirata AND NOT EXISTS (SELECT 1 FROM prestito p IGNORE INDEX (ix_prestito_copia_restituzione, ix_prestito_utente_restituzione, uq_prestito_copia_aperto, ix_prestito_ritardo, ix_prestito_inizio) WHERE p.copia_id = c.id AND p.data_restituzione IS NULL)
+-> Aggregate: count(0)  (cost=19.6e+6 rows=1) (actual time=27.5..27.5 rows=1 loops=1)
+    -> Hash antijoin (p.copia_id = c.id)  (cost=19.6e+6 rows=13868) (actual time=11.4..27.5 rows=2 loops=1)
+        -> Filter: ((c.ritirata = 0) and (c.titolo_id = 4321))  (cost=2546 rows=1) (actual time=3.48..19.6 rows=2 loops=1)
+            -> Table scan on c  (cost=2546 rows=25216) (actual time=0.582..14.3 rows=25000 loops=1)
+        -> Hash
+            -> Filter: (p.data_restituzione is null)  (cost=19.6e+6 rows=13868) (actual time=6.47..7.56 rows=1061 loops=1)
+                -> Table scan on p  (cost=19.6e+6 rows=13868) (actual time=0.417..6.44 rows=14000 loops=1)
+
+
+=== KPI 1 utenti attivi — CON (KPI 1: utenti attivi negli ultimi 12 mesi)
+SELECT COUNT(*) FROM (SELECT utente_id FROM prestito WHERE data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() UNION SELECT utente_id FROM prenotazione WHERE stato = 'UTILIZZATA' AND inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS attivi
+-> Aggregate: count(0)  (cost=5291..5291 rows=1) (actual time=36.7..36.7 rows=1 loops=1)
+    -> Table scan on attivi  (cost=3853..4015 rows=12763) (actual time=35.9..36.4 rows=2800 loops=1)
+        -> Union materialize with deduplication  (cost=3853..3853 rows=12763) (actual time=35.9..35.9 rows=2800 loops=1)
+            -> Filter: (prestito.data_inizio between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=1400 rows=6934) (actual time=0.0602..9.13 rows=14000 loops=1)
+                -> Covering index range scan on prestito using ix_prestito_inizio over ('2025-10-27' <= data_inizio <= '2026-10-27')  (cost=1400 rows=6934) (actual time=0.0586..7.24 rows=14000 loops=1)
+            -> Filter: ((prenotazione.stato = 'UTILIZZATA') and (prenotazione.inizio_fascia >= <cache>((curdate() - interval 12 month))) and (prenotazione.inizio_fascia < <cache>((curdate() + interval 1 day))))  (cost=1177 rows=5829) (actual time=0.249..14.8 rows=8741 loops=1)
+                -> Covering index range scan on prenotazione using ix_prenotazione_stato_fascia over (stato = 'UTILIZZATA' AND '2025-10-27 00:00:00' <= inizio_fascia < '2026-10-28 00:00:00')  (cost=1177 rows=5829) (actual time=0.233..7.07 rows=8741 loops=1)
+
+
+=== KPI 1 utenti attivi — SENZA (indice tolto (DROP INDEX))
+SELECT COUNT(*) FROM (SELECT utente_id FROM prestito WHERE data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() UNION SELECT utente_id FROM prenotazione WHERE stato = 'UTILIZZATA' AND inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY)) AS attivi
+-> Aggregate: count(0)  (cost=2924..2924 rows=1) (actual time=33.5..33.5 rows=1 loops=1)
+    -> Table scan on attivi  (cost=2092..2187 rows=7370) (actual time=32.7..33.3 rows=2800 loops=1)
+        -> Union materialize with deduplication  (cost=2092..2092 rows=7370) (actual time=32.7..32.7 rows=2800 loops=1)
+            -> Filter: (prestito.data_inizio between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=178 rows=1541) (actual time=0.104..6.94 rows=14000 loops=1)
+                -> Table scan on prestito  (cost=178 rows=13868) (actual time=0.102..5.16 rows=14000 loops=1)
+            -> Filter: ((prenotazione.stato = 'UTILIZZATA') and (prenotazione.inizio_fascia >= <cache>((curdate() - interval 12 month))) and (prenotazione.inizio_fascia < <cache>((curdate() + interval 1 day))))  (cost=1177 rows=5829) (actual time=0.263..15.5 rows=8741 loops=1)
+                -> Covering index range scan on prenotazione using ix_prenotazione_stato_fascia over (stato = 'UTILIZZATA' AND '2025-10-27 00:00:00' <= inizio_fascia < '2026-10-28 00:00:00')  (cost=1177 rows=5829) (actual time=0.246..7.31 rows=8741 loops=1)
+
+
+=== KPI 2 prestiti per mese — CON (KPI 2: prestiti iniziati per mese, ultimi 12 mesi)
+SELECT DATE_FORMAT(data_inizio, '%Y-%m') AS mese, COUNT(*) AS n FROM prestito WHERE data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() GROUP BY mese ORDER BY mese
+-> Sort: mese  (actual time=43.7..43.7 rows=13 loops=1)
+    -> Table scan on <temporary>  (actual time=43.6..43.6 rows=13 loops=1)
+        -> Aggregate using temporary table  (actual time=43.6..43.6 rows=13 loops=1)
+            -> Filter: (prestito.data_inizio between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=1400 rows=6934) (actual time=0.253..17.8 rows=14000 loops=1)
+                -> Covering index range scan on prestito using ix_prestito_inizio over ('2025-10-27' <= data_inizio <= '2026-10-27')  (cost=1400 rows=6934) (actual time=0.247..12 rows=14000 loops=1)
+
+
+=== KPI 2 prestiti per mese — SENZA (indice tolto (DROP INDEX))
+SELECT DATE_FORMAT(data_inizio, '%Y-%m') AS mese, COUNT(*) AS n FROM prestito WHERE data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() GROUP BY mese ORDER BY mese
+-> Sort: mese  (actual time=28.8..28.8 rows=13 loops=1)
+    -> Table scan on <temporary>  (actual time=28.8..28.8 rows=13 loops=1)
+        -> Aggregate using temporary table  (actual time=28.8..28.8 rows=13 loops=1)
+            -> Filter: (prestito.data_inizio between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=178 rows=1541) (actual time=0.117..10.5 rows=14000 loops=1)
+                -> Table scan on prestito  (cost=178 rows=13868) (actual time=0.112..7.2 rows=14000 loops=1)
+
+
+=== KPI 3 prestiti in ritardo — CON (KPI 3: prestiti aperti e in ritardo)
+SELECT COALESCE(SUM(data_scadenza < CURDATE()), 0), COUNT(*) FROM prestito WHERE data_restituzione IS NULL
+-> Aggregate: sum((prestito.data_scadenza < curdate())), count(0)  (cost=215 rows=1) (actual time=0.298..0.298 rows=1 loops=1)
+    -> Filter: (prestito.data_restituzione is null)  (cost=109 rows=1061) (actual time=0.0246..0.173 rows=1061 loops=1)
+        -> Covering index lookup on prestito using ix_prestito_ritardo (data_restituzione=NULL)  (cost=109 rows=1061) (actual time=0.0241..0.135 rows=1061 loops=1)
+
+
+=== KPI 3 prestiti in ritardo — SENZA (indice tolto (DROP INDEX))
+SELECT COALESCE(SUM(data_scadenza < CURDATE()), 0), COUNT(*) FROM prestito WHERE data_restituzione IS NULL
+-> Aggregate: sum((prestito.data_scadenza < curdate())), count(0)  (cost=1550 rows=1) (actual time=2.81..2.81 rows=1 loops=1)
+    -> Filter: (prestito.data_restituzione is null)  (cost=1411 rows=1387) (actual time=1.61..2.3 rows=1061 loops=1)
+        -> Table scan on prestito  (cost=1411 rows=13868) (actual time=0.109..1.82 rows=14000 loops=1)
+
+
+=== KPI 4 occupazione — CON (KPI 4: fasce utilizzate per tipo di spazio, ultimi 12 mesi)
+SELECT s.tipo, COUNT(*) FROM prenotazione p JOIN risorsa r ON r.id = p.risorsa_id JOIN spazio s ON s.id = r.spazio_id WHERE p.stato = 'UTILIZZATA' AND p.inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND p.inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND p.inizio_fascia <= NOW() GROUP BY s.tipo
+-> Table scan on <temporary>  (actual time=58.2..58.2 rows=3 loops=1)
+    -> Aggregate using temporary table  (actual time=58.2..58.2 rows=3 loops=1)
+        -> Inner hash join (s.id = r.spazio_id)  (cost=2138 rows=1457) (actual time=46.5..47.7 rows=8741 loops=1)
+            -> Table scan on s  (cost=251e-6 rows=3) (actual time=0.0316..0.0465 rows=3 loops=1)
+            -> Hash
+                -> Nested loop inner join  (cost=1700 rows=1457) (actual time=0.131..41.3 rows=8741 loops=1)
+                    -> Filter: ((p.stato = 'UTILIZZATA') and (p.inizio_fascia >= <cache>((curdate() - interval 12 month))) and (p.inizio_fascia < <cache>((curdate() + interval 1 day))) and (p.inizio_fascia <= <cache>(now())))  (cost=1190 rows=1457) (actual time=0.122..19.1 rows=8741 loops=1)
+                        -> Table scan on p  (cost=1190 rows=11658) (actual time=0.119..8.12 rows=12000 loops=1)
+                    -> Single-row index lookup on r using PRIMARY (id=p.risorsa_id)  (cost=0.25 rows=1) (actual time=0.00214..0.00219 rows=1 loops=8741)
+
+
+=== KPI 4 occupazione — SENZA (indice tolto (DROP INDEX))
+SELECT s.tipo, COUNT(*) FROM prenotazione p JOIN risorsa r ON r.id = p.risorsa_id JOIN spazio s ON s.id = r.spazio_id WHERE p.stato = 'UTILIZZATA' AND p.inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND p.inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND p.inizio_fascia <= NOW() GROUP BY s.tipo
+-> Table scan on <temporary>  (actual time=58.2..58.2 rows=3 loops=1)
+    -> Aggregate using temporary table  (actual time=58.2..58.2 rows=3 loops=1)
+        -> Inner hash join (s.id = r.spazio_id)  (cost=2138 rows=1457) (actual time=46..47.3 rows=8741 loops=1)
+            -> Table scan on s  (cost=251e-6 rows=3) (actual time=0.0223..0.0416 rows=3 loops=1)
+            -> Hash
+                -> Nested loop inner join  (cost=1700 rows=1457) (actual time=0.125..40.7 rows=8741 loops=1)
+                    -> Filter: ((p.stato = 'UTILIZZATA') and (p.inizio_fascia >= <cache>((curdate() - interval 12 month))) and (p.inizio_fascia < <cache>((curdate() + interval 1 day))) and (p.inizio_fascia <= <cache>(now())))  (cost=1190 rows=1457) (actual time=0.117..18.9 rows=8741 loops=1)
+                        -> Table scan on p  (cost=1190 rows=11658) (actual time=0.114..7.98 rows=12000 loops=1)
+                    -> Single-row index lookup on r using PRIMARY (id=p.risorsa_id)  (cost=0.25 rows=1) (actual time=0.0021..0.00215 rows=1 loops=8741)
+
+
+=== KPI 5 mancata presentazione — CON (KPI 5: prenotazioni concluse (mancate e utilizzate), ultimi 12 mesi)
+SELECT COALESCE(SUM(stato = 'MANCATA_PRESENTAZIONE'), 0), COALESCE(SUM(stato = 'UTILIZZATA'), 0) FROM prenotazione WHERE stato IN ('UTILIZZATA', 'MANCATA_PRESENTAZIONE') AND inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+-> Aggregate: sum((prenotazione.stato = 'UTILIZZATA')), sum((prenotazione.stato = 'MANCATA_PRESENTAZIONE'))  (cost=2023 rows=1) (actual time=13.2..13.2 rows=1 loops=1)
+    -> Filter: ((prenotazione.stato in ('UTILIZZATA','MANCATA_PRESENTAZIONE')) and (prenotazione.inizio_fascia >= <cache>((curdate() - interval 12 month))) and (prenotazione.inizio_fascia < <cache>((curdate() + interval 1 day))))  (cost=1352 rows=6703) (actual time=0.0702..9.26 rows=9615 loops=1)
+        -> Covering index range scan on prenotazione using ix_prenotazione_stato_fascia over (stato = 'UTILIZZATA' AND '2025-10-27 00:00:00' <= inizio_fascia < '2026-10-28 00:00:00') OR (stato = 'MANCATA_PRESENTAZIONE' AND '2025-10-27 00:00:00' <= inizio_fascia < '2026-10-28 00:00:00')  (cost=1352 rows=6703) (actual time=0.0672..3.62 rows=9615 loops=1)
+
+
+=== KPI 5 mancata presentazione — SENZA (indice tolto (DROP INDEX))
+SELECT COALESCE(SUM(stato = 'MANCATA_PRESENTAZIONE'), 0), COALESCE(SUM(stato = 'UTILIZZATA'), 0) FROM prenotazione WHERE stato IN ('UTILIZZATA', 'MANCATA_PRESENTAZIONE') AND inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+-> Aggregate: sum((prenotazione.stato = 'UTILIZZATA')), sum((prenotazione.stato = 'MANCATA_PRESENTAZIONE'))  (cost=1482 rows=1) (actual time=20.4..20.4 rows=1 loops=1)
+    -> Filter: ((prenotazione.stato in ('UTILIZZATA','MANCATA_PRESENTAZIONE')) and (prenotazione.inizio_fascia >= <cache>((curdate() - interval 12 month))) and (prenotazione.inizio_fascia < <cache>((curdate() + interval 1 day))))  (cost=1190 rows=2914) (actual time=0.381..14.6 rows=9615 loops=1)
+        -> Table scan on prenotazione  (cost=1190 rows=11658) (actual time=0.371..5.84 rows=12000 loops=1)
+
+
+=== KPI 6 titoli piu prestati — CON (KPI 6: i dieci titoli piu prestati, ultimi 12 mesi)
+SELECT t.id, t.titolo, COUNT(*) AS prestiti FROM prestito p JOIN copia c ON c.id = p.copia_id JOIN titolo t ON t.id = c.titolo_id WHERE p.data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() GROUP BY t.id, t.titolo ORDER BY prestiti DESC, t.titolo, t.id LIMIT 10
+-> Limit: 10 row(s)  (actual time=200..200 rows=10 loops=1)
+    -> Sort: prestiti DESC, t.titolo, t.id, limit input to 10 row(s) per chunk  (actual time=200..200 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=191..194 rows=11819 loops=1)
+            -> Aggregate using temporary table  (actual time=191..191 rows=11819 loops=1)
+                -> Nested loop inner join  (cost=6254 rows=6934) (actual time=0.292..135 rows=14000 loops=1)
+                    -> Nested loop inner join  (cost=3827 rows=6934) (actual time=0.279..73.7 rows=14000 loops=1)
+                        -> Filter: (p.data_inizio between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=1400 rows=6934) (actual time=0.26..22.7 rows=14000 loops=1)
+                            -> Covering index range scan on p using ix_prestito_inizio over ('2025-10-27' <= data_inizio <= '2026-10-27')  (cost=1400 rows=6934) (actual time=0.253..15.6 rows=14000 loops=1)
+                        -> Single-row index lookup on c using PRIMARY (id=p.copia_id)  (cost=0.25 rows=1) (actual time=0.00316..0.00321 rows=1 loops=14000)
+                    -> Single-row index lookup on t using PRIMARY (id=c.titolo_id)  (cost=0.25 rows=1) (actual time=0.00391..0.00397 rows=1 loops=14000)
+
+
+=== KPI 6 titoli piu prestati — SENZA (indice tolto (DROP INDEX))
+SELECT t.id, t.titolo, COUNT(*) AS prestiti FROM prestito p JOIN copia c ON c.id = p.copia_id JOIN titolo t ON t.id = c.titolo_id WHERE p.data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() GROUP BY t.id, t.titolo ORDER BY prestiti DESC, t.titolo, t.id LIMIT 10
+-> Limit: 10 row(s)  (actual time=184..184 rows=10 loops=1)
+    -> Sort: prestiti DESC, t.titolo, t.id, limit input to 10 row(s) per chunk  (actual time=184..184 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=176..179 rows=11819 loops=1)
+            -> Aggregate using temporary table  (actual time=176..176 rows=11819 loops=1)
+                -> Nested loop inner join  (cost=1257 rows=1541) (actual time=0.139..121 rows=14000 loops=1)
+                    -> Nested loop inner join  (cost=718 rows=1541) (actual time=0.135..66.8 rows=14000 loops=1)
+                        -> Filter: (p.data_inizio between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=178 rows=1541) (actual time=0.127..17.9 rows=14000 loops=1)
+                            -> Table scan on p  (cost=178 rows=13868) (actual time=0.122..11.7 rows=14000 loops=1)
+                        -> Single-row index lookup on c using PRIMARY (id=p.copia_id)  (cost=0.25 rows=1) (actual time=0.00302..0.00308 rows=1 loops=14000)
+                    -> Single-row index lookup on t using PRIMARY (id=c.titolo_id)  (cost=0.25 rows=1) (actual time=0.00343..0.00349 rows=1 loops=14000)
+
+
+=== KPI 7 nuove iscrizioni — CON (KPI 7: prime attivazioni per mese, ultimi 12 mesi)
+SELECT DATE_FORMAT(data_prima_attivazione, '%Y-%m') AS mese, COUNT(*) AS n FROM tessera WHERE data_prima_attivazione BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() GROUP BY mese ORDER BY mese
+-> Sort: mese  (actual time=0.603..0.603 rows=13 loops=1)
+    -> Table scan on <temporary>  (actual time=0.591..0.591 rows=13 loops=1)
+        -> Aggregate using temporary table  (actual time=0.59..0.59 rows=13 loops=1)
+            -> Filter: (tessera.data_prima_attivazione between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=269 rows=1335) (actual time=0.0379..0.255 rows=1335 loops=1)
+                -> Covering index range scan on tessera using ix_tessera_prima_attivazione over ('2025-10-27' <= data_prima_attivazione <= '2026-10-27')  (cost=269 rows=1335) (actual time=0.036..0.191 rows=1335 loops=1)
+
+
+=== KPI 7 nuove iscrizioni — SENZA (indice tolto (DROP INDEX))
+SELECT DATE_FORMAT(data_prima_attivazione, '%Y-%m') AS mese, COUNT(*) AS n FROM tessera WHERE data_prima_attivazione BETWEEN DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND CURDATE() GROUP BY mese ORDER BY mese
+-> Sort: mese  (actual time=0.941..0.941 rows=13 loops=1)
+    -> Table scan on <temporary>  (actual time=0.928..0.929 rows=13 loops=1)
+        -> Aggregate using temporary table  (actual time=0.928..0.928 rows=13 loops=1)
+            -> Filter: (tessera.data_prima_attivazione between <cache>((curdate() - interval 12 month)) and <cache>(curdate()))  (cost=41.9 rows=389) (actual time=0.222..0.598 rows=1335 loops=1)
+                -> Table scan on tessera  (cost=41.9 rows=3500) (actual time=0.0438..0.445 rows=3500 loops=1)
+
+
+=== KPI 2 prestiti per mese, ultimo mese — CON (KPI 2 su un periodo breve: ultimo mese)
+SELECT DATE_FORMAT(data_inizio, '%Y-%m') AS mese, COUNT(*) AS n FROM prestito WHERE data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND CURDATE() GROUP BY mese ORDER BY mese
+-> Sort: mese  (actual time=0.561..0.561 rows=2 loops=1)
+    -> Table scan on <temporary>  (actual time=0.55..0.55 rows=2 loops=1)
+        -> Aggregate using temporary table  (actual time=0.549..0.549 rows=2 loops=1)
+            -> Filter: (prestito.data_inizio between <cache>((curdate() - interval 1 month)) and <cache>(curdate()))  (cost=241 rows=1190) (actual time=0.0347..0.237 rows=1190 loops=1)
+                -> Covering index range scan on prestito using ix_prestito_inizio over ('2026-09-27' <= data_inizio <= '2026-10-27')  (cost=241 rows=1190) (actual time=0.0326..0.178 rows=1190 loops=1)
+
+
+=== KPI 2 prestiti per mese, ultimo mese — SENZA (indice tolto (DROP INDEX))
+SELECT DATE_FORMAT(data_inizio, '%Y-%m') AS mese, COUNT(*) AS n FROM prestito WHERE data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND CURDATE() GROUP BY mese ORDER BY mese
+-> Sort: mese  (actual time=6.48..6.48 rows=2 loops=1)
+    -> Table scan on <temporary>  (actual time=6.44..6.44 rows=2 loops=1)
+        -> Aggregate using temporary table  (actual time=6.44..6.44 rows=2 loops=1)
+            -> Filter: (prestito.data_inizio between <cache>((curdate() - interval 1 month)) and <cache>(curdate()))  (cost=178 rows=1541) (actual time=3.76..4.58 rows=1190 loops=1)
+                -> Table scan on prestito  (cost=178 rows=13868) (actual time=0.11..3.47 rows=14000 loops=1)
+
+
+=== KPI 6 titoli piu prestati, ultimo mese — CON (KPI 6 su un periodo breve: ultimo mese)
+SELECT t.id, t.titolo, COUNT(*) AS prestiti FROM prestito p JOIN copia c ON c.id = p.copia_id JOIN titolo t ON t.id = c.titolo_id WHERE p.data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND CURDATE() GROUP BY t.id, t.titolo ORDER BY prestiti DESC, t.titolo, t.id LIMIT 10
+-> Limit: 10 row(s)  (actual time=21.8..21.8 rows=10 loops=1)
+    -> Sort: prestiti DESC, t.titolo, t.id, limit input to 10 row(s) per chunk  (actual time=21.8..21.8 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=20.9..21.2 rows=1175 loops=1)
+            -> Aggregate using temporary table  (actual time=20.9..20.9 rows=1175 loops=1)
+                -> Nested loop inner join  (cost=1074 rows=1190) (actual time=0.159..14.4 rows=1190 loops=1)
+                    -> Nested loop inner join  (cost=658 rows=1190) (actual time=0.147..7.63 rows=1190 loops=1)
+                        -> Filter: (p.data_inizio between <cache>((curdate() - interval 1 month)) and <cache>(curdate()))  (cost=241 rows=1190) (actual time=0.129..2.89 rows=1190 loops=1)
+                            -> Covering index range scan on p using ix_prestito_inizio over ('2026-09-27' <= data_inizio <= '2026-10-27')  (cost=241 rows=1190) (actual time=0.122..1.96 rows=1190 loops=1)
+                        -> Single-row index lookup on c using PRIMARY (id=p.copia_id)  (cost=0.25 rows=1) (actual time=0.00346..0.00353 rows=1 loops=1190)
+                    -> Single-row index lookup on t using PRIMARY (id=c.titolo_id)  (cost=0.25 rows=1) (actual time=0.00517..0.00523 rows=1 loops=1190)
+
+
+=== KPI 6 titoli piu prestati, ultimo mese — SENZA (indice tolto (DROP INDEX))
+SELECT t.id, t.titolo, COUNT(*) AS prestiti FROM prestito p JOIN copia c ON c.id = p.copia_id JOIN titolo t ON t.id = c.titolo_id WHERE p.data_inizio BETWEEN DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND CURDATE() GROUP BY t.id, t.titolo ORDER BY prestiti DESC, t.titolo, t.id LIMIT 10
+-> Limit: 10 row(s)  (actual time=31.8..31.8 rows=10 loops=1)
+    -> Sort: prestiti DESC, t.titolo, t.id, limit input to 10 row(s) per chunk  (actual time=31.8..31.8 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=30.9..31.2 rows=1175 loops=1)
+            -> Aggregate using temporary table  (actual time=30.9..30.9 rows=1175 loops=1)
+                -> Nested loop inner join  (cost=1257 rows=1541) (actual time=7.66..22.2 rows=1190 loops=1)
+                    -> Nested loop inner join  (cost=718 rows=1541) (actual time=7.65..16.9 rows=1190 loops=1)
+                        -> Filter: (p.data_inizio between <cache>((curdate() - interval 1 month)) and <cache>(curdate()))  (cost=178 rows=1541) (actual time=7.61..9.32 rows=1190 loops=1)
+                            -> Table scan on p  (cost=178 rows=13868) (actual time=0.123..7.64 rows=14000 loops=1)
+                        -> Single-row index lookup on c using PRIMARY (id=p.copia_id)  (cost=0.25 rows=1) (actual time=0.00581..0.00588 rows=1 loops=1190)
+                    -> Single-row index lookup on t using PRIMARY (id=c.titolo_id)  (cost=0.25 rows=1) (actual time=0.00387..0.00396 rows=1 loops=1190)
+
+
+=== KPI 5 mancata presentazione, ultimo mese — CON (KPI 5 su un periodo breve: ultimo mese)
+SELECT COALESCE(SUM(stato = 'MANCATA_PRESENTAZIONE'), 0), COALESCE(SUM(stato = 'UTILIZZATA'), 0) FROM prenotazione WHERE stato IN ('UTILIZZATA', 'MANCATA_PRESENTAZIONE') AND inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+-> Aggregate: sum((prenotazione.stato = 'UTILIZZATA')), sum((prenotazione.stato = 'MANCATA_PRESENTAZIONE'))  (cost=1039 rows=1) (actual time=3.39..3.39 rows=1 loops=1)
+    -> Filter: ((prenotazione.stato in ('UTILIZZATA','MANCATA_PRESENTAZIONE')) and (prenotazione.inizio_fascia >= <cache>((curdate() - interval 1 month))) and (prenotazione.inizio_fascia < <cache>((curdate() + interval 1 day))))  (cost=695 rows=3442) (actual time=0.0474..2.42 rows=3442 loops=1)
+        -> Covering index range scan on prenotazione using ix_prenotazione_stato_fascia over (stato = 'UTILIZZATA' AND '2026-09-27 00:00:00' <= inizio_fascia < '2026-10-28 00:00:00') OR (stato = 'MANCATA_PRESENTAZIONE' AND '2026-09-27 00:00:00' <= inizio_fascia < '2026-10-28 00:00:00')  (cost=695 rows=3442) (actual time=0.0445..0.956 rows=3442 loops=1)
+
+
+=== KPI 5 mancata presentazione, ultimo mese — SENZA (indice tolto (DROP INDEX))
+SELECT COALESCE(SUM(stato = 'MANCATA_PRESENTAZIONE'), 0), COALESCE(SUM(stato = 'UTILIZZATA'), 0) FROM prenotazione WHERE stato IN ('UTILIZZATA', 'MANCATA_PRESENTAZIONE') AND inizio_fascia >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AND inizio_fascia < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+-> Aggregate: sum((prenotazione.stato = 'UTILIZZATA')), sum((prenotazione.stato = 'MANCATA_PRESENTAZIONE'))  (cost=1393 rows=1) (actual time=8.99..8.99 rows=1 loops=1)
+    -> Filter: ((prenotazione.stato in ('UTILIZZATA','MANCATA_PRESENTAZIONE')) and (prenotazione.inizio_fascia >= <cache>((curdate() - interval 1 month))) and (prenotazione.inizio_fascia < <cache>((curdate() + interval 1 day))))  (cost=1190 rows=2026) (actual time=0.101..7.82 rows=3442 loops=1)
+        -> Table scan on prenotazione  (cost=1190 rows=11658) (actual time=0.0961..3.14 rows=12000 loops=1)
+
+

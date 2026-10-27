@@ -1,0 +1,10 @@
+misura;ripetizioni;mediana_ms;p95_ms;nota
+hash BCrypt fattore 8;30;12,353;13,195;una chiamata alla libreria, un solo thread
+hash BCrypt fattore 10;30;47,798;51,051;una chiamata alla libreria, un solo thread
+hash BCrypt fattore 12;15;189,778;201,384;una chiamata alla libreria, un solo thread
+verifica BCrypt fattore 10;30;47,803;50,017;checkpw
+POST accesso corretto (200);40;62,543;65,349;BCrypt + ricerca dell'utente + emissione del token
+POST accesso con password errata (401);40;65,625;68,856;BCrypt + ricerca dell'utente, senza token
+POST accesso con email inesistente (401);40;64,140;66,382;se uguale al caso precedente c'e' un confronto fittizio contro l'enumerazione degli account
+GET sessione con token (200);40;4,740;5,742;nessun BCrypt: costo della sola richiesta autenticata
+differenza accesso - sessione;;57,804;;BCrypt + ricerca dell'utente + token (per differenza di mediane)

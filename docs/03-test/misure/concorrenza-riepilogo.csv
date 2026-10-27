@@ -1,0 +1,7 @@
+scenario;processi;giri;giri_con_un_solo_successo;successi_totali;rifiuti_attesi;altri_esiti;latenza_mediana_ms;latenza_p95_ms;latenza_max_ms;durata_mediana_giro_ms
+prestito della stessa copia;2;5;5;5;5;0;25,000;32,000;32,000;29,000
+prestito della stessa copia;8;5;5;5;35;0;38,500;49,000;55,000;45,000
+prestito della stessa copia;32;5;5;5;155;0;76,000;119,000;129,000;127,000
+prenotazione dello stesso posto;2;5;5;5;5;0;32,500;53,000;53,000;36,000
+prenotazione dello stesso posto;8;5;5;5;35;0;35,500;45,000;47,000;46,000
+prenotazione dello stesso posto;32;5;5;5;155;0;68,500;100,000;103,000;105,000

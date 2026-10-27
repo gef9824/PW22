@@ -1,0 +1,33 @@
+caso;variante;righe;ripetizioni;mediana_ms;p95_ms;come
+ricerca titolo per parole;con;20;20;1,376;6,915;con l'indice ft_titolo
+ricerca titolo per parole;senza;20;20;30,632;34,528;senza FULLTEXT: LIKE '%…%' (scansione dell'intera tabella)
+ricerca autore per cognome;con;20;20;1,709;6,027;con l'indice ft_autore
+ricerca autore per cognome;senza;20;20;8,671;10,968;senza FULLTEXT: LIKE '%…%' su cognome e nome (scansione di autore)
+ricerca autore, forma IN;con;20;20;1,291;1,416;forma con tabella derivata
+ricerca autore, forma IN;senza;20;20;1,352;6,464;stessi indici, forma IN invece della tabella derivata (confronto fra due piani, non fra indici)
+ricerca per ISBN;con;1;20;0,230;0,617;con l'indice uq_titolo_isbn
+ricerca per ISBN;senza;1;20;15,438;18,370;indice univoco tolto (DROP INDEX)
+titoli di un genere;con;20;20;1,057;3,923;con l'indice ix_titolo_genere
+titoli di un genere;senza;20;20;15,270;18,673;IGNORE INDEX (l'indice e' richiesto dalla chiave esterna: non si puo' togliere)
+disponibilita di un titolo;con;1;20;0,247;0,391;con l'indice ix_copia_titolo_ritirata + ix_prestito_copia_restituzione
+disponibilita di un titolo;senza;1;20;20,042;25,291;IGNORE INDEX su copia e prestito (indici richiesti da chiavi esterne)
+KPI 1 utenti attivi;con;1;20;27,451;28,669;con l'indice ix_prestito_inizio
+KPI 1 utenti attivi;senza;1;20;23,535;30,274;indice tolto (DROP INDEX)
+KPI 2 prestiti per mese;con;13;20;32,436;34,291;con l'indice ix_prestito_inizio
+KPI 2 prestiti per mese;senza;13;20;25,827;32,185;indice tolto (DROP INDEX)
+KPI 3 prestiti in ritardo;con;1;20;0,478;1,763;con l'indice ix_prestito_ritardo
+KPI 3 prestiti in ritardo;senza;1;20;2,815;7,957;indice tolto (DROP INDEX)
+KPI 4 occupazione;con;3;20;59,237;64,057;con l'indice ix_prenotazione_stato_fascia
+KPI 4 occupazione;senza;3;20;57,541;60,978;indice tolto (DROP INDEX)
+KPI 5 mancata presentazione;con;1;20;18,626;20,155;con l'indice ix_prenotazione_stato_fascia
+KPI 5 mancata presentazione;senza;1;20;18,914;21,739;indice tolto (DROP INDEX)
+KPI 6 titoli piu prestati;con;10;20;159,810;175,108;con l'indice ix_prestito_inizio
+KPI 6 titoli piu prestati;senza;10;20;159,691;174,292;indice tolto (DROP INDEX)
+KPI 7 nuove iscrizioni;con;13;20;0,921;4,373;con l'indice ix_tessera_prima_attivazione
+KPI 7 nuove iscrizioni;senza;13;20;0,990;1,084;indice tolto (DROP INDEX)
+KPI 2 prestiti per mese, ultimo mese;con;2;20;0,995;3,773;con l'indice ix_prestito_inizio
+KPI 2 prestiti per mese, ultimo mese;senza;2;20;6,887;10,504;indice tolto (DROP INDEX)
+KPI 6 titoli piu prestati, ultimo mese;con;10;20;7,974;13,813;con l'indice ix_prestito_inizio
+KPI 6 titoli piu prestati, ultimo mese;senza;10;20;14,788;23,984;indice tolto (DROP INDEX)
+KPI 5 mancata presentazione, ultimo mese;con;1;20;2,598;6,596;con l'indice ix_prenotazione_stato_fascia
+KPI 5 mancata presentazione, ultimo mese;senza;1;20;15,855;22,384;indice tolto (DROP INDEX)

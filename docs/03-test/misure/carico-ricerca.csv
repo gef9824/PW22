@@ -1,0 +1,8 @@
+carico;client;richieste;richieste_al_secondo;mediana_ms;p95_ms
+/api/v1/titoli?q=giardino%20mare;1;1400;139,705;6,911;10,771
+/api/v1/titoli?q=giardino%20mare;2;2819;281,718;6,874;9,860
+/api/v1/titoli?q=giardino%20mare;5;6898;689,126;6,891;9,626
+/api/v1/titoli?q=giardino%20mare;10;12016;1200,634;7,848;11,727
+/api/v1/titoli?q=giardino%20mare;20;12644;1262,540;15,061;21,422
+/api/v1/titoli?q=giardino%20mare;40;9361;931,119;39,649;65,210
+/api/v1/titoli?q=giardino%20mare;80;11557;1148,153;68,292;77,435

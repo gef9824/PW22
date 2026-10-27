@@ -1,0 +1,15 @@
+tabella;righe_stimate;dati_kb;indici_kb;totale_kb
+prestito;13868;1552;2736;4288
+titolo;18153;2576;1088;3664
+copia;25216;1552;2080;3632
+prenotazione;11658;1552;1136;2688
+utente;3522;1552;608;2160
+titolo_autore;22308;1552;528;2080
+autore;7099;368;432;800
+tessera;3500;192;160;352
+utente_ruolo;3503;112;80;192
+genere;20;16;16;32
+risorsa;61;16;16;32
+ruolo;4;16;16;32
+spazio;3;16;16;32
+TOTALE;;11072;8912;19984

@@ -1,0 +1,641 @@
+caso;variante;ripetizione;microsecondi
+ricerca titolo per parole;con;1;1290
+ricerca titolo per parole;con;2;8725
+ricerca titolo per parole;con;3;1459
+ricerca titolo per parole;con;4;5014
+ricerca titolo per parole;con;5;1875
+ricerca titolo per parole;con;6;1104
+ricerca titolo per parole;con;7;3799
+ricerca titolo per parole;con;8;1096
+ricerca titolo per parole;con;9;1187
+ricerca titolo per parole;con;10;6915
+ricerca titolo per parole;con;11;1134
+ricerca titolo per parole;con;12;3210
+ricerca titolo per parole;con;13;1132
+ricerca titolo per parole;con;14;1286
+ricerca titolo per parole;con;15;5668
+ricerca titolo per parole;con;16;1206
+ricerca titolo per parole;con;17;6183
+ricerca titolo per parole;con;18;1276
+ricerca titolo per parole;con;19;4673
+ricerca titolo per parole;con;20;1292
+ricerca titolo per parole;senza;1;30735
+ricerca titolo per parole;senza;2;49446
+ricerca titolo per parole;senza;3;27940
+ricerca titolo per parole;senza;4;31221
+ricerca titolo per parole;senza;5;23745
+ricerca titolo per parole;senza;6;28217
+ricerca titolo per parole;senza;7;32720
+ricerca titolo per parole;senza;8;31120
+ricerca titolo per parole;senza;9;34528
+ricerca titolo per parole;senza;10;28960
+ricerca titolo per parole;senza;11;31037
+ricerca titolo per parole;senza;12;32897
+ricerca titolo per parole;senza;13;31079
+ricerca titolo per parole;senza;14;31359
+ricerca titolo per parole;senza;15;26217
+ricerca titolo per parole;senza;16;28329
+ricerca titolo per parole;senza;17;26648
+ricerca titolo per parole;senza;18;27590
+ricerca titolo per parole;senza;19;30529
+ricerca titolo per parole;senza;20;23108
+ricerca autore per cognome;con;1;1587
+ricerca autore per cognome;con;2;1717
+ricerca autore per cognome;con;3;1851
+ricerca autore per cognome;con;4;6881
+ricerca autore per cognome;con;5;1510
+ricerca autore per cognome;con;6;1309
+ricerca autore per cognome;con;7;1265
+ricerca autore per cognome;con;8;5843
+ricerca autore per cognome;con;9;5739
+ricerca autore per cognome;con;10;1211
+ricerca autore per cognome;con;11;5293
+ricerca autore per cognome;con;12;1486
+ricerca autore per cognome;con;13;5709
+ricerca autore per cognome;con;14;1295
+ricerca autore per cognome;con;15;1357
+ricerca autore per cognome;con;16;6027
+ricerca autore per cognome;con;17;5994
+ricerca autore per cognome;con;18;5998
+ricerca autore per cognome;con;19;1340
+ricerca autore per cognome;con;20;1700
+ricerca autore per cognome;senza;1;9131
+ricerca autore per cognome;senza;2;10968
+ricerca autore per cognome;senza;3;8859
+ricerca autore per cognome;senza;4;8714
+ricerca autore per cognome;senza;5;9817
+ricerca autore per cognome;senza;6;10389
+ricerca autore per cognome;senza;7;8665
+ricerca autore per cognome;senza;8;8073
+ricerca autore per cognome;senza;9;7943
+ricerca autore per cognome;senza;10;8676
+ricerca autore per cognome;senza;11;13719
+ricerca autore per cognome;senza;12;8372
+ricerca autore per cognome;senza;13;9782
+ricerca autore per cognome;senza;14;8022
+ricerca autore per cognome;senza;15;5996
+ricerca autore per cognome;senza;16;8564
+ricerca autore per cognome;senza;17;8526
+ricerca autore per cognome;senza;18;8281
+ricerca autore per cognome;senza;19;8717
+ricerca autore per cognome;senza;20;8347
+ricerca autore, forma IN;con;1;1298
+ricerca autore, forma IN;con;2;1409
+ricerca autore, forma IN;con;3;1188
+ricerca autore, forma IN;con;4;1416
+ricerca autore, forma IN;con;5;1239
+ricerca autore, forma IN;con;6;1496
+ricerca autore, forma IN;con;7;1221
+ricerca autore, forma IN;con;8;1352
+ricerca autore, forma IN;con;9;1205
+ricerca autore, forma IN;con;10;1353
+ricerca autore, forma IN;con;11;1177
+ricerca autore, forma IN;con;12;1380
+ricerca autore, forma IN;con;13;1215
+ricerca autore, forma IN;con;14;1331
+ricerca autore, forma IN;con;15;1194
+ricerca autore, forma IN;con;16;1347
+ricerca autore, forma IN;con;17;1173
+ricerca autore, forma IN;con;18;1283
+ricerca autore, forma IN;con;19;1181
+ricerca autore, forma IN;con;20;1344
+ricerca autore, forma IN;senza;1;1412
+ricerca autore, forma IN;senza;2;6344
+ricerca autore, forma IN;senza;3;6557
+ricerca autore, forma IN;senza;4;1668
+ricerca autore, forma IN;senza;5;1224
+ricerca autore, forma IN;senza;6;3023
+ricerca autore, forma IN;senza;7;1627
+ricerca autore, forma IN;senza;8;1393
+ricerca autore, forma IN;senza;9;1197
+ricerca autore, forma IN;senza;10;6464
+ricerca autore, forma IN;senza;11;1376
+ricerca autore, forma IN;senza;12;1271
+ricerca autore, forma IN;senza;13;1304
+ricerca autore, forma IN;senza;14;1297
+ricerca autore, forma IN;senza;15;1327
+ricerca autore, forma IN;senza;16;1214
+ricerca autore, forma IN;senza;17;1307
+ricerca autore, forma IN;senza;18;1186
+ricerca autore, forma IN;senza;19;1392
+ricerca autore, forma IN;senza;20;1181
+ricerca per ISBN;con;1;424
+ricerca per ISBN;con;2;153
+ricerca per ISBN;con;3;139
+ricerca per ISBN;con;4;133
+ricerca per ISBN;con;5;133
+ricerca per ISBN;con;6;306
+ricerca per ISBN;con;7;545
+ricerca per ISBN;con;8;134
+ricerca per ISBN;con;9;134
+ricerca per ISBN;con;10;136
+ricerca per ISBN;con;11;132
+ricerca per ISBN;con;12;130
+ricerca per ISBN;con;13;132
+ricerca per ISBN;con;14;628
+ricerca per ISBN;con;15;592
+ricerca per ISBN;con;16;397
+ricerca per ISBN;con;17;403
+ricerca per ISBN;con;18;514
+ricerca per ISBN;con;19;617
+ricerca per ISBN;con;20;480
+ricerca per ISBN;senza;1;9944
+ricerca per ISBN;senza;2;16908
+ricerca per ISBN;senza;3;15455
+ricerca per ISBN;senza;4;9685
+ricerca per ISBN;senza;5;10366
+ricerca per ISBN;senza;6;15900
+ricerca per ISBN;senza;7;19336
+ricerca per ISBN;senza;8;17242
+ricerca per ISBN;senza;9;15941
+ricerca per ISBN;senza;10;13950
+ricerca per ISBN;senza;11;15928
+ricerca per ISBN;senza;12;17114
+ricerca per ISBN;senza;13;18370
+ricerca per ISBN;senza;14;15064
+ricerca per ISBN;senza;15;15421
+ricerca per ISBN;senza;16;14959
+ricerca per ISBN;senza;17;15021
+ricerca per ISBN;senza;18;14453
+ricerca per ISBN;senza;19;14469
+ricerca per ISBN;senza;20;16171
+titoli di un genere;con;1;896
+titoli di un genere;con;2;4081
+titoli di un genere;con;3;1036
+titoli di un genere;con;4;3910
+titoli di un genere;con;5;3923
+titoli di un genere;con;6;1006
+titoli di un genere;con;7;1059
+titoli di un genere;con;8;3716
+titoli di un genere;con;9;920
+titoli di un genere;con;10;1055
+titoli di un genere;con;11;3562
+titoli di un genere;con;12;1095
+titoli di un genere;con;13;2416
+titoli di un genere;con;14;1300
+titoli di un genere;con;15;955
+titoli di un genere;con;16;1072
+titoli di un genere;con;17;948
+titoli di un genere;con;18;1034
+titoli di un genere;con;19;887
+titoli di un genere;con;20;1021
+titoli di un genere;senza;1;13060
+titoli di un genere;senza;2;15006
+titoli di un genere;senza;3;15705
+titoli di un genere;senza;4;13017
+titoli di un genere;senza;5;16420
+titoli di un genere;senza;6;15258
+titoli di un genere;senza;7;17106
+titoli di un genere;senza;8;18673
+titoli di un genere;senza;9;16286
+titoli di un genere;senza;10;14138
+titoli di un genere;senza;11;15237
+titoli di un genere;senza;12;15281
+titoli di un genere;senza;13;15736
+titoli di un genere;senza;14;15717
+titoli di un genere;senza;15;16130
+titoli di un genere;senza;16;23779
+titoli di un genere;senza;17;13677
+titoli di un genere;senza;18;14328
+titoli di un genere;senza;19;14895
+titoli di un genere;senza;20;14501
+disponibilita di un titolo;con;1;288
+disponibilita di un titolo;con;2;227
+disponibilita di un titolo;con;3;227
+disponibilita di un titolo;con;4;312
+disponibilita di un titolo;con;5;221
+disponibilita di un titolo;con;6;238
+disponibilita di un titolo;con;7;216
+disponibilita di un titolo;con;8;243
+disponibilita di un titolo;con;9;230
+disponibilita di un titolo;con;10;391
+disponibilita di un titolo;con;11;985
+disponibilita di un titolo;con;12;260
+disponibilita di un titolo;con;13;250
+disponibilita di un titolo;con;14;293
+disponibilita di un titolo;con;15;253
+disponibilita di un titolo;con;16;241
+disponibilita di un titolo;con;17;212
+disponibilita di un titolo;con;18;212
+disponibilita di un titolo;con;19;328
+disponibilita di un titolo;con;20;298
+disponibilita di un titolo;senza;1;16981
+disponibilita di un titolo;senza;2;16757
+disponibilita di un titolo;senza;3;16612
+disponibilita di un titolo;senza;4;14774
+disponibilita di un titolo;senza;5;17295
+disponibilita di un titolo;senza;6;21367
+disponibilita di un titolo;senza;7;16754
+disponibilita di un titolo;senza;8;25291
+disponibilita di un titolo;senza;9;19713
+disponibilita di un titolo;senza;10;20783
+disponibilita di un titolo;senza;11;24856
+disponibilita di un titolo;senza;12;24365
+disponibilita di un titolo;senza;13;24145
+disponibilita di un titolo;senza;14;27441
+disponibilita di un titolo;senza;15;19426
+disponibilita di un titolo;senza;16;19885
+disponibilita di un titolo;senza;17;16772
+disponibilita di un titolo;senza;18;21224
+disponibilita di un titolo;senza;19;20199
+disponibilita di un titolo;senza;20;22248
+KPI 1 utenti attivi;con;1;28288
+KPI 1 utenti attivi;con;2;28557
+KPI 1 utenti attivi;con;3;24836
+KPI 1 utenti attivi;con;4;22047
+KPI 1 utenti attivi;con;5;28669
+KPI 1 utenti attivi;con;6;27171
+KPI 1 utenti attivi;con;7;26914
+KPI 1 utenti attivi;con;8;27436
+KPI 1 utenti attivi;con;9;26530
+KPI 1 utenti attivi;con;10;27465
+KPI 1 utenti attivi;con;11;26604
+KPI 1 utenti attivi;con;12;28363
+KPI 1 utenti attivi;con;13;28887
+KPI 1 utenti attivi;con;14;28592
+KPI 1 utenti attivi;con;15;26791
+KPI 1 utenti attivi;con;16;27809
+KPI 1 utenti attivi;con;17;28032
+KPI 1 utenti attivi;con;18;28557
+KPI 1 utenti attivi;con;19;22637
+KPI 1 utenti attivi;con;20;23440
+KPI 1 utenti attivi;senza;1;22956
+KPI 1 utenti attivi;senza;2;22146
+KPI 1 utenti attivi;senza;3;26550
+KPI 1 utenti attivi;senza;4;21161
+KPI 1 utenti attivi;senza;5;13306
+KPI 1 utenti attivi;senza;6;17451
+KPI 1 utenti attivi;senza;7;39302
+KPI 1 utenti attivi;senza;8;30274
+KPI 1 utenti attivi;senza;9;21665
+KPI 1 utenti attivi;senza;10;23898
+KPI 1 utenti attivi;senza;11;23537
+KPI 1 utenti attivi;senza;12;24393
+KPI 1 utenti attivi;senza;13;23532
+KPI 1 utenti attivi;senza;14;27131
+KPI 1 utenti attivi;senza;15;24805
+KPI 1 utenti attivi;senza;16;23556
+KPI 1 utenti attivi;senza;17;22582
+KPI 1 utenti attivi;senza;18;22062
+KPI 1 utenti attivi;senza;19;23850
+KPI 1 utenti attivi;senza;20;22699
+KPI 2 prestiti per mese;con;1;33293
+KPI 2 prestiti per mese;con;2;30726
+KPI 2 prestiti per mese;con;3;31808
+KPI 2 prestiti per mese;con;4;31699
+KPI 2 prestiti per mese;con;5;29404
+KPI 2 prestiti per mese;con;6;34291
+KPI 2 prestiti per mese;con;7;31402
+KPI 2 prestiti per mese;con;8;33310
+KPI 2 prestiti per mese;con;9;33762
+KPI 2 prestiti per mese;con;10;25364
+KPI 2 prestiti per mese;con;11;33866
+KPI 2 prestiti per mese;con;12;32206
+KPI 2 prestiti per mese;con;13;32666
+KPI 2 prestiti per mese;con;14;33717
+KPI 2 prestiti per mese;con;15;30543
+KPI 2 prestiti per mese;con;16;30177
+KPI 2 prestiti per mese;con;17;33272
+KPI 2 prestiti per mese;con;18;33642
+KPI 2 prestiti per mese;con;19;27134
+KPI 2 prestiti per mese;con;20;34844
+KPI 2 prestiti per mese;senza;1;20038
+KPI 2 prestiti per mese;senza;2;27073
+KPI 2 prestiti per mese;senza;3;24006
+KPI 2 prestiti per mese;senza;4;26993
+KPI 2 prestiti per mese;senza;5;30303
+KPI 2 prestiti per mese;senza;6;34014
+KPI 2 prestiti per mese;senza;7;29067
+KPI 2 prestiti per mese;senza;8;32185
+KPI 2 prestiti per mese;senza;9;31425
+KPI 2 prestiti per mese;senza;10;32154
+KPI 2 prestiti per mese;senza;11;26027
+KPI 2 prestiti per mese;senza;12;23995
+KPI 2 prestiti per mese;senza;13;23181
+KPI 2 prestiti per mese;senza;14;22456
+KPI 2 prestiti per mese;senza;15;21993
+KPI 2 prestiti per mese;senza;16;21922
+KPI 2 prestiti per mese;senza;17;22155
+KPI 2 prestiti per mese;senza;18;29937
+KPI 2 prestiti per mese;senza;19;22977
+KPI 2 prestiti per mese;senza;20;25627
+KPI 3 prestiti in ritardo;con;1;2410
+KPI 3 prestiti in ritardo;con;2;497
+KPI 3 prestiti in ritardo;con;3;447
+KPI 3 prestiti in ritardo;con;4;408
+KPI 3 prestiti in ritardo;con;5;1763
+KPI 3 prestiti in ritardo;con;6;624
+KPI 3 prestiti in ritardo;con;7;1733
+KPI 3 prestiti in ritardo;con;8;454
+KPI 3 prestiti in ritardo;con;9;438
+KPI 3 prestiti in ritardo;con;10;428
+KPI 3 prestiti in ritardo;con;11;592
+KPI 3 prestiti in ritardo;con;12;459
+KPI 3 prestiti in ritardo;con;13;451
+KPI 3 prestiti in ritardo;con;14;424
+KPI 3 prestiti in ritardo;con;15;1375
+KPI 3 prestiti in ritardo;con;16;629
+KPI 3 prestiti in ritardo;con;17;429
+KPI 3 prestiti in ritardo;con;18;681
+KPI 3 prestiti in ritardo;con;19;1654
+KPI 3 prestiti in ritardo;con;20;450
+KPI 3 prestiti in ritardo;senza;1;5411
+KPI 3 prestiti in ritardo;senza;2;5036
+KPI 3 prestiti in ritardo;senza;3;2466
+KPI 3 prestiti in ritardo;senza;4;2022
+KPI 3 prestiti in ritardo;senza;5;3738
+KPI 3 prestiti in ritardo;senza;6;2858
+KPI 3 prestiti in ritardo;senza;7;2800
+KPI 3 prestiti in ritardo;senza;8;2816
+KPI 3 prestiti in ritardo;senza;9;2711
+KPI 3 prestiti in ritardo;senza;10;2631
+KPI 3 prestiti in ritardo;senza;11;2886
+KPI 3 prestiti in ritardo;senza;12;2814
+KPI 3 prestiti in ritardo;senza;13;2516
+KPI 3 prestiti in ritardo;senza;14;1892
+KPI 3 prestiti in ritardo;senza;15;1993
+KPI 3 prestiti in ritardo;senza;16;9208
+KPI 3 prestiti in ritardo;senza;17;5870
+KPI 3 prestiti in ritardo;senza;18;1969
+KPI 3 prestiti in ritardo;senza;19;7957
+KPI 3 prestiti in ritardo;senza;20;7450
+KPI 4 occupazione;con;1;58427
+KPI 4 occupazione;con;2;58922
+KPI 4 occupazione;con;3;58174
+KPI 4 occupazione;con;4;60074
+KPI 4 occupazione;con;5;60563
+KPI 4 occupazione;con;6;59391
+KPI 4 occupazione;con;7;62648
+KPI 4 occupazione;con;8;60721
+KPI 4 occupazione;con;9;50328
+KPI 4 occupazione;con;10;65432
+KPI 4 occupazione;con;11;52099
+KPI 4 occupazione;con;12;64057
+KPI 4 occupazione;con;13;55660
+KPI 4 occupazione;con;14;58077
+KPI 4 occupazione;con;15;52057
+KPI 4 occupazione;con;16;59201
+KPI 4 occupazione;con;17;58710
+KPI 4 occupazione;con;18;62975
+KPI 4 occupazione;con;19;60134
+KPI 4 occupazione;con;20;59272
+KPI 4 occupazione;senza;1;38219
+KPI 4 occupazione;senza;2;55782
+KPI 4 occupazione;senza;3;54883
+KPI 4 occupazione;senza;4;59942
+KPI 4 occupazione;senza;5;56073
+KPI 4 occupazione;senza;6;57124
+KPI 4 occupazione;senza;7;59819
+KPI 4 occupazione;senza;8;57369
+KPI 4 occupazione;senza;9;57713
+KPI 4 occupazione;senza;10;56643
+KPI 4 occupazione;senza;11;58512
+KPI 4 occupazione;senza;12;60978
+KPI 4 occupazione;senza;13;52537
+KPI 4 occupazione;senza;14;54875
+KPI 4 occupazione;senza;15;60707
+KPI 4 occupazione;senza;16;58120
+KPI 4 occupazione;senza;17;58091
+KPI 4 occupazione;senza;18;68548
+KPI 4 occupazione;senza;19;56752
+KPI 4 occupazione;senza;20;57915
+KPI 5 mancata presentazione;con;1;20155
+KPI 5 mancata presentazione;con;2;19934
+KPI 5 mancata presentazione;con;3;19751
+KPI 5 mancata presentazione;con;4;20251
+KPI 5 mancata presentazione;con;5;19100
+KPI 5 mancata presentazione;con;6;18518
+KPI 5 mancata presentazione;con;7;18673
+KPI 5 mancata presentazione;con;8;18665
+KPI 5 mancata presentazione;con;9;18593
+KPI 5 mancata presentazione;con;10;18496
+KPI 5 mancata presentazione;con;11;18240
+KPI 5 mancata presentazione;con;12;18521
+KPI 5 mancata presentazione;con;13;18622
+KPI 5 mancata presentazione;con;14;19198
+KPI 5 mancata presentazione;con;15;13822
+KPI 5 mancata presentazione;con;16;17508
+KPI 5 mancata presentazione;con;17;17915
+KPI 5 mancata presentazione;con;18;19103
+KPI 5 mancata presentazione;con;19;18630
+KPI 5 mancata presentazione;con;20;17761
+KPI 5 mancata presentazione;senza;1;18651
+KPI 5 mancata presentazione;senza;2;22980
+KPI 5 mancata presentazione;senza;3;18908
+KPI 5 mancata presentazione;senza;4;12754
+KPI 5 mancata presentazione;senza;5;15208
+KPI 5 mancata presentazione;senza;6;13888
+KPI 5 mancata presentazione;senza;7;14065
+KPI 5 mancata presentazione;senza;8;8798
+KPI 5 mancata presentazione;senza;9;20555
+KPI 5 mancata presentazione;senza;10;19532
+KPI 5 mancata presentazione;senza;11;19698
+KPI 5 mancata presentazione;senza;12;19561
+KPI 5 mancata presentazione;senza;13;17356
+KPI 5 mancata presentazione;senza;14;18878
+KPI 5 mancata presentazione;senza;15;20714
+KPI 5 mancata presentazione;senza;16;21000
+KPI 5 mancata presentazione;senza;17;19418
+KPI 5 mancata presentazione;senza;18;18920
+KPI 5 mancata presentazione;senza;19;21739
+KPI 5 mancata presentazione;senza;20;15734
+KPI 6 titoli piu prestati;con;1;164850
+KPI 6 titoli piu prestati;con;2;167366
+KPI 6 titoli piu prestati;con;3;151531
+KPI 6 titoli piu prestati;con;4;165708
+KPI 6 titoli piu prestati;con;5;155046
+KPI 6 titoli piu prestati;con;6;142221
+KPI 6 titoli piu prestati;con;7;175108
+KPI 6 titoli piu prestati;con;8;151446
+KPI 6 titoli piu prestati;con;9;158688
+KPI 6 titoli piu prestati;con;10;153123
+KPI 6 titoli piu prestati;con;11;162626
+KPI 6 titoli piu prestati;con;12;166685
+KPI 6 titoli piu prestati;con;13;165772
+KPI 6 titoli piu prestati;con;14;153570
+KPI 6 titoli piu prestati;con;15;154632
+KPI 6 titoli piu prestati;con;16;153121
+KPI 6 titoli piu prestati;con;17;160931
+KPI 6 titoli piu prestati;con;18;165844
+KPI 6 titoli piu prestati;con;19;151036
+KPI 6 titoli piu prestati;con;20;178283
+KPI 6 titoli piu prestati;senza;1;164963
+KPI 6 titoli piu prestati;senza;2;162526
+KPI 6 titoli piu prestati;senza;3;144903
+KPI 6 titoli piu prestati;senza;4;174292
+KPI 6 titoli piu prestati;senza;5;153130
+KPI 6 titoli piu prestati;senza;6;160317
+KPI 6 titoli piu prestati;senza;7;156207
+KPI 6 titoli piu prestati;senza;8;170220
+KPI 6 titoli piu prestati;senza;9;157659
+KPI 6 titoli piu prestati;senza;10;150503
+KPI 6 titoli piu prestati;senza;11;157660
+KPI 6 titoli piu prestati;senza;12;159065
+KPI 6 titoli piu prestati;senza;13;154651
+KPI 6 titoli piu prestati;senza;14;156615
+KPI 6 titoli piu prestati;senza;15;161040
+KPI 6 titoli piu prestati;senza;16;162360
+KPI 6 titoli piu prestati;senza;17;172924
+KPI 6 titoli piu prestati;senza;18;176860
+KPI 6 titoli piu prestati;senza;19;172439
+KPI 6 titoli piu prestati;senza;20;155604
+KPI 7 nuove iscrizioni;con;1;869
+KPI 7 nuove iscrizioni;con;2;4497
+KPI 7 nuove iscrizioni;con;3;892
+KPI 7 nuove iscrizioni;con;4;3949
+KPI 7 nuove iscrizioni;con;5;4007
+KPI 7 nuove iscrizioni;con;6;890
+KPI 7 nuove iscrizioni;con;7;4373
+KPI 7 nuove iscrizioni;con;8;1122
+KPI 7 nuove iscrizioni;con;9;1143
+KPI 7 nuove iscrizioni;con;10;840
+KPI 7 nuove iscrizioni;con;11;923
+KPI 7 nuove iscrizioni;con;12;776
+KPI 7 nuove iscrizioni;con;13;921
+KPI 7 nuove iscrizioni;con;14;752
+KPI 7 nuove iscrizioni;con;15;932
+KPI 7 nuove iscrizioni;con;16;774
+KPI 7 nuove iscrizioni;con;17;920
+KPI 7 nuove iscrizioni;con;18;774
+KPI 7 nuove iscrizioni;con;19;927
+KPI 7 nuove iscrizioni;con;20;888
+KPI 7 nuove iscrizioni;senza;1;994
+KPI 7 nuove iscrizioni;senza;2;986
+KPI 7 nuove iscrizioni;senza;3;987
+KPI 7 nuove iscrizioni;senza;4;983
+KPI 7 nuove iscrizioni;senza;5;987
+KPI 7 nuove iscrizioni;senza;6;1019
+KPI 7 nuove iscrizioni;senza;7;995
+KPI 7 nuove iscrizioni;senza;8;1038
+KPI 7 nuove iscrizioni;senza;9;1003
+KPI 7 nuove iscrizioni;senza;10;1084
+KPI 7 nuove iscrizioni;senza;11;998
+KPI 7 nuove iscrizioni;senza;12;989
+KPI 7 nuove iscrizioni;senza;13;1002
+KPI 7 nuove iscrizioni;senza;14;991
+KPI 7 nuove iscrizioni;senza;15;983
+KPI 7 nuove iscrizioni;senza;16;981
+KPI 7 nuove iscrizioni;senza;17;979
+KPI 7 nuove iscrizioni;senza;18;942
+KPI 7 nuove iscrizioni;senza;19;986
+KPI 7 nuove iscrizioni;senza;20;1873
+KPI 2 prestiti per mese, ultimo mese;con;1;1224
+KPI 2 prestiti per mese, ultimo mese;con;2;769
+KPI 2 prestiti per mese, ultimo mese;con;3;980
+KPI 2 prestiti per mese, ultimo mese;con;4;833
+KPI 2 prestiti per mese, ultimo mese;con;5;911
+KPI 2 prestiti per mese, ultimo mese;con;6;3736
+KPI 2 prestiti per mese, ultimo mese;con;7;1074
+KPI 2 prestiti per mese, ultimo mese;con;8;1010
+KPI 2 prestiti per mese, ultimo mese;con;9;876
+KPI 2 prestiti per mese, ultimo mese;con;10;3878
+KPI 2 prestiti per mese, ultimo mese;con;11;911
+KPI 2 prestiti per mese, ultimo mese;con;12;3605
+KPI 2 prestiti per mese, ultimo mese;con;13;866
+KPI 2 prestiti per mese, ultimo mese;con;14;897
+KPI 2 prestiti per mese, ultimo mese;con;15;3496
+KPI 2 prestiti per mese, ultimo mese;con;16;3392
+KPI 2 prestiti per mese, ultimo mese;con;17;784
+KPI 2 prestiti per mese, ultimo mese;con;18;854
+KPI 2 prestiti per mese, ultimo mese;con;19;3773
+KPI 2 prestiti per mese, ultimo mese;con;20;2512
+KPI 2 prestiti per mese, ultimo mese;senza;1;9882
+KPI 2 prestiti per mese, ultimo mese;senza;2;7040
+KPI 2 prestiti per mese, ultimo mese;senza;3;6860
+KPI 2 prestiti per mese, ultimo mese;senza;4;7615
+KPI 2 prestiti per mese, ultimo mese;senza;5;4016
+KPI 2 prestiti per mese, ultimo mese;senza;6;7726
+KPI 2 prestiti per mese, ultimo mese;senza;7;9671
+KPI 2 prestiti per mese, ultimo mese;senza;8;4778
+KPI 2 prestiti per mese, ultimo mese;senza;9;5015
+KPI 2 prestiti per mese, ultimo mese;senza;10;10504
+KPI 2 prestiti per mese, ultimo mese;senza;11;17395
+KPI 2 prestiti per mese, ultimo mese;senza;12;4915
+KPI 2 prestiti per mese, ultimo mese;senza;13;10396
+KPI 2 prestiti per mese, ultimo mese;senza;14;4916
+KPI 2 prestiti per mese, ultimo mese;senza;15;5059
+KPI 2 prestiti per mese, ultimo mese;senza;16;4918
+KPI 2 prestiti per mese, ultimo mese;senza;17;5388
+KPI 2 prestiti per mese, ultimo mese;senza;18;5791
+KPI 2 prestiti per mese, ultimo mese;senza;19;6913
+KPI 2 prestiti per mese, ultimo mese;senza;20;7843
+KPI 6 titoli piu prestati, ultimo mese;con;1;13804
+KPI 6 titoli piu prestati, ultimo mese;con;2;12714
+KPI 6 titoli piu prestati, ultimo mese;con;3;12719
+KPI 6 titoli piu prestati, ultimo mese;con;4;12455
+KPI 6 titoli piu prestati, ultimo mese;con;5;13813
+KPI 6 titoli piu prestati, ultimo mese;con;6;7469
+KPI 6 titoli piu prestati, ultimo mese;con;7;15905
+KPI 6 titoli piu prestati, ultimo mese;con;8;10581
+KPI 6 titoli piu prestati, ultimo mese;con;9;7477
+KPI 6 titoli piu prestati, ultimo mese;con;10;6408
+KPI 6 titoli piu prestati, ultimo mese;con;11;8197
+KPI 6 titoli piu prestati, ultimo mese;con;12;5356
+KPI 6 titoli piu prestati, ultimo mese;con;13;2561
+KPI 6 titoli piu prestati, ultimo mese;con;14;7751
+KPI 6 titoli piu prestati, ultimo mese;con;15;5490
+KPI 6 titoli piu prestati, ultimo mese;con;16;6274
+KPI 6 titoli piu prestati, ultimo mese;con;17;7601
+KPI 6 titoli piu prestati, ultimo mese;con;18;7559
+KPI 6 titoli piu prestati, ultimo mese;con;19;8590
+KPI 6 titoli piu prestati, ultimo mese;con;20;11278
+KPI 6 titoli piu prestati, ultimo mese;senza;1;12158
+KPI 6 titoli piu prestati, ultimo mese;senza;2;11907
+KPI 6 titoli piu prestati, ultimo mese;senza;3;12128
+KPI 6 titoli piu prestati, ultimo mese;senza;4;11530
+KPI 6 titoli piu prestati, ultimo mese;senza;5;14825
+KPI 6 titoli piu prestati, ultimo mese;senza;6;14751
+KPI 6 titoli piu prestati, ultimo mese;senza;7;21291
+KPI 6 titoli piu prestati, ultimo mese;senza;8;22692
+KPI 6 titoli piu prestati, ultimo mese;senza;9;23984
+KPI 6 titoli piu prestati, ultimo mese;senza;10;26376
+KPI 6 titoli piu prestati, ultimo mese;senza;11;23276
+KPI 6 titoli piu prestati, ultimo mese;senza;12;22165
+KPI 6 titoli piu prestati, ultimo mese;senza;13;21750
+KPI 6 titoli piu prestati, ultimo mese;senza;14;16769
+KPI 6 titoli piu prestati, ultimo mese;senza;15;13189
+KPI 6 titoli piu prestati, ultimo mese;senza;16;12111
+KPI 6 titoli piu prestati, ultimo mese;senza;17;11240
+KPI 6 titoli piu prestati, ultimo mese;senza;18;9867
+KPI 6 titoli piu prestati, ultimo mese;senza;19;14747
+KPI 6 titoli piu prestati, ultimo mese;senza;20;20061
+KPI 5 mancata presentazione, ultimo mese;con;1;2705
+KPI 5 mancata presentazione, ultimo mese;con;2;3025
+KPI 5 mancata presentazione, ultimo mese;con;3;2139
+KPI 5 mancata presentazione, ultimo mese;con;4;2658
+KPI 5 mancata presentazione, ultimo mese;con;5;2749
+KPI 5 mancata presentazione, ultimo mese;con;6;2542
+KPI 5 mancata presentazione, ultimo mese;con;7;2133
+KPI 5 mancata presentazione, ultimo mese;con;8;2071
+KPI 5 mancata presentazione, ultimo mese;con;9;2358
+KPI 5 mancata presentazione, ultimo mese;con;10;2852
+KPI 5 mancata presentazione, ultimo mese;con;11;2581
+KPI 5 mancata presentazione, ultimo mese;con;12;2872
+KPI 5 mancata presentazione, ultimo mese;con;13;2278
+KPI 5 mancata presentazione, ultimo mese;con;14;2140
+KPI 5 mancata presentazione, ultimo mese;con;15;2673
+KPI 5 mancata presentazione, ultimo mese;con;16;2040
+KPI 5 mancata presentazione, ultimo mese;con;17;2615
+KPI 5 mancata presentazione, ultimo mese;con;18;6596
+KPI 5 mancata presentazione, ultimo mese;con;19;8000
+KPI 5 mancata presentazione, ultimo mese;con;20;2232
+KPI 5 mancata presentazione, ultimo mese;senza;1;15388
+KPI 5 mancata presentazione, ultimo mese;senza;2;16131
+KPI 5 mancata presentazione, ultimo mese;senza;3;19091
+KPI 5 mancata presentazione, ultimo mese;senza;4;16102
+KPI 5 mancata presentazione, ultimo mese;senza;5;22384
+KPI 5 mancata presentazione, ultimo mese;senza;6;14995
+KPI 5 mancata presentazione, ultimo mese;senza;7;15845
+KPI 5 mancata presentazione, ultimo mese;senza;8;17850
+KPI 5 mancata presentazione, ultimo mese;senza;9;17873
+KPI 5 mancata presentazione, ultimo mese;senza;10;15865
+KPI 5 mancata presentazione, ultimo mese;senza;11;16016
+KPI 5 mancata presentazione, ultimo mese;senza;12;13046
+KPI 5 mancata presentazione, ultimo mese;senza;13;25170
+KPI 5 mancata presentazione, ultimo mese;senza;14;18827
+KPI 5 mancata presentazione, ultimo mese;senza;15;13231
+KPI 5 mancata presentazione, ultimo mese;senza;16;12873
+KPI 5 mancata presentazione, ultimo mese;senza;17;11412
+KPI 5 mancata presentazione, ultimo mese;senza;18;10678
+KPI 5 mancata presentazione, ultimo mese;senza;19;8790
+KPI 5 mancata presentazione, ultimo mese;senza;20;10467

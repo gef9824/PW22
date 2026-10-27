@@ -1,0 +1,9 @@
+richiesta;ripetizioni;mediana_ms;p95_ms;byte_risposta;nota
+GET /api/v1/autenticazione/sessione senza accesso (401, nessun database);200;0,307;0,502;151;percorso minimo: filtri, sicurezza, JSON d'errore
+GET /api/v1/generi (elenco leggero);200;1,272;1,856;538;una lettura semplice
+GET /api/v1/spazi (spazi e risorse);200;2,159;4,047;3360;61 risorse
+GET /api/v1/titoli?q=giardino mare (ricerca);200;8,112;16,189;6535;FULLTEXT, 20 titoli, disponibilita'
+GET /api/v1/titoli?criterio=GENERE (genere, 20 titoli);200;5,439;8,628;5501;indice sul genere
+GET /api/v1/titoli/4321 (scheda);200;2,607;3,445;268;un titolo con autori e copie
+GET /catalogo (pagina HTML);200;5,256;6,907;4785;Thymeleaf, nessuna API
+GET ricerca con dimensione=100;1;18,368;;31579;dimensione massima della pagina
