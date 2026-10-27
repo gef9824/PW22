@@ -158,6 +158,19 @@ Servono `BIBLIOTECA_DB_UTENTE`, `BIBLIOTECA_DB_PASSWORD` e `BIBLIOTECA_TEST_DB_U
   ```
 
   Gli scenari cambiano i dati: vanno ricaricati prima di ripetere uno scenario. Lo scenario `schermate-b` registra un check-in vero solo se si lancia tra i minuti 0 e 12 di un'ora tra le 9 e le 18; altrimenti stampa una NOTA.
+- **Scenari funzionali con gli screenshot** (modalità `scenari` di `ProvaBrowser`, passo 4.3): percorre dieci scenari (ricerca, preiscrizione, prestito, prenotazione, check-in, dashboard, gestione, accesso negato) e salva gli screenshot e `didascalie.md` nella cartella indicata. Parte dai dati dimostrativi appena caricati e si ferma se non lo sono; le password provvisorie sono coperte da «[nascosta]» prima della foto. Il check-in vero dello scenario S6 funziona solo nella finestra utile (minuti 0–12 di un'ora tra le 9 e le 18, da lunedì a sabato): se la modalità parte dal minuto 50 in poi tra le 8 e le 17, stampa una NOTA e aspetta da sola l'ora seguente; negli altri casi fuori finestra salta il check-in vero e stampa una NOTA (da rilanciare in finestra, vedi `docs/03-test/prove-manuali.md`, PM-05).
+
+  ```powershell
+  ./scripts/carica-database.ps1 -Database biblioteca_test -Dati dimostrativi -Conferma
+  java scripts/e2e/ProvaBrowser.java http://localhost:8080 docs/03-test/screenshot scenari
+  ```
+
+- **Copertura del codice** (JaCoCo, profilo `copertura`, passo 4.1): `.\mvnw.cmd test -Pcopertura`. Esegue l'intera suite e scrive il rapporto in `target/site/jacoco/index.html` (la cartella `target` non è versionata). Alla prima esecuzione Maven scarica JaCoCo da Maven Central.
+- **Copertura degli errori dell'API** (passo 4.2): la suite scrive `target/copertura-errori.csv` con ogni coppia endpoint-codice verificata; dopo una suite completa `java scripts/controlla-copertura-errori.java` lo confronta con gli elenchi di `2.4_Progettazione_API.md` ed esce con 1 se ne manca una. Con una suite parziale fallisce, ed è voluto.
+- **Misure formali** (passo 4.5, `scripts/misure/`): servono i dati sintetici su uno schema `_test` (`./scripts/carica-database.ps1 -Database biblioteca_test -Dati sintetici -Conferma`) e, oltre alle variabili del punto 2, `BIBLIOTECA_TEST_DB_URL`.
+  - `java scripts/misure/MisureDatabase.java docs/03-test/misure 20 3` misura indici e memorizzazione direttamente sul database (circa 5 minuti). Variabili: `BIBLIOTECA_DB_UTENTE`, `BIBLIOTECA_DB_PASSWORD`, `BIBLIOTECA_TEST_DB_URL`.
+  - `java scripts/misure/MisureApplicazione.java tutto http://localhost:8081 docs/03-test/misure` misura accesso, comunicazione e concorrenza con più processi su un'applicazione avviata a parte sullo schema `_test` e sulla porta 8081 (circa 15 minuti; il comando `concorrenza` va lanciato dalla radice del repository). Richiede in più `BIBLIOTECA_PASSWORD_DEMO`, la password degli account sintetici: il valore non sta in nessun file di questo repository, è scritto nell'intestazione di `src/main/resources/db/dati-sintetici.sql`.
+  - Gli script rifiutano gli schemi che non finiscono in `_test`; la misura di concorrenza crea prestiti e prenotazioni, perciò non va mai puntata all'applicazione che gira sui dati veri. Dettagli in `docs/03-test/4.5_Misure.md` §4.5.7.
 - **Scansione dei segreti** (tutto il repository e tutta la cronologia di Git): `java scripts/scansione-segreti.java`. Non stampa mai i valori trovati, solo categoria, file e commit.
 
 ## 7. Com'è fatto il progetto
@@ -176,10 +189,12 @@ src/main/resources/
   templates/       pagine Thymeleaf (una cartella per modulo, guscio comune in comune/guscio.html)
   static/          css e js (nessuna libreria: solo JavaScript nativo)
 src/test/          test di unita', HTTP (MockMvc) e di concorrenza su MySQL vero
-scripts/           carica-database.ps1, scansione-segreti.java, e2e/ProvaBrowser.java
+scripts/           carica-database.ps1, scansione-segreti.java, controlla-copertura-errori.java, e2e/ProvaBrowser.java
+  misure/          MisureDatabase.java, MisureApplicazione.java (misure formali, 4.5)
 docs/
   01-analisi/      Fase 1 (analisi) e Fase 2 (progettazione: architettura, modello dati, UML, API, mockup, coerenza)
   02-implementazione/note-per-il-report.md   difetti trovati, limiti, verifiche chiuse ed evidenze della Fase 3
+  03-test/         Fase 4: piano e copertura, endpoint ed errori, scenari (con screenshot), casi limite, misure (con i CSV in misure/), prove manuali, registro dei difetti e 4.6, la sezione di test per il report
 ```
 
 I moduli hanno regole di dipendenza fisse (2.1, §2.1.5), controllate da un test. Chi può fare che cosa sta in un'unica classe, `RegoleDiAccesso`, usata da sicurezza, menu e test. Le pagine sono 18 (S-01…S-18, mockup in `docs/01-analisi/Fase_2/Mockup`) e le API 57 (`/api/v1`, specifica in `2.4_Progettazione_API.md`).

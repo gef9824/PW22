@@ -253,3 +253,15 @@ V-15 (`Pagina<T>` con le sole cinque chiavi di API-06, senza i campi di `Page` d
 - **Calendario in Java contro CTE ricorsiva.** `cte_max_recursion_depth` di MySQL vale 1.000 passi: un calendario di 5 anni (1.826 giorni) fallisce: provato sul MySQL del progetto, errore 3636 «Recursive query aborted after 1001 iterations». Il servizio conta le fasce concluse con un ciclo sui giorni (circa 1.800 iterazioni, trascurabili) e la query del database si riduce a due aggregazioni sui dati veri.
 - **Conteggio degli utenti attivi con `UNION`.** Prestiti e prenotazioni utilizzate si uniscono con `UNION` (non `UNION ALL`): l'eliminazione dei duplicati è la definizione di «utenti distinti» e avviene nel database, dove il piano di MySQL (EXPLAIN sui dati dimostrativi, quindi tabelle piccole) percorre solo gli indici `ix_prestito_inizio` e `ix_prenotazione_stato_fascia`, senza leggere le tabelle.
 
+
+## Fase 4
+
+La Fase 4 (test) è documentata in `docs/03-test`; il capitolo «Test» del report è `docs/03-test/4.6_Sezione_test_per_il_report.md`.
+
+- **Numeri finali** (27/10/2026, `.\mvnw.cmd test -Pcopertura`): 690 test, 0 falliti, 0 errori, 0 saltati; copertura 98,5% delle righe (1.794 su 1.822) e 89,3% dei rami (501 su 561). I test erano 628 all'inizio, 683 dopo il passo 4.2 e 690 dopo il passo 4.4.
+- **API:** 57 endpoint, 119 coppie endpoint-codice d'errore provate con stato e codice (`scripts/controlla-copertura-errori.java`); matrice degli accessi di 285 celle (178 negate) e 90 casi sulle pagine.
+- **Scenari nel browser:** 10 scenari, 72 verifiche, 0 fallite, 46 screenshot.
+- **Casi limite:** 30 casi (uno non applicabile: la «tessera sospesa» non esiste nel modello), sette con test nuovi.
+- **Misure:** `docs/03-test/4.5_Misure.md`; concorrenza con 2, 8 e 32 processi, 30 giri, sempre un solo successo.
+- **Difetti della Fase 4:** nessuno del codice di produzione; due difetti di test legati al giorno della settimana (lunedì: n. 1; martedì: n. 2), in `docs/03-test/difetti-fase-4.md`.
+- **Ancora da fare a mano:** prove su telefono vero e con lettore di schermo (V-25, V-26 chiuse in parte), lettore di codici con Tab, avvio del README da zero con cache vuota: `docs/03-test/prove-manuali.md`, caselle dell'esito vuote.
