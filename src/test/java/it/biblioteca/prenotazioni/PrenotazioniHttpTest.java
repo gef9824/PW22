@@ -184,8 +184,8 @@ class PrenotazioniHttpTest {
         MvcResult fuori = visitatore.get("/api/v1/disponibilita/fasce?spazioId=" + lettura + "&data=" + oltre);
         assertThat(lista(fuori, "$.fasce[*].prenotabile")).as("giorno 8: si mostrano, non prenotabili").containsOnly(false);
         assertThat(lista(fuori, "$.fasce")).hasSize(10);
-        // il giorno prima e' tutto passato
-        assertThat(lista(visitatore.get("/api/v1/disponibilita/fasce?spazioId=" + lettura + "&data=" + G0.minusDays(2)),
+        // un giorno di apertura passato (la domenica la sala e' chiusa e non ha fasce) e' tutto non prenotabile
+        assertThat(lista(visitatore.get("/api/v1/disponibilita/fasce?spazioId=" + lettura + "&data=" + giornoAperto(G0.minusDays(2))),
                 "$.fasce[*].prenotabile")).containsOnly(false);
     }
 
