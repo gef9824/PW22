@@ -58,3 +58,5 @@ application-local.properties
 
 ### Claude Code (impostazioni personali) ###
 .claude/settings.local.json
+### Report (contiene dati personali, non pubblicare) ###
+docs/04-report/
