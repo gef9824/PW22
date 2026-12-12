@@ -35,9 +35,13 @@ alt JSON o campi non validi
 end
 C -> S : registra(utenteId, codiceInventario)
 activate S
-S -> U : caricaPerAggiornamento(utenteId)
-U -> DB : SELECT ... FROM utente WHERE id = ? FOR UPDATE
-note right: serializza le richieste\ndello stesso utente (RB-08)
+S -> U : bloccaRiga(utenteId)
+U -> DB : SELECT id FROM utente WHERE id = ? FOR UPDATE
+note right: prima lettura della transazione:\nserializza le richieste\ndello stesso utente (RB-08)
+S -> CS : bloccaPerCodice(codiceInventario)
+CS -> DB : SELECT ... FROM copia WHERE codice_inventario = ? FOR UPDATE
+note right: subito dopo: serializza prestito e ritiro\ndella stessa copia (ordine utente, copia)
+S -> U : verificaUtente(utenteId)
 alt utente inesistente
   S --> C : RisorsaNonTrovataException
   C --> B : 404
@@ -58,8 +62,7 @@ R -> DB : SELECT COUNT(*) ... data_restituzione IS NULL
 alt già 5 prestiti aperti (RB-08)
   C --> B : 409 LIMITE_PRESTITI_RAGGIUNTO
 end
-S -> CS : trovaPerInventario(codiceInventario)
-alt copia inesistente
+alt copia inesistente (cercata al blocco)
   C --> B : 404
 else copia ritirata dal servizio (RB-06)
   C --> B : 409
@@ -122,12 +125,14 @@ F -> C : richiesta autorizzata
 C -> S : restituisci(codiceInventario, ritiraCopia)
 activate S
 note right of S : nessun controllo sulla tessera né sul blocco\nper ritardo: la restituzione è sempre consentita (RB-11)
-S -> CS : trovaPerInventario(codiceInventario)
+S -> CS : bloccaPerCodice(codiceInventario)
+CS -> DB : SELECT ... FROM copia WHERE codice_inventario = ? FOR UPDATE
+note right of CS : la riga della copia è bloccata per prima:\nserializza restituzione, prestito e ritiro (C-05)
 alt copia inesistente
   C --> B : 404
 end
 S -> R : findApertoPerCopia(copiaId) con SELECT ... FOR UPDATE
-note right of R : il blocco sulla riga del prestito serializza\ndue restituzioni simultanee della stessa copia (C-05)
+note right of R : poi la riga del prestito aperto (ordine copia, prestito):\nserializza due restituzioni simultanee della stessa copia
 alt nessun prestito aperto (richiesta ripetuta o concorrente)
   S --> C : RegolaDiBusinessViolataException
   C --> B : 409
