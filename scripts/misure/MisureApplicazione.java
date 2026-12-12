@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Misure formali sull'applicazione in esecuzione (passo 4.5, INF/01): (c) costo di BCrypt e dell'accesso, (d) tempo di
+ * Misure formali sull'applicazione in esecuzione (INF/01): (c) costo di BCrypt e dell'accesso, (d) tempo di
  * andata e ritorno, dimensione delle risposte, effetto del pool di connessioni, (e) concorrenza fra processi separati.
  * Solo JDK, nessuna dipendenza (per BCrypt direttamente si carica, con un caricatore di classi, il jar gia' presente nella
  * cache di Maven del progetto: {@code spring-security-crypto}).

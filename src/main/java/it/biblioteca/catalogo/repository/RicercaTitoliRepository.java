@@ -50,7 +50,7 @@ public class RicercaTitoliRepository {
             }
             case AUTORE -> {
                 // Tabella derivata e non "t.id IN (SELECT ... MATCH ...)": con 18.000 titoli e 7.000 autori il piano di
-                // MySQL per la forma IN con ordinamento e LIMIT impiegava 6,7 s, la derivata 3 ms (misura del passo 3.4).
+                // MySQL per la forma IN con ordinamento e LIMIT impiegava 6,7 s, la derivata 3 ms.
                 da = " FROM titolo t JOIN (SELECT DISTINCT ta.titolo_id FROM autore a "
                         + "JOIN titolo_autore ta ON ta.autore_id = a.id "
                         + "WHERE MATCH(a.cognome, a.nome) AGAINST (:testo IN BOOLEAN MODE)) m ON m.titolo_id = t.id";

@@ -136,7 +136,7 @@ public class Prenotazione {
         checkInIl = ora;
     }
 
-    /** Da CONFERMATA a MANCATA_PRESENTAZIONE. Il job non la usa (C-11: un solo UPDATE): resta per l'uso su una riga. */
+    /** Da CONFERMATA a MANCATA_PRESENTAZIONE. Usata dal job di chiusura, una riga per transazione (C-11). */
     public void chiudiPerMancataPresentazione() {
         richiediConfermata();
         stato = StatoPrenotazione.MANCATA_PRESENTAZIONE;

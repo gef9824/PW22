@@ -1,4 +1,4 @@
-' Diagrammi di sequenza - Biblioteca Civica (passo 2.3)
+' Diagrammi di sequenza - Biblioteca Civica
 ' Cinque diagrammi. Generazione: java -jar plantuml.jar sequenze.puml
 ' I percorsi e i codici applicativi non fissati in 2.1 sono indicativi: si definiscono in 2.4.
 

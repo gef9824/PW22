@@ -1,5 +1,5 @@
 -- =====================================================================
--- Biblioteca Civica - PW22 - Schema del database (passo 2.2)
+-- Biblioteca Civica - PW22 - Schema del database
 -- DBMS: MySQL 8.0.16 o successivo (necessario per far rispettare i CHECK)
 -- Motore: InnoDB, set di caratteri utf8mb4
 -- Convenzioni: nomi in italiano, snake_case, tabelle al singolare,

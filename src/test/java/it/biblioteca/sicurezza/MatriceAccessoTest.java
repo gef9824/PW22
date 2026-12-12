@@ -29,8 +29,7 @@ import it.biblioteca.test.ScriptSql;
  * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-57): ogni endpoint per ciascuno dei
  * cinque attori, con l'esito atteso <b>Sì</b> (la chiamata supera i controlli di accesso e arriva alla validazione o al
  * servizio, qualunque ne sia l'esito), <b>401</b> ({@code NON_AUTENTICATO}) o <b>403</b> ({@code ACCESSO_NEGATO}).
- * I casi sono generati dalla tabella sotto, che e' la copia della matrice. Gli endpoint dei moduli successivi
- * aggiungeranno le loro righe.
+ * I casi sono generati dalla tabella sotto, che e' la copia della matrice.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc

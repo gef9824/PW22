@@ -67,7 +67,7 @@ class DipendenzeTraModuliTest {
         for (String modulo : AMMESSE.keySet()) {
             Path cartella = radice.resolve(modulo);
             if (!Files.isDirectory(cartella)) {
-                continue; // modulo non ancora realizzato
+                continue;
             }
             try (Stream<Path> file = Files.walk(cartella)) {
                 for (Path sorgente : file.filter(p -> p.toString().endsWith(".java")).toList()) {

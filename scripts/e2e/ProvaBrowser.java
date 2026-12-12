@@ -20,14 +20,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Prova del flusso nel browser vero (passo 3.3, V-14, V-20, V-22, V-23): pilota Chrome in modalita' headless con il
+ * Prova del flusso nel browser vero (V-14, V-20, V-22, V-23): pilota Chrome in modalita' headless con il
  * protocollo di debug (CDP) usando solo il JDK, senza Node ne' librerie. Non fa parte dell'applicazione.
  *
  * Uso:  java scripts/e2e/ProvaBrowser.java  URL_BASE  CARTELLA_SCREENSHOT
- * Con un terzo argomento «dashboard» si prova invece la pagina S-17 (passo 3.7): accesso come amministratore, indicatori, grafici, periodo.
- * Con «schermate-a» si provano le pagine S-03...S-08 (passo 3.8a): catalogo, scheda, spazi, prenotazioni, prestiti e profilo.
- * Con «scenari» (passo 4.3) si percorrono i dieci scenari funzionali con gli screenshot numerati e screenshot/didascalie.md: cartella docs/03-test/screenshot. Parte dai dati dimostrativi appena caricati (lo verifica) e usa il comando mysql; il check-in vero richiede un'ora tra i minuti 0 e 12 (dalle 9 alle 18, da lunedi' a sabato), la chiusura automatica un'ora dalle 10.
- * Con «schermate-b» si provano S-09...S-13 (passo 3.8b): banco prestiti da tastiera, prestiti in corso, check-in, utenti e registrazione. Serve il comando mysql e le variabili BIBLIOTECA_DB_UTENTE, BIBLIOTECA_DB_PASSWORD e BIBLIOTECA_TEST_DB_URL (database _test).
+ * Con un terzo argomento «dashboard» si prova invece la pagina S-17: accesso come amministratore, indicatori, grafici, periodo.
+ * Con «schermate-a» si provano le pagine S-03...S-08: catalogo, scheda, spazi, prenotazioni, prestiti e profilo.
+ * Con «scenari» si percorrono i dieci scenari funzionali con gli screenshot numerati e screenshot/didascalie.md: cartella docs/03-test/screenshot. Parte dai dati dimostrativi appena caricati (lo verifica) e usa il comando mysql; il check-in vero richiede un'ora tra i minuti 0 e 12 (dalle 9 alle 18, da lunedi' a sabato), la chiusura automatica un'ora dalle 10.
+ * Con «schermate-b» si provano S-09...S-13: banco prestiti da tastiera, prestiti in corso, check-in, utenti e registrazione. Serve il comando mysql e le variabili BIBLIOTECA_DB_UTENTE, BIBLIOTECA_DB_PASSWORD e BIBLIOTECA_TEST_DB_URL (database _test).
  * L'applicazione deve essere gia' in esecuzione su un database di prova con i dati dimostrativi caricati.
  * Chrome blocca ogni indirizzo che non sia localhost: se la pagina chiedesse un file esterno, la prova lo vedrebbe.
  */
@@ -137,7 +137,6 @@ public class ProvaBrowser {
         verifica(!(Boolean) token.getOrDefault("secure", false), "senza HTTPS il cookie non e' Secure");
         verifica(!testo("document.cookie").contains("BIBLIOTECA_TOKEN"), "il JavaScript non puo' leggere il token");
         verifica(cookie.containsKey("XSRF-TOKEN"), "il cookie XSRF-TOKEN e' ancora presente dopo l'accesso");
-        // la pagina iniziale dell'operatore non esiste ancora (3.8): si vede la pagina di errore col menu giusto
         verifica(testo("document.querySelector('h1').textContent").equals("Banco prestiti"),
                 "pagina iniziale dell'operatore: il banco prestiti, con il menu");
         attendi("document.querySelector('#sessione-nome') && document.querySelector('#sessione-nome').textContent.length > 0");
@@ -317,7 +316,7 @@ public class ProvaBrowser {
         verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
     }
 
-    // ------------------------------------------------------------------ passo 3.8a: S-03 ... S-08
+    // ------------------------------------------------------------------ S-03 ... S-08
 
     /** Prima di ogni pagina: permette alla prova di cambiare le risposte delle API (solo per provare i casi rari della pagina). */
     static final String FORZATURE = "(function(){var f=window.fetch;window.fetch=function(u,o){var forza=sessionStorage.getItem('forza');"
@@ -519,7 +518,6 @@ public class ProvaBrowser {
         attendi("document.querySelectorAll('#posti button').length > 0");
         valuta("document.querySelector('#posti button').click()");
         attendi("!document.querySelector('#passo-conferma').classList.contains('d-none')");
-        senzaScorrimentoTelefono("/spazi");
         clicca("#conferma");
         attendiPercorso("/me/prenotazioni");
 
@@ -649,11 +647,7 @@ public class ProvaBrowser {
         verifica(erroriVeri.isEmpty(), "nessun errore JavaScript nella console" + (erroriVeri.isEmpty() ? "" : ": " + erroriVeri));
     }
 
-    static void senzaScorrimentoTelefono(String nome) throws Exception {
-        // nessuna emulazione qui: il controllo a 375 px e' alla fine; questo segnaposto tiene il flusso leggibile
-    }
-
-    // ------------------------------------------------------------------ passo 3.8b: S-09 ... S-13
+    // ------------------------------------------------------------------ S-09 ... S-13
 
     /** Conta le richieste di scrittura della pagina (doppio invio) e, a richiesta, simula un 400 con un nome di elenco. */
     static final String FORZATURE_B = "(function(){var f=window.fetch;window.__post=0;window.fetch=function(u,o){var m=(o&&o.method)||'GET';"
@@ -1262,7 +1256,7 @@ public class ProvaBrowser {
         verifica(erroriConsole.stream().noneMatch(e -> !e.contains("Failed to load resource")), "nessuna violazione sulla pagina di errore");
     }
 
-    // ------------------------------------------------------------------ passo 3.8c: S-14, S-15, S-16
+    // ------------------------------------------------------------------ S-14, S-15, S-16
 
     /** Clic con il mouse sul primo elemento di «contenitore» (selettore) che e' un pulsante o un collegamento con quel testo. */
     static void cliccaPerTesto(String contenitore, String testo) throws Exception {
@@ -1660,7 +1654,7 @@ public class ProvaBrowser {
         cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
     }
 
-    /** Passo 3.7: S-17 nel browser vero (EP-51...EP-57 chiamati dal JavaScript, grafici SVG, periodo, 375 px). */
+    /** S-17 nel browser vero (EP-51...EP-57 chiamati dal JavaScript, grafici SVG, periodo, 375 px). */
     static void scenarioDashboard() throws Exception {
         apri("/accesso");
         scrivi("#email", "anna.moretti@biblioteca.example");
@@ -1784,7 +1778,7 @@ public class ProvaBrowser {
                 nome + ": l'area degli avvisi ha role=alert");
     }
 
-    // ------------------------------------------------------------------ passo 4.3: scenari funzionali con screenshot
+    // ------------------------------------------------------------------ scenari funzionali con screenshot
 
     static int numeroFoto = 0;
     static final List<String[]> didascalie = new ArrayList<>();
@@ -1805,7 +1799,7 @@ public class ProvaBrowser {
 
     static void scriviDidascalie() throws IOException {
         StringBuilder b = new StringBuilder();
-        b.append("# Didascalie degli screenshot (passo 4.3)\n\n");
+        b.append("# Didascalie degli screenshot\n\n");
         b.append("Generato da `java scripts/e2e/ProvaBrowser.java … scenari`. Dati: solo quelli dimostrativi, caricati su uno schema `_test`. ");
         b.append("Nessuno screenshot mostra una password: le password provvisorie sono coperte dalla scritta «[nascosta]» prima della foto, ");
         b.append("e le password digitate nei moduli non sono mai nella schermata.\n\n");

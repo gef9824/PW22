@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Controllo della copertura degli errori (V-19, passo 4.2). Legge da 2.4 §2.4.4 l'elenco «Errori» di ogni endpoint
+ * Controllo della copertura degli errori (V-19). Legge da 2.4 §2.4.4 l'elenco «Errori» di ogni endpoint
  * (EP-01…EP-57) e da {@code target/copertura-errori.csv} le verifiche di stato e codice eseguite dalla suite
  * ({@code RegistroErrori}), e stampa le coppie endpoint-codice che nessun test ha provato. Esce con 1 se ne manca una.
  * Solo JDK. Si lancia dopo la suite completa:

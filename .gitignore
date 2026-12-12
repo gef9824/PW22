@@ -56,7 +56,5 @@ Thumbs.db
 application-local.properties
 .env
 
-### Claude Code (impostazioni personali) ###
-.claude/settings.local.json
 ### Report (contiene dati personali, non pubblicare) ###
 docs/04-report/

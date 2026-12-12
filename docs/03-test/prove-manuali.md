@@ -1,15 +1,15 @@
 # Prove manuali (da fare a mano)
 
-Documento della Fase 4 (Test), versione v1.0, 26/10/2026. Elenca le prove che solo chi usa il prototipo può fare: richiedono un telefono vero, un lettore di schermo, un lettore di codici o un computer su cui non c'è mai stato il progetto. Ogni riga ha passi, esito atteso e tre colonne da compilare (esito, data, note). Non compilare le caselle prima di aver fatto la prova: i campi vuoti dicono «non ancora fatta».
+Documento della Fase 4 (Test), versione v1.0, 26/10/2026. Elenca le prove che solo chi usa il prototipo può fare: richiedono un telefono vero, uno screen reader, un lettore di codici o un computer su cui non c'è mai stato il progetto. Ogni riga ha passi, esito atteso e tre colonne da compilare (esito, data, note). Non compilare le caselle prima di aver fatto la prova: i campi vuoti dicono «non ancora fatta».
 
 **Fonti usate.** 2.6 §2.6.7 (V-25, V-26), 2.5 (G-06, G-07, G-08), `README.md` §1–§6, `4.3_Scenari_funzionali.md`, `docs/02-implementazione/note-per-il-report.md` (limiti delle prove nel browser).
 
-**Come scrivere l'esito.** `Superato`, `Non superato` (con il motivo nelle note) o `Non applicabile`. Nessuna password, chiave o indirizzo con credenziali nelle note: per la password degli account dimostrativi si rimanda all'intestazione di `src/main/resources/db/dati-dimostrativi.sql`.
+**Come scrivere l'esito.** `Superato`, `Non superato` (con il motivo nelle note) o `Non applicabile`. Nessuna password, chiave o indirizzo con credenziali nelle note: la password degli account dimostrativi è nell'intestazione di `src/main/resources/db/dati-dimostrativi.sql`.
 
 | N. | Prova | Perché serve | Esito | Data | Note |
 | --- | --- | --- | --- | --- | --- |
 | PM-01 | V-25 su un telefono vero: S-05, S-09, S-15 | Le prove a 375 px usano Chrome headless: non provano il dito, la tastiera a schermo, la rotazione | | | |
-| PM-02 | V-26 con un lettore di schermo (NVDA su Windows): pulsanti disabilitati | I controlli automatici verificano `aria-describedby` e `aria-label`, non ciò che il lettore legge | | | |
+| PM-02 | V-26 con uno screen reader (NVDA su Windows): pulsanti disabilitati | I controlli automatici verificano `aria-describedby` e `aria-label`, non ciò che lo screen reader legge | | | |
 | PM-03 | Lettore di codici fisico, o simulato, che manda Tab invece di Invio | S-09 è provata solo con Invio (e con Tab per spostarsi tra i campi) | | | |
 | PM-04 | Prova del README da zero con privilegi minimi e Maven con la cache vuota | L'avvio da zero del passo 3.9 è stato fatto con l'utente e la cache del computer di sviluppo | | | |
 | PM-05 | Check-in vero con dati veri (solo se lo scenario S6 ha stampato una NOTA) | Lo scenario S6 gira solo tra i minuti 0 e 12 di un'ora tra le 9 e le 18 | | | |
@@ -21,29 +21,29 @@ Documento della Fase 4 (Test), versione v1.0, 26/10/2026. Elenca le prove che so
 
 | Passo | Pagina | Che cosa fare | Atteso |
 | --- | --- | --- | --- |
-| 1 | S-05 `/spazi` | Da utente (account dimostrativo `giulia.ferrari@utenti.example`) scegli spazio, giorno, fascia e posto, fino a «Conferma la prenotazione» | Nessuno scorrimento orizzontale; giorni, fasce e posti si toccano senza sbagliare; il pulsante di conferma si vede senza zoom; con il telefono in orizzontale la pagina resta leggibile |
-| 2 | S-09 `/prestiti/registra` | Da operatore (`gloria.marino@biblioteca.example`) cerca un utente per codice fiscale e una copia; registra il prestito e poi la restituzione | I campi non sono coperti dalla tastiera a schermo quando si scrive; i pulsanti si toccano; i messaggi di errore si leggono senza scorrere di lato |
-| 3 | S-15 `/spazi/gestione` | Da amministratore (`anna.moretti@biblioteca.example`) apri uno spazio, aggiungi un posto, apri la conferma di chiusura di un posto | Le tabelle dei posti non escono dallo schermo; «Chiudi», «Modifica» e i campi si toccano; la conferma di chiusura si legge per intero |
+| 1 | S-05 `/spazi` | Da utente (account dimostrativo `giulia.ferrari@utenti.example`) scegli spazio, giorno, fascia e posto, fino a «Conferma la prenotazione» | Nessuno scorrimento orizzontale; giorni, fasce e posti sono facili da toccare senza sbagliare; il pulsante di conferma si vede senza zoom; con il telefono in orizzontale la pagina resta leggibile |
+| 2 | S-09 `/prestiti/registra` | Da operatore (`gloria.marino@biblioteca.example`) cerca un utente per codice fiscale e una copia; registra il prestito e poi la restituzione | La tastiera a schermo non copre i campi durante la digitazione; i pulsanti sono facili da toccare; i messaggi di errore si leggono senza scorrere di lato |
+| 3 | S-15 `/spazi/gestione` | Da amministratore (`anna.moretti@biblioteca.example`) apri uno spazio, aggiungi un posto, apri la conferma di chiusura di un posto | Le tabelle dei posti non escono dallo schermo; «Chiudi», «Modifica» e i campi sono facili da toccare; la conferma di chiusura è leggibile per intero |
 
 **Registra nelle note:** modello e sistema del telefono, browser e versione, eventuali pagine con scorrimento orizzontale. Se un passo non riesce, descrivi dove (schermata e azione) e fai uno screenshot senza password.
 
-## PM-02 – V-26 con un lettore di schermo (NVDA)
+## PM-02 – V-26 con uno screen reader (NVDA)
 
 **Preparazione.** Installa NVDA (gratuito) e avvia Firefox o Chrome. Avvia l'applicazione come da README §4. Accendi NVDA, apri la pagina e naviga con le frecce (modalità «sfoglia»): un pulsante disabilitato non riceve il fuoco con Tab, ma NVDA lo legge con le frecce su e giù.
 
 | Passo | Pagina | Pulsante disabilitato | Atteso: NVDA legge |
 | --- | --- | --- | --- |
 | 1 | S-05 `/spazi` | Una fascia già iniziata (oggi), o troppo lontana | Il nome della fascia, la parola «non disponibile» (o equivalente) e il motivo scritto dentro il pulsante |
-| 2 | S-06 `/me/prenotazioni` | «Annulla» di una prenotazione non più annullabile (si ottiene con una prenotazione della fascia in corso) | Il nome del pulsante, «non disponibile» e la descrizione «Non più annullabile…» collegata con `aria-describedby` |
+| 2 | S-06 `/me/prenotazioni` | «Annulla» di una prenotazione non più annullabile (per ottenerlo serve una prenotazione della fascia in corso) | Il nome del pulsante, «non disponibile» e la descrizione «Non più annullabile…» collegata con `aria-describedby` |
 | 3 | S-09 `/prestiti/registra` | «Registra il prestito» prima di aver scelto utente e copia | Il pulsante e il motivo scritto accanto |
 | 4 | S-11 `/prenotazioni/check-in` | «Registra il check-in» di una prenotazione futura | Il pulsante e la situazione «Apre il …» o «Apre alle …» |
 | 5 | S-14 `/titoli/gestione` | «Ritira dal servizio» di una copia in prestito | Il pulsante e «prima si registra la restituzione» |
 
-**Registra nelle note:** lettore e versione, browser, e per ogni passo il testo letto (anche se diverso dall'atteso). Un pulsante letto senza motivo è un difetto da annotare in `difetti-fase-4.md`.
+**Registra nelle note:** screen reader e versione, browser, e per ogni passo il testo letto (anche se diverso dall'atteso). Un pulsante letto senza motivo è un difetto da annotare in `difetti-fase-4.md`.
 
 ## PM-03 – Lettore di codici che manda Tab invece di Invio
 
-**Contesto.** S-09 cerca l'utente e la copia quando il campo riceve Invio, come fa un lettore configurato con il suffisso «Invio». Molti lettori si configurano con il suffisso Tab: la prova dice che cosa succede in quel caso. Se non hai un lettore fisico, simula il suo comportamento: scrivi il codice nel campo e premi Tab.
+**Contesto.** S-09 cerca l'utente e la copia quando il campo riceve Invio, come fa un lettore configurato con il suffisso «Invio». Molti lettori sono configurati con il suffisso Tab: la prova dice che cosa succede in quel caso. Se non hai un lettore fisico, simula il suo comportamento: scrivi il codice nel campo e premi Tab.
 
 | Passo | Che cosa fare | Atteso |
 | --- | --- | --- |
@@ -82,7 +82,3 @@ L'applicazione deve essere in esecuzione su `biblioteca_test` (README §6). Atte
 ## PM-06 – Secondo browser (facoltativa)
 
 Con Firefox o Edge: catalogo e ricerca (S-03), accesso, prenotazione di un posto (S-05) e annullamento (S-06). Atteso: stesso comportamento di Chrome, nessun errore nella console degli strumenti per sviluppatori. Annota il browser e la versione.
-
-## Output del passo
-
-- Questo documento. Le caselle di esito, data e note restano vuote fino alla prova.

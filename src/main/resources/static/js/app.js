@@ -106,7 +106,7 @@
     return false;
   }
 
-  /** Elemento della pagina per id (scorciatoia di document.getElementById, non e' una libreria). */
+  /** Elemento della pagina per id (scorciatoia di document.getElementById). */
   function $(id) {
     return document.getElementById(id);
   }

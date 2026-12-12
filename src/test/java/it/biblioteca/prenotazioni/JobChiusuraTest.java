@@ -33,7 +33,7 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * UC-11, SD-5, RB-19, V-11: il job chiude le confermate la cui fascia e' cominciata da almeno 16 minuti; usa solo il Clock
- * iniettato, e' idempotente (un unico UPDATE, transazione breve) e nei test non parte da solo.
+ * iniettato, e' idempotente (una transazione breve per riga, C-11) e nei test non parte da solo.
  */
 @DatabaseDiTest
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")

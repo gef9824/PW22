@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Misure formali sul database (passo 4.5, INF/01): (a) tempo delle ricerche e dei KPI con e senza l'indice interessato, con
+ * Misure formali sul database (INF/01): (a) tempo delle ricerche e dei KPI con e senza l'indice interessato, con
  * EXPLAIN ANALYZE; (b) dimensione di dati e indici per tabella e rapporto tra letture logiche e letture da disco del buffer
  * pool a cache fredda e calda. Solo JDK e il client {@code mysql}; nessuna dipendenza.
  *
@@ -52,7 +52,7 @@ public class MisureDatabase {
                         + "JOIN titolo_autore ta ON ta.autore_id = a.id WHERE CONCAT(a.cognome, ' ', a.nome) LIKE '%barbieri%') m ON m.titolo_id = t.id "
                         + "ORDER BY t.titolo, t.id LIMIT 20",
                 "senza FULLTEXT: LIKE '%…%' su cognome e nome (scansione di autore)", "ft_autore", null, null));
-        c.add(new Caso("ricerca autore, forma IN", "Stessa ricerca scritta con IN (SELECT … MATCH …): la forma scartata nel passo 3.4",
+        c.add(new Caso("ricerca autore, forma IN", "Stessa ricerca scritta con IN (SELECT … MATCH …): la forma scartata",
                 "SELECT t.id FROM titolo t JOIN (SELECT DISTINCT ta.titolo_id FROM autore a JOIN titolo_autore ta ON ta.autore_id = a.id "
                         + "WHERE MATCH(a.cognome, a.nome) AGAINST ('+barbieri*' IN BOOLEAN MODE)) m ON m.titolo_id = t.id ORDER BY t.titolo, t.id LIMIT 20",
                 "SELECT t.id FROM titolo t WHERE t.id IN (SELECT ta.titolo_id FROM autore a JOIN titolo_autore ta ON ta.autore_id = a.id "

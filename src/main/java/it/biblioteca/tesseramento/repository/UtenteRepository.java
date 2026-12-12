@@ -63,7 +63,7 @@ public interface UtenteRepository extends JpaRepository<Utente, Integer> {
 
     /**
      * Q-04, in sola lettura sulla tabella {@code prestito} (stesso schema di C-01: tesseramento non dipende da
-     * prestiti). Il tetto (RB-08) lo applica il servizio, non l'SQL. Da riusare in PrestitoService.
+     * prestiti). Il tetto (RB-08) lo applica il servizio, non l'SQL.
      */
     @Query(value = "SELECT COUNT(*) FROM prestito WHERE utente_id = :utenteId AND data_restituzione IS NULL",
             nativeQuery = true)
@@ -71,7 +71,7 @@ public interface UtenteRepository extends JpaRepository<Utente, Integer> {
 
     /**
      * Q-05: i prestiti aperti con scadenza anteriore a {@code soglia}. La soglia (oggi meno 15 giorni, RB-10) la
-     * calcola il servizio. Da riusare in PrestitoService.
+     * calcola il servizio.
      */
     @Query(value = "SELECT COUNT(*) FROM prestito WHERE utente_id = :utenteId AND data_restituzione IS NULL "
             + "AND data_scadenza < :soglia", nativeQuery = true)

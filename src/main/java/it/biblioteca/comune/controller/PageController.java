@@ -8,7 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * Unico {@code PageController} (2.1 §2.1.3, decisione del passo 3.3): restituisce solo il guscio HTML delle pagine di
+ * Unico {@code PageController} (2.1 §2.1.3): restituisce solo il guscio HTML delle pagine di
  * 2.5, non chiama i servizi e non contiene regole. I template stanno in {@code templates/<modulo>/}; chi puo' aprire
  * ogni percorso lo decide {@code RegoleDiAccesso}, non questa classe.
  */

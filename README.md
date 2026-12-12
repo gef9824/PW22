@@ -1,6 +1,6 @@
 # PW22 – Biblioteca Civica
 
-Piattaforma per la gestione di una biblioteca civica: catalogo e prestiti dei libri, prenotazione dei posti nelle sale di lettura e di studio e della sala per gruppi, tesseramento degli utenti, gestione del personale e cruscotto con sette indicatori. È il prototipo del progetto d'esame PW22 (Fase 3, implementazione); l'analisi e la progettazione sono nella cartella `docs`.
+Piattaforma per la gestione di una biblioteca civica: catalogo e prestiti dei libri, prenotazione dei posti nelle sale di lettura e di studio e della sala per gruppi, tesseramento degli utenti, gestione del personale e cruscotto con sette indicatori. È il prototipo del progetto d'esame PW22; analisi, progettazione, note di implementazione e test sono nella cartella `docs`.
 
 > **Tutti i dati sono inventati.** Gli utenti, i codici fiscali, le e-mail (dominio `.example`), gli ISBN e i titoli dei dati dimostrativi e sintetici sono fittizi. Non c'è nessun dato reale in questo repository.
 
@@ -133,6 +133,14 @@ La copia `INV-000027` è ritirata dal servizio. Un visitatore (senza accesso) pu
 
 Servono `BIBLIOTECA_DB_UTENTE`, `BIBLIOTECA_DB_PASSWORD` e `BIBLIOTECA_TEST_DB_URL` (schema che finisce in `_test`). I test **svuotano** quello schema.
 
+Prima della prima esecuzione le tabelle vanno caricate nello schema `_test`, altrimenti la suite fallisce all'avvio (`Schema validation: missing table`). Senza PowerShell si usa il comando con `sed` del punto 3.
+
+```powershell
+./scripts/carica-database.ps1 -Database biblioteca_test -Conferma
+```
+
+Poi si lanciano le prove:
+
 ```powershell
 .\mvnw.cmd test                       # tutta la suite (la prova di prestazioni non c'e')
 .\mvnw.cmd test -Pprestazioni         # solo le prove di prestazioni (caricano da sole i dati sintetici nello schema _test e lo lasciano vuoto)
@@ -158,16 +166,16 @@ Servono `BIBLIOTECA_DB_UTENTE`, `BIBLIOTECA_DB_PASSWORD` e `BIBLIOTECA_TEST_DB_U
   ```
 
   Gli scenari cambiano i dati: vanno ricaricati prima di ripetere uno scenario. Lo scenario `schermate-b` registra un check-in vero solo se si lancia tra i minuti 0 e 12 di un'ora tra le 9 e le 18; altrimenti stampa una NOTA.
-- **Scenari funzionali con gli screenshot** (modalità `scenari` di `ProvaBrowser`, passo 4.3): percorre dieci scenari (ricerca, preiscrizione, prestito, prenotazione, check-in, dashboard, gestione, accesso negato) e salva gli screenshot e `didascalie.md` nella cartella indicata. Parte dai dati dimostrativi appena caricati e si ferma se non lo sono; le password provvisorie sono coperte da «[nascosta]» prima della foto. Il check-in vero dello scenario S6 funziona solo nella finestra utile (minuti 0–12 di un'ora tra le 9 e le 18, da lunedì a sabato): se la modalità parte dal minuto 50 in poi tra le 8 e le 17, stampa una NOTA e aspetta da sola l'ora seguente; negli altri casi fuori finestra salta il check-in vero e stampa una NOTA (da rilanciare in finestra, vedi `docs/03-test/prove-manuali.md`, PM-05).
+- **Scenari funzionali con gli screenshot** (modalità `scenari` di `ProvaBrowser`): percorre dieci scenari (ricerca, preiscrizione, prestito, prenotazione, check-in, dashboard, gestione, accesso negato) e salva gli screenshot e `didascalie.md` nella cartella indicata. Parte dai dati dimostrativi appena caricati e si ferma se non lo sono; le password provvisorie sono coperte da «[nascosta]» prima della foto. Il check-in vero dello scenario S6 funziona solo nella finestra utile (minuti 0–12 di un'ora tra le 9 e le 18, da lunedì a sabato): se la modalità parte dal minuto 50 in poi tra le 8 e le 17, stampa una NOTA e aspetta da sola l'ora seguente; negli altri casi fuori finestra salta il check-in vero e stampa una NOTA (da rilanciare in finestra, vedi `docs/03-test/prove-manuali.md`, PM-05).
 
   ```powershell
   ./scripts/carica-database.ps1 -Database biblioteca_test -Dati dimostrativi -Conferma
   java scripts/e2e/ProvaBrowser.java http://localhost:8080 docs/03-test/screenshot scenari
   ```
 
-- **Copertura del codice** (JaCoCo, profilo `copertura`, passo 4.1): `.\mvnw.cmd test -Pcopertura`. Esegue l'intera suite e scrive il rapporto in `target/site/jacoco/index.html` (la cartella `target` non è versionata). Alla prima esecuzione Maven scarica JaCoCo da Maven Central.
-- **Copertura degli errori dell'API** (passo 4.2): la suite scrive `target/copertura-errori.csv` con ogni coppia endpoint-codice verificata; dopo una suite completa `java scripts/controlla-copertura-errori.java` lo confronta con gli elenchi di `2.4_Progettazione_API.md` ed esce con 1 se ne manca una. Con una suite parziale fallisce, ed è voluto.
-- **Misure formali** (passo 4.5, `scripts/misure/`): servono i dati sintetici su uno schema `_test` (`./scripts/carica-database.ps1 -Database biblioteca_test -Dati sintetici -Conferma`) e, oltre alle variabili del punto 2, `BIBLIOTECA_TEST_DB_URL`.
+- **Copertura del codice** (JaCoCo, profilo `copertura`): `.\mvnw.cmd test -Pcopertura`. Esegue l'intera suite e scrive il rapporto in `target/site/jacoco/index.html` (la cartella `target` non è versionata). Alla prima esecuzione Maven scarica JaCoCo da Maven Central.
+- **Copertura degli errori dell'API**: la suite scrive `target/copertura-errori.csv` con ogni coppia endpoint-codice verificata; dopo una suite completa `java scripts/controlla-copertura-errori.java` lo confronta con gli elenchi di `2.4_Progettazione_API.md` ed esce con 1 se ne manca una. Con una suite parziale fallisce, ed è voluto.
+- **Misure formali** (`scripts/misure/`): servono i dati sintetici su uno schema `_test` (`./scripts/carica-database.ps1 -Database biblioteca_test -Dati sintetici -Conferma`) e, oltre alle variabili del punto 2, `BIBLIOTECA_TEST_DB_URL`.
   - `java scripts/misure/MisureDatabase.java docs/03-test/misure 20 3` misura indici e memorizzazione direttamente sul database (circa 5 minuti). Variabili: `BIBLIOTECA_DB_UTENTE`, `BIBLIOTECA_DB_PASSWORD`, `BIBLIOTECA_TEST_DB_URL`.
   - `java scripts/misure/MisureApplicazione.java tutto http://localhost:8081 docs/03-test/misure` misura accesso, comunicazione e concorrenza con più processi su un'applicazione avviata a parte sullo schema `_test` e sulla porta 8081 (circa 15 minuti; il comando `concorrenza` va lanciato dalla radice del repository). Richiede in più `BIBLIOTECA_PASSWORD_DEMO`, la password degli account sintetici: il valore non sta in nessun file di questo repository, è scritto nell'intestazione di `src/main/resources/db/dati-sintetici.sql`.
   - Gli script rifiutano gli schemi che non finiscono in `_test`; la misura di concorrenza crea prestiti e prenotazioni, perciò non va mai puntata all'applicazione che gira sui dati veri. Dettagli in `docs/03-test/4.5_Misure.md` §4.5.7.

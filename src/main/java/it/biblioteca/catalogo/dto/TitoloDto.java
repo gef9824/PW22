@@ -7,8 +7,7 @@ import it.biblioteca.catalogo.entity.Titolo;
 
 /**
  * Un solo record per la risorsa «titolo»: risultato della ricerca (EP-20), scheda (EP-21) e risposta di inserimento e
- * modifica (EP-26, EP-27). In 2.4 §2.4.3 erano due nomi con gli stessi campi ({@code TitoloRicercaDto},
- * {@code TitoloDettaglioDto}). {@code copieDisponibili}: non ritirate e senza prestito aperto (Q-03, RB-06);
+ * modifica (EP-26, EP-27). {@code copieDisponibili}: non ritirate e senza prestito aperto (Q-03, RB-06);
  * {@code copieInServizio}: non ritirate.
  */
 public record TitoloDto(Integer id, String titolo, List<AutoreDto> autori, String isbn, String editore,

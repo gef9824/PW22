@@ -18,7 +18,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * 2.5 (§2.5.3). La stessa lista serve all'autorizzazione di Spring Security e al filtro che applica l'ordine dei
  * controlli (401, poi 403 della password provvisoria, poi il resto). Un percorso non elencato e' negato.
  *
- * <p>La gerarchia BIBLIOTECARIO ⊃ OPERATORE non si ripete qui: la espande il {@code RoleHierarchy}. Quindi
+ * <p>La gerarchia (BIBLIOTECARIO include OPERATORE) non si ripete qui: la espande il {@code RoleHierarchy}. Quindi
  * "OPERATORE" in questa lista significa "operatore e bibliotecario".
  */
 public final class RegoleDiAccesso {
