@@ -1,9 +1,9 @@
 -- =====================================================================
--- Biblioteca Civica - PW22 - Dati sintetici per le prestazioni (RNF-05, V-07)
+-- Biblioteca Civica - PW22 - Dati sintetici per le prestazioni
 -- Volumi: 18.000 titoli, 25.000 copie, 3.500 iscritti (circa 1.200 attivi negli ultimi 12 mesi,
 -- il 34%), 14.000 prestiti nell'ultimo anno, 12.000 prenotazioni in 90 giorni.
 -- Da eseguire su uno schema appena creato (scripts/carica-database.ps1 -Dati sintetici).
--- E' deterministico: nessun uso di RAND(), quindi ogni caricamento da' gli stessi dati
+-- È deterministico: nessun uso di RAND(), quindi ogni caricamento dà gli stessi dati
 -- (salvo lo spostamento delle date, relative al giorno di caricamento).
 --
 -- Account di prova (password di SVILUPPO  PasswordDemo1, hash BCrypt qui sotto):
@@ -100,7 +100,7 @@ SELECT u.id, r.id FROM utente u JOIN ruolo r ON r.nome = 'UTENTE' WHERE u.codice
 
 -- Iscritti 1..1.200: attivi (prestiti nell'ultimo anno), iscritti da almeno 12 mesi, tessera rinnovata e valida.
 -- Iscritti 1.201..3.200: tessera valida (un terzo rinnovata). 3.201..3.450: tessera scaduta. 3.451..3.500: in attesa.
--- Il numero dell'iscritto e' il numero nel codice fiscale (SINT000000000001 = 1).
+-- Il numero dell'iscritto è il numero nel codice fiscale (SINT000000000001 = 1).
 INSERT INTO tessera (utente_id, stato, data_prima_attivazione, data_inizio_validita)
 SELECT u.id, 'ATTIVA',
        DATE_SUB(t.inizio, INTERVAL t.mesi_prima MONTH),
@@ -122,10 +122,10 @@ JOIN utente u ON u.codice_fiscale = CONCAT('SINT', LPAD(seq.n, 12, '0'))
 WHERE seq.n BETWEEN 3451 AND 3500;
 
 -- ---------------------------------------------------------------------
--- Prestiti: 14.000 nell'ultimo anno, dal piu' vecchio al piu' recente.
--- Utenti: 1.200 attivi a turno; copie: tutte diverse e non ritirate (nessun conflitto con RB-07).
--- Oltre 60 giorni fa: restituiti entro 1-34 giorni. Ultimi 30 giorni: l'86% e' ancora aperto.
--- Fra 31 e 60 giorni fa: il 3% e' ancora aperto (in ritardo).
+-- Prestiti: 14.000 nell'ultimo anno, dal più vecchio al più recente.
+-- Utenti: 1.200 attivi a turno; copie: tutte diverse e non ritirate (nessun conflitto tra prestiti aperti).
+-- Oltre 60 giorni fa: restituiti entro 1-34 giorni. Ultimi 30 giorni: l'86% è ancora aperto.
+-- Fra 31 e 60 giorni fa: il 3% è ancora aperto (in ritardo).
 -- ---------------------------------------------------------------------
 INSERT INTO prestito (utente_id, copia_id, data_inizio, data_restituzione)
 SELECT u.id, c.id,
@@ -162,9 +162,9 @@ CREATE TEMPORARY TABLE risorsa_idx (k INT PRIMARY KEY, id SMALLINT UNSIGNED NOT 
 INSERT INTO risorsa_idx SELECT ROW_NUMBER() OVER (ORDER BY id) - 1, id FROM risorsa;
 
 -- ---------------------------------------------------------------------
--- Prenotazioni: 12.000 sui giorni di apertura (lunedi'-sabato) da 82 giorni fa a 7 giorni da oggi.
+-- Prenotazioni: 12.000 sui giorni di apertura (lunedì-sabato) da 82 giorni fa a 7 giorni da oggi.
 -- Ogni numero occupa una fascia e una risorsa diverse (610 fasce-risorsa per giorno: 10 ore x 61 risorse).
--- Fascia finita da piu' di 16 minuti: 80% utilizzata, 8% mancata presentazione, 12% annullata.
+-- Fascia finita da più di 16 minuti: 80% utilizzata, 8% mancata presentazione, 12% annullata.
 -- Fascia futura o in corso: 90% confermata, 10% annullata.
 -- ---------------------------------------------------------------------
 CREATE TEMPORARY TABLE giorno_aperto (idx INT PRIMARY KEY, data DATE NOT NULL);

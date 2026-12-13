@@ -3,8 +3,8 @@ package it.biblioteca.comune.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- * Catalogo dei codici applicativi di 2.4 piu' ERRORE_INTERNO (§2.4.5). Ogni codice ha uno stato HTTP fisso (D-11)
- * e il messaggio di esempio del catalogo, usato quando il servizio non ne fornisce uno piu' preciso.
+ * Codici di errore dell'API. Ogni codice ha uno stato HTTP fisso
+ * e il messaggio di esempio del catalogo, usato quando il servizio non ne fornisce uno più preciso.
  */
 public enum CodiceErrore {
 

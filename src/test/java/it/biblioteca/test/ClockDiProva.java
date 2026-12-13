@@ -12,8 +12,8 @@ import org.springframework.context.annotation.Primary;
 import it.biblioteca.comune.config.ConfigurazioneTempo;
 
 /**
- * Orologio dei test (C-03, V-11): di norma segue il tempo reale in {@code Europe/Rome}; un test puo' fissarlo a un
- * istante preciso (ad esempio 8:00:59 per l'annullamento) con {@link #fissa(LocalDateTime)}. Un singolo thread puo'
+ * Orologio dei test (C-03, V-11): di norma segue il tempo reale in {@code Europe/Rome}; un test può fissarlo a un
+ * istante preciso (ad esempio 8:00:59 per l'annullamento) con {@link #fissa(LocalDateTime)}. Un singolo thread può
  * avere un orologio tutto suo con {@link #fissaSuQuestoThread(LocalDateTime)}: serve a far "vedere" al job di chiusura
  * un istante diverso da quello del check-in che corre insieme a lui. Prima di ogni prova
  * {@link SchemaPulitoExtension} ripristina l'orologio globale.

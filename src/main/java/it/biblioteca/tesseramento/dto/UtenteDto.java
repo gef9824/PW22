@@ -6,7 +6,7 @@ import java.util.List;
 import it.biblioteca.tesseramento.entity.NomeRuolo;
 import it.biblioteca.tesseramento.entity.Utente;
 
-/** Scheda di un utente (EP-07, EP-08, EP-09). Non contiene l'hash della password ne' i prestiti conclusi. */
+/** Scheda di un utente. Non contiene l'hash della password né i prestiti conclusi. */
 public record UtenteDto(Integer id, String nome, String cognome, LocalDate dataNascita, String codiceFiscale,
         String email, List<NomeRuolo> ruoli, boolean attivo, TesseraDto tessera, int prestitiAperti,
         boolean bloccatoPerRitardo) {

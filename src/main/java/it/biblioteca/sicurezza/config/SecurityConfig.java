@@ -25,8 +25,8 @@ import it.biblioteca.sicurezza.service.ServizioToken;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Sicurezza dell'applicazione (2.1 §2.1.6): token JWT nel cookie, nessuna sessione lato server, CSRF con cookie
- * leggibile dal JavaScript, gerarchia dei ruoli. Chi puo' fare che cosa sta in {@link RegoleDiAccesso}.
+ * Sicurezza dell'applicazione: token JWT nel cookie, nessuna sessione lato server, CSRF con cookie
+ * leggibile dal JavaScript, gerarchia dei ruoli. Chi può fare che cosa sta in {@link RegoleDiAccesso}.
  */
 @Configuration
 public class SecurityConfig {
@@ -38,7 +38,7 @@ public class SecurityConfig {
     public static final String POLITICA_DI_CONTENUTO = "default-src 'self'; img-src 'self' data:; object-src 'none'; "
             + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
-    /** D-08: BIBLIOTECARIO include OPERATORE; AMMINISTRATORE non include altri ruoli. */
+    /** BIBLIOTECARIO include OPERATORE; AMMINISTRATORE non include altri ruoli. */
     @Bean
     static RoleHierarchy roleHierarchy() {
         return RoleHierarchyImpl.withDefaultRolePrefix().role("BIBLIOTECARIO").implies("OPERATORE").build();
@@ -63,8 +63,8 @@ public class SecurityConfig {
         convertitore.setJwtGrantedAuthoritiesConverter(autorita);
 
         // Il filtro del token si costruisce a mano invece di usare oauth2ResourceServer(): quella configurazione
-        // esclude dal CSRF ogni richiesta con un bearer token, e qui il token e' nel cookie, quindi il CSRF non
-        // si applicherebbe a nessuna richiesta autenticata (trovato dai test, V-14).
+        // esclude dal CSRF ogni richiesta con un bearer token, e qui il token è nel cookie, quindi il CSRF non
+        // si applicherebbe a nessuna richiesta autenticata (trovato dai test).
         JwtAuthenticationProvider provider = new JwtAuthenticationProvider(decoder);
         provider.setJwtAuthenticationConverter(convertitore);
         BearerTokenAuthenticationFilter filtroDelToken = new BearerTokenAuthenticationFilter(new ProviderManager(provider));
@@ -73,18 +73,18 @@ public class SecurityConfig {
 
         http
                 // Nessuna sessione lato server. Non si usa sessionManagement(STATELESS): il suo SessionManagementFilter
-                // rigenera il token CSRF a ogni richiesta con il token e cancella il cookie XSRF-TOKEN (trovato dai test, V-14).
+                // rigenera il token CSRF a ogni richiesta con il token e cancella il cookie XSRF-TOKEN (trovato dai test).
                 .sessionManagement(AbstractHttpConfigurer::disable)
                 .securityContext(c -> c.securityContextRepository(new RequestAttributeSecurityContextRepository()))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
-                // A-03: cookie XSRF-TOKEN leggibile dal JavaScript, intestazione X-XSRF-TOKEN su ogni POST e PUT.
-                // Gestore semplice (senza codifica XOR): il valore del cookie e' quello da rinviare.
+                // Cookie XSRF-TOKEN leggibile dal JavaScript, intestazione X-XSRF-TOKEN su ogni POST e PUT.
+                // Gestore semplice (senza codifica XOR): il valore del cookie è quello da rinviare.
                 .csrf(c -> c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 // Intestazioni: nessuna risposta si conserva (Cache-Control: no-store, anche per le password provvisorie) e
-                // la pagina carica solo risorse dello stesso sito, senza script ne' stili scritti nell'HTML (nessun 'unsafe-inline').
+                // la pagina carica solo risorse dello stesso sito, senza script né stili scritti nell'HTML (nessun 'unsafe-inline').
                 .headers(h -> h
                         .cacheControl(Customizer.withDefaults())
                         .contentSecurityPolicy(c -> c.policyDirectives(POLITICA_DI_CONTENUTO)))

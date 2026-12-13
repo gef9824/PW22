@@ -20,7 +20,7 @@ import it.biblioteca.sicurezza.service.ServizioToken;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
-/** EP-01…EP-04. Il token viaggia solo nel cookie HttpOnly, mai nel corpo della risposta. */
+/** Il token viaggia solo nel cookie HttpOnly, mai nel corpo della risposta. */
 @RestController
 @RequestMapping("/api/v1/autenticazione")
 public class AutenticazioneController {
@@ -33,7 +33,7 @@ public class AutenticazioneController {
         this.servizioToken = servizioToken;
     }
 
-    /** EP-01: 200 con la sessione e il cookie del token. */
+    /** 200 con la sessione e il cookie del token. */
     @PostMapping("/accesso")
     public ResponseEntity<SessioneDto> accedi(@Valid @RequestBody AccessoRichiesta richiesta,
             HttpServletRequest http) {
@@ -43,7 +43,7 @@ public class AutenticazioneController {
                 .body(esito.sessione());
     }
 
-    /** EP-02: 204 e cookie cancellato. Nessuna revoca lato server: il token resta valido fino alla scadenza (A-05). */
+    /** 204 e cookie cancellato. Nessuna revoca lato server: il token resta valido fino alla scadenza. */
     @PostMapping("/uscita")
     public ResponseEntity<Void> esci(HttpServletRequest http) {
         return ResponseEntity.noContent()
@@ -51,7 +51,7 @@ public class AutenticazioneController {
                 .build();
     }
 
-    /** EP-03: 204 e nuovo cookie senza il claim {@code cambio_password}. */
+    /** 204 e nuovo cookie senza il claim {@code cambio_password}. */
     @PutMapping("/password")
     public ResponseEntity<Void> cambiaPassword(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CambioPasswordRichiesta richiesta, HttpServletRequest http) {
@@ -61,7 +61,6 @@ public class AutenticazioneController {
                 .build();
     }
 
-    /** EP-04. */
     @GetMapping("/sessione")
     public SessioneDto sessione(@AuthenticationPrincipal Jwt jwt) {
         return servizio.sessione(ServizioToken.utenteId(jwt), ServizioToken.ruoli(jwt),

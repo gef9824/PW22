@@ -32,8 +32,8 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * UC-11, SD-5, RB-19, V-11: il job chiude le confermate la cui fascia e' cominciata da almeno 16 minuti; usa solo il Clock
- * iniettato, e' idempotente (una transazione breve per riga, C-11) e nei test non parte da solo.
+ * UC-11, SD-5, RB-19, V-11: il job chiude le confermate la cui fascia è cominciata da almeno 16 minuti; usa solo il Clock
+ * iniettato, è idempotente (una transazione breve per riga, C-11) e nei test non parte da solo.
  */
 @DatabaseDiTest
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
@@ -126,7 +126,7 @@ class JobChiusuraTest {
 
     @Test
     void ilCriterioUsaLOrologioNonLOraDelSistema() {
-        // la fascia e' fra due giorni: con l'ora vera sarebbe lontana, con l'orologio fissato dopo l'inizio e' scaduta
+        // la fascia è fra due giorni: con l'ora vera sarebbe lontana, con l'orologio fissato dopo l'inizio è scaduta
         int id = inserisci("Ferrari", "L20", giorno.atTime(15, 0), "CONFERMATA");
         clock.fissa(giorno.atTime(14, 59));
         job.esegui();
@@ -141,7 +141,7 @@ class JobChiusuraTest {
         PrenotazioneService servizio = mock(PrenotazioneService.class);
         when(servizio.chiudiScadute()).thenThrow(new IllegalStateException("database non raggiungibile")).thenReturn(3);
         ChiusuraPrenotazioniJob fittizio = new ChiusuraPrenotazioniJob(servizio);
-        fittizio.esegui();      // l'errore e' registrato, non si propaga
+        fittizio.esegui();      // l'errore è registrato, non si propaga
         fittizio.esegui();
         verify(servizio, times(2)).chiudiScadute();
     }

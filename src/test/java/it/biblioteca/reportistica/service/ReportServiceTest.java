@@ -16,17 +16,17 @@ import it.biblioteca.comune.exception.RichiestaNonValidaException;
 class ReportServiceTest {
 
     private static final ZoneId FUSO = ZoneId.of("Europe/Rome");
-    // giovedi' 15 ottobre 2026, 10:30
+    // giovedì 15 ottobre 2026, 10:30
     private static final LocalDateTime ORA = LocalDateTime.of(2026, 10, 15, 10, 30);
     private final ReportService servizio = new ReportService(null,
             Clock.fixed(ORA.atZone(FUSO).toInstant(), FUSO));
 
     @Test
     void ognigiornoHaDieciFasceMaLaDomenicaNeHaZero() {
-        // da lunedi' 12 a sabato 17 ottobre, in una data successiva: 6 giorni × 10
+        // da lunedì 12 a sabato 17 ottobre, in una data successiva: 6 giorni × 10
         LocalDateTime dopo = LocalDateTime.of(2026, 11, 1, 0, 0);
         assertThat(ReportService.fasceConcluse(LocalDate.of(2026, 10, 12), LocalDate.of(2026, 10, 17), dopo)).isEqualTo(60);
-        // con la domenica in mezzo: lunedi' 12 … lunedi' 19 = 7 giorni di apertura
+        // con la domenica in mezzo: lunedì 12 … lunedì 19 = 7 giorni di apertura
         assertThat(ReportService.fasceConcluse(LocalDate.of(2026, 10, 12), LocalDate.of(2026, 10, 19), dopo)).isEqualTo(70);
         assertThat(ReportService.fasceConcluse(LocalDate.of(2026, 10, 18), LocalDate.of(2026, 10, 18), dopo)).as("solo domenica").isZero();
     }
@@ -34,7 +34,7 @@ class ReportServiceTest {
     @Test
     void siContanoSoloLeFasceGiaFinite() {
         LocalDate oggi = ORA.toLocalDate();
-        // alle 10:30 e' finita la fascia 9:00-10:00; quella delle 10:00 finisce alle 11:00
+        // alle 10:30 è finita la fascia 9:00-10:00; quella delle 10:00 finisce alle 11:00
         assertThat(ReportService.fasceConcluse(oggi, oggi, ORA)).isEqualTo(1);
         assertThat(ReportService.fasceConcluse(oggi, oggi, oggi.atTime(10, 0))).as("alle 10:00 in punto: finita").isEqualTo(1);
         assertThat(ReportService.fasceConcluse(oggi, oggi, oggi.atTime(9, 59, 59))).isZero();
@@ -42,7 +42,7 @@ class ReportServiceTest {
         assertThat(ReportService.fasceConcluse(oggi, oggi, oggi.atTime(23, 59))).isEqualTo(10);
         // giorni futuri: nessuna
         assertThat(ReportService.fasceConcluse(oggi.plusDays(1), oggi.plusDays(3), ORA)).isZero();
-        // ieri per intero piu' le prime di oggi
+        // ieri per intero più le prime di oggi
         assertThat(ReportService.fasceConcluse(oggi.minusDays(1), oggi, ORA)).isEqualTo(11);
     }
 

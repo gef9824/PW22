@@ -13,7 +13,7 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 
 /**
  * Esegue gli script SQL di {@code src/main/resources/db} sul database dei test. Lo schema contiene
- * {@code USE biblioteca;}: la riga e' sostituita con il database della connessione, che per i test
+ * {@code USE biblioteca;}: la riga è sostituita con il database della connessione, che per i test
  * finisce sempre con _test (vedi {@link DatabaseDiTest}).
  */
 public final class ScriptSql {

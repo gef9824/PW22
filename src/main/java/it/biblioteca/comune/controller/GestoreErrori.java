@@ -38,7 +38,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 
 /**
- * Unico punto in cui le eccezioni diventano risposte (C-10). Produce sempre un {@link ErroreDto};
+ * Unico punto in cui le eccezioni diventano risposte. Produce sempre un {@link ErroreDto};
  * 401 e 403 nascono dal filtro di sicurezza e usano lo stesso formato.
  */
 @RestControllerAdvice
@@ -48,7 +48,7 @@ public class GestoreErrori {
 
     private static final String PREFISSO_API = "/api/";
 
-    /** Nome del vincolo di unicita' del database (V-06) -> codice 409. */
+    /** Nome del vincolo di unicità del database -> codice 409. */
     private static final Map<String, CodiceErrore> VINCOLI = new LinkedHashMap<>();
 
     static {
@@ -145,9 +145,9 @@ public class GestoreErrori {
     }
 
     /**
-     * Una violazione di unicita' sfuggita ai controlli del servizio (concorrenza, V-09) diventa il 409 del vincolo
-     * violato. Un vincolo non previsto non e' un errore del chiamante: e' un 500, di cui si registrano solo tipo e codice SQL
-     * (il messaggio del database puo' contenere il valore duplicato, cioe' un dato personale).
+     * Una violazione di unicità sfuggita ai controlli del servizio (due richieste concorrenti) diventa il 409 del vincolo
+     * violato. Un vincolo non previsto non è un errore del chiamante: è un 500, di cui si registrano solo tipo e codice SQL
+     * (il messaggio del database può contenere il valore duplicato, cioè un dato personale).
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErroreDto> integritaViolata(DataIntegrityViolationException e,
@@ -170,8 +170,8 @@ public class GestoreErrori {
     }
 
     /**
-     * Timeout di attesa di un blocco (MySQL 1205) o deadlock (1213): la transazione e' annullata per intero, quindi
-     * riprovare e' sicuro. Si registra solo il tipo di eccezione, senza messaggio ne' dati; il client non riceve dettagli.
+     * Timeout di attesa di un blocco (MySQL 1205) o deadlock (1213): la transazione è annullata per intero, quindi
+     * riprovare è sicuro. Si registra solo il tipo di eccezione, senza messaggio né dati; il client non riceve dettagli.
      */
     @ExceptionHandler(PessimisticLockingFailureException.class)
     public ResponseEntity<ErroreDto> conflittoDiConcorrenza(PessimisticLockingFailureException e,
@@ -182,8 +182,8 @@ public class GestoreErrori {
     }
 
     /**
-     * Ultimo gestore (C-10): un errore non previsto sulle API e' un 500 generico; metodo, percorso e stack trace vanno solo nel log.
-     * Prosegue invece, con il suo stato, cio' che ne ha gia' uno (404, 405, 415...: {@link ErrorResponse}), 401 e 403 di Spring
+     * Ultimo gestore: un errore non previsto sulle API è un 500 generico; metodo, percorso e stack trace vanno solo nel log.
+     * Prosegue invece, con il suo stato, ciò che ne ha già uno (404, 405, 415...: {@link ErrorResponse}), 401 e 403 di Spring
      * Security, la connessione chiusa dal client e ogni errore fuori da {@code /api/} (la pagina di errore HTML).
      */
     @ExceptionHandler(Exception.class)

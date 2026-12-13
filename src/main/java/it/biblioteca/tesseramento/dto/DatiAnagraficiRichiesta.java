@@ -8,7 +8,7 @@ import it.biblioteca.comune.validation.EmailValida;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** EP-08 (registrazione allo sportello) ed EP-09 (correzione): i cinque dati anagrafici. */
+/** Registrazione allo sportello e correzione: i cinque dati anagrafici. */
 public record DatiAnagraficiRichiesta(
         @NotBlank @Size(max = 60) String nome,
         @NotBlank @Size(max = 60) String cognome,

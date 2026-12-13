@@ -15,7 +15,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 /**
  * Prima di ogni prova riporta il database di test allo stato dello schema appena creato: tabelle vuote tranne i dati di
  * riferimento (4 ruoli, 3 spazi). Di norma svuota le tabelle (veloce); se il database non ha lo schema, o i dati di
- * riferimento sono stati alterati, lo ricrea dallo script. Il nome del database e' gia' controllato (_test).
+ * riferimento sono stati alterati, lo ricrea dallo script. Il nome del database è già controllato (_test).
  */
 public class SchemaPulitoExtension implements BeforeEachCallback {
 

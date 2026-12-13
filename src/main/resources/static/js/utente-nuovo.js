@@ -1,6 +1,6 @@
 /*
- * S-13 Registrazione di un utente allo sportello (UC-14; EP-08, EP-09, EP-07). Lo stesso modulo, precompilato con ?id=N, serve
- * a correggere i dati (EP-09). La password provvisoria si mostra una sola volta, in questo elemento della pagina: non va mai
+ * Registrazione di un utente allo sportello. Lo stesso modulo, precompilato con ?id=N, serve
+ * a correggere i dati. La password provvisoria si mostra una sola volta, in questo elemento della pagina: non va mai
  * nell'indirizzo, in localStorage o sessionStorage, nei cookie o nella console; si svuota dal DOM quando si registra un altro
  * utente, quando si preme «nascondila» e quando si lascia la pagina (anche se il browser la tiene in memoria per «indietro»).
  */
@@ -45,7 +45,7 @@
   function errore(r) {
     var codice = r.dati && r.dati.codice;
     if (codice === 'CODICE_FISCALE_GIA_REGISTRATO' || codice === 'EMAIL_GIA_REGISTRATA') {
-      // il messaggio e' quello del server (senza il dato); il suggerimento rimanda alla ricerca
+      // il messaggio è quello del server (senza il dato); il suggerimento rimanda alla ricerca
       B.avviso('err', B.messaggioErrore(r));
       B.erroreSulCampo(modulo, codice === 'EMAIL_GIA_REGISTRATA' ? 'email' : 'codiceFiscale', B.messaggioErrore(r));
       $('suggerimento').classList.remove('d-none');

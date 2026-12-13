@@ -1,6 +1,6 @@
 package it.biblioteca.prestiti.dto;
 
-/** Filtro di EP-35: i prestiti conclusi non sono disponibili al personale (RNF-04), quindi non c'e' CONCLUSI. */
+/** Filtro dei prestiti per il personale: i prestiti conclusi non sono disponibili al personale, quindi non c'è CONCLUSI. */
 public enum StatoPrestiti {
     APERTI, IN_RITARDO
 }

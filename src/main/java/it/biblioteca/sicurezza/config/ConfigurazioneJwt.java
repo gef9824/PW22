@@ -25,7 +25,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 /**
- * Chiave e codifica dei token (D-03, A-01): HS256 con una chiave simmetrica di almeno 256 bit, letta in Base64 da
+ * Chiave e codifica dei token: HS256 con una chiave simmetrica di almeno 256 bit, letta in Base64 da
  * {@code BIBLIOTECA_JWT_KEY}. Se manca, solo nei profili {@code local} e {@code test} se ne genera una per lo sviluppo
  * (i token non sopravvivono al riavvio); negli altri profili l'applicazione non parte.
  */
@@ -65,7 +65,7 @@ public class ConfigurazioneJwt {
         return new NimbusJwtEncoder(new ImmutableSecret<>(chiaveJwt));
     }
 
-    /** La scadenza si controlla con il Clock dell'applicazione e senza tolleranza: 8 ore sono 8 ore (C-03). */
+    /** La scadenza si controlla con il Clock dell'applicazione e senza tolleranza: 8 ore sono 8 ore. */
     @Bean
     public JwtDecoder jwtDecoder(SecretKey chiaveJwt, Clock clock) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(chiaveJwt).macAlgorithm(MacAlgorithm.HS256).build();

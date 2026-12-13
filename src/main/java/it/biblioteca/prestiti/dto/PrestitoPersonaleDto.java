@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 import it.biblioteca.prestiti.entity.Prestito;
 
-/** Come {@link PrestitoDto} senza l'utente: i propri prestiti e lo storico letture (EP-36). */
+/** Come {@link PrestitoDto} senza l'utente: i propri prestiti e lo storico letture. */
 public record PrestitoPersonaleDto(Integer id, CopiaPrestataDto copia, LocalDate dataInizio, LocalDate dataScadenza,
         LocalDate dataRestituzione, boolean inRitardo, int giorniDiRitardo) {
 

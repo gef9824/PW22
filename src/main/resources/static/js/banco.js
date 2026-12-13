@@ -1,20 +1,20 @@
 /*
- * S-09 Banco prestiti (UC-03, UC-04, UC-16; EP-06, EP-07, EP-31, EP-32, EP-33, EP-34). Pensata per il lettore di codici, che
+ * Banco prestiti. Pensata per il lettore di codici, che
  * scrive come una tastiera e preme Invio: ogni passo si conclude con Invio e il cursore passa da solo al successivo; ogni
- * passo e' annunciato a chi usa un lettore di schermo. Mentre una richiesta e' in corso i pulsanti sono disabilitati e un
+ * passo è annunciato a chi usa un lettore di schermo. Mentre una richiesta è in corso i pulsanti sono disabilitati e un
  * secondo Invio non parte (doppio invio). Nessuna regola di business: le regole le applica il server, la pagina mostra
- * il suo messaggio. I dati personali non entrano mai nell'indirizzo della pagina ne' nei messaggi d'errore.
+ * il suo messaggio. I dati personali non entrano mai nell'indirizzo della pagina né nei messaggi d'errore.
  */
 (function () {
   'use strict';
   var B = window.Biblioteca;
-  var GIORNI_DI_PRESTITO = 30; // solo per l'anteprima: la scadenza vera e' dataScadenza della risposta (RB-09)
+  var GIORNI_DI_PRESTITO = 30; // solo per l'anteprima: la scadenza vera è dataScadenza della risposta
 
   var oggi = null;
   var utente = null;   // { id, nome, cognome } scelto per il prestito
   var copia = null;    // codice inventario della copia trovata per il prestito
   var prestito = null; // codice inventario della copia con il prestito da chiudere
-  var inCorso = false; // una richiesta e' in volo: ogni altro invio e' ignorato
+  var inCorso = false; // una richiesta è in volo: ogni altro invio è ignorato
 
   var $ = B.$;
 
@@ -148,7 +148,7 @@
         scegliUtente(trovati[0]);
         return;
       }
-      // piu' risultati: solo il necessario per riconoscere la persona (nome, ultime 4 del codice fiscale, tessera)
+      // più risultati: solo il necessario per riconoscere la persona (nome, ultime 4 del codice fiscale, tessera)
       trovati.forEach(function (u) {
         var s = situazione(u.tessera);
         var b = B.el('button', { type: 'button', classe: 'btn btn-outline-primary w-100 text-start',
@@ -227,7 +227,7 @@
     var codice = copia;
     esegui(function () { return B.chiama('POST', B.URL.prestiti, { utenteId: scelto.id, codiceInventario: codice }); }, function (r) {
       if (!r.ok) {
-        // i dati inseriti restano; il messaggio e' quello del server (tessera, limite, blocco, copia ritirata o gia' in prestito)
+        // i dati inseriti restano; il messaggio è quello del server (tessera, limite, blocco, copia ritirata o già in prestito)
         B.avviso('err', B.messaggioErrore(r));
         B.annuncia('Prestito non registrato. ' + B.messaggioErrore(r));
         $('registra-prestito').focus();
@@ -311,7 +311,7 @@
         B.avviso(r.dati && r.dati.codice === 'NESSUN_PRESTITO_APERTO' ? 'warn' : 'err', testo);
         B.annuncia(testo);
         if (r.dati && r.dati.codice === 'NESSUN_PRESTITO_APERTO') {
-          // il prestito non c'e' piu': si riparte dal codice
+          // il prestito non c'è più: si riparte dal codice
           prestito = null;
           $('scheda-prestito').classList.add('d-none');
           $('ritira').checked = false;

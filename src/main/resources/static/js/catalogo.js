@@ -1,6 +1,6 @@
 /*
- * S-03 Catalogo: ricerca e risultati (UC-01, EP-20, EP-22). I parametri stanno nell'indirizzo (?criterio=&q=...): la ricerca
- * si puo' salvare, condividere e riaprire con «indietro». Nessun dato entra nella pagina come HTML.
+ * Catalogo: ricerca e risultati. I parametri stanno nell'indirizzo (?criterio=&q=...): la ricerca
+ * si può salvare, condividere e riaprire con «indietro». Nessun dato entra nella pagina come HTML.
  */
 (function () {
   'use strict';
@@ -131,7 +131,7 @@
   document.getElementById('pag-succ').firstElementChild.addEventListener('click', function () { cerca(paginaCorrente + 1, true); });
   window.addEventListener('popstate', function () { var p = dagliIndirizzo(); if (p !== null) { cerca(p, false); } });
 
-  // elenco dei generi (EP-22); poi, se l'indirizzo ha gia' una ricerca, la si esegue
+  // elenco dei generi; poi, se l'indirizzo ha già una ricerca, la si esegue
   B.chiama('GET', B.URL.generi).then(function (r) {
     var sel = document.getElementById('genereId');
     if (r.ok) {

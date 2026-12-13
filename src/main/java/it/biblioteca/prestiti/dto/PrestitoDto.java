@@ -6,7 +6,7 @@ import it.biblioteca.prestiti.entity.Prestito;
 import it.biblioteca.tesseramento.dto.UtenteSinteticoDto;
 
 /**
- * Prestito visto dal personale (EP-32, EP-33, EP-34, EP-35). {@code dataScadenza} e' inizio piu' 30 giorni (RB-09);
+ * Prestito visto dal personale. {@code dataScadenza} è inizio più 30 giorni;
  * {@code inRitardo} e {@code giorniDiRitardo} valgono per i prestiti aperti, calcolati con la data letta dal servizio.
  */
 public record PrestitoDto(Integer id, UtenteSinteticoDto utente, CopiaPrestataDto copia, LocalDate dataInizio,

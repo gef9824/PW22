@@ -2,7 +2,7 @@ package it.biblioteca.prenotazioni.dto;
 
 import it.biblioteca.prenotazioni.entity.Risorsa;
 
-/** Una risorsa libera in una fascia (EP-39). */
+/** Una risorsa libera in una fascia. */
 public record RisorsaLiberaDto(Short id, String codice, int capienza) {
 
     public static RisorsaLiberaDto da(Risorsa r) {

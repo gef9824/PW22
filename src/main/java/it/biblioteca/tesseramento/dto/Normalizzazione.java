@@ -2,7 +2,7 @@ package it.biblioteca.tesseramento.dto;
 
 import java.util.Locale;
 
-/** Normalizzazione dei dati in ingresso (2.4.2): spazi ai bordi eliminati; codice fiscale in maiuscolo. */
+/** Normalizzazione dei dati in ingresso: spazi ai bordi eliminati; codice fiscale in maiuscolo. */
 final class Normalizzazione {
 
     private Normalizzazione() {

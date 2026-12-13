@@ -41,13 +41,13 @@ import it.biblioteca.tesseramento.repository.TesseraRepository;
 import it.biblioteca.tesseramento.repository.UtenteRepository;
 
 /**
- * Utenti, preiscrizione, registrazione allo sportello, ricerca, profilo (UC-13, UC-14, UC-16, UC-17). Con
+ * Utenti, preiscrizione, registrazione allo sportello, ricerca, profilo. Con
  * {@link TesseraService} e {@link AccountPersonaleService} forma il modulo tesseramento.
  */
 @Service
 public class UtenteService {
 
-    /** RB-10: un prestito in ritardo da piu' di questi giorni blocca i nuovi prestiti. */
+    /** Un prestito in ritardo da più di questi giorni blocca i nuovi prestiti. */
     public static final int GIORNI_RITARDO_BLOCCO = 15;
 
     private static final Pattern CODICE_FISCALE = Pattern.compile("[A-Za-z0-9]{16}");
@@ -71,7 +71,7 @@ public class UtenteService {
 
     // ------------------------------------------------------------------ scritture
 
-    /** UC-13, RB-01: account con ruolo UTENTE e tessera in attesa. 409 se codice fiscale o email sono gia' registrati. */
+    /** Account con ruolo UTENTE e tessera in attesa. 409 se codice fiscale o email sono già registrati. */
     @Transactional
     public PreiscrizioneRisposta preiscrivi(PreiscrizioneRichiesta richiesta) {
         LocalDate oggi = LocalDate.now(clock);
@@ -84,8 +84,8 @@ public class UtenteService {
     }
 
     /**
-     * UC-14, RB-02: registra l'utente allo sportello con la tessera gia' attiva e una password provvisoria da
-     * cambiare al primo accesso (A-04). La password compare solo nella risposta (API-13).
+     * Registra l'utente allo sportello con la tessera già attiva e una password provvisoria da
+     * cambiare al primo accesso. La password compare solo nella risposta.
      */
     @Transactional
     public RegistrazioneRisposta registraAlloSportello(DatiAnagraficiRichiesta dati) {
@@ -102,7 +102,7 @@ public class UtenteService {
     }
 
     /**
-     * Crea un account verificando prima RB-03 (codice fiscale, poi email; la garanzia finale sono gli UNIQUE).
+     * Crea un account dopo aver controllato codice fiscale ed email, in quest'ordine (la garanzia finale sono gli UNIQUE).
      * Usato anche da {@link AccountPersonaleService#crea}.
      */
     @Transactional
@@ -115,7 +115,7 @@ public class UtenteService {
         return utenti.saveAndFlush(utente);
     }
 
-    /** UC-14, flusso 3a: sostituzione dei cinque dati anagrafici. 404 se non e' un utente, 409 per RB-03. */
+    /** Sostituisce i cinque dati anagrafici. 404 se non è un utente, 409 se codice fiscale o email sono già usati. */
     @Transactional
     public UtenteDto correggi(Integer id, DatiAnagraficiRichiesta dati) {
         LocalDate oggi = LocalDate.now(clock);
@@ -126,7 +126,7 @@ public class UtenteService {
         return dto(utente, oggi);
     }
 
-    /** UC-17: l'utente modifica solo la propria email (API-12). */
+    /** L'utente modifica solo la propria email. */
     @Transactional
     public ProfiloDto cambiaEmail(Integer utenteId, ProfiloRichiesta richiesta) {
         LocalDate oggi = LocalDate.now(clock);
@@ -138,8 +138,8 @@ public class UtenteService {
     }
 
     /**
-     * Blocco della riga dell'utente (C-05). Va chiamato come prima lettura di una transazione gia' aperta: per
-     * questo la propagazione e' MANDATORY. 404 se l'utente non esiste.
+     * Blocco della riga dell'utente. Va chiamato come prima lettura di una transazione già aperta: per
+     * questo la propagazione è MANDATORY. 404 se l'utente non esiste.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Utente caricaPerAggiornamento(Integer id) {
@@ -148,15 +148,15 @@ public class UtenteService {
     }
 
     /**
-     * Blocca la riga dell'utente senza leggere altro (C-05): per i metodi che subito dopo bloccano un'altra riga
-     * (PrestitoService). Se l'utente non esiste: 404 {@code UTENTE_NON_TROVATO}. Transazione gia' aperta (MANDATORY).
+     * Blocca la riga dell'utente senza leggere altro: per i metodi che subito dopo bloccano un'altra riga
+     * (PrestitoService). Se l'utente non esiste: 404 {@code UTENTE_NON_TROVATO}. Transazione già aperta (MANDATORY).
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void bloccaRiga(Integer id) {
         utenti.bloccaRiga(id).orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.UTENTE_NON_TROVATO));
     }
 
-    /** Un utente e' un account con il ruolo UTENTE: gli altri sono come inesistenti (404). */
+    /** Un utente è un account con il ruolo UTENTE: gli altri sono come inesistenti (404). */
     @Transactional(readOnly = true)
     public void verificaUtente(Integer id) {
         if (utenti.contaConRuolo(id, NomeRuolo.UTENTE) == 0) {
@@ -171,7 +171,7 @@ public class UtenteService {
 
     // ------------------------------------------------------------------ letture
 
-    /** UC-16: ricerca per codice fiscale esatto, email esatta o inizio del cognome (EP-06). */
+    /** Ricerca per codice fiscale esatto, email esatta o inizio del cognome. */
     @Transactional(readOnly = true)
     public Pagina<UtenteRicercaDto> cerca(String q, int pagina, int dimensione) {
         LocalDate oggi = LocalDate.now(clock);
@@ -181,13 +181,13 @@ public class UtenteService {
                 TesseraDto.da(java.util.Optional.ofNullable(tessereDegliUtenti.get(u.getId())), oggi)));
     }
 
-    /** Scheda di un utente (EP-07): anagrafica, ruoli, tessera, prestiti aperti, blocco per ritardo. */
+    /** Scheda di un utente: anagrafica, ruoli, tessera, prestiti aperti, blocco per ritardo. */
     @Transactional(readOnly = true)
     public UtenteDto scheda(Integer id) {
         return dto(trova(id), LocalDate.now(clock));
     }
 
-    /** Il proprio profilo (EP-12): disponibile con qualunque situazione della tessera. */
+    /** Il proprio profilo: disponibile con qualunque situazione della tessera. */
     @Transactional(readOnly = true)
     public ProfiloDto profilo(Integer utenteId) {
         LocalDate oggi = LocalDate.now(clock);
@@ -195,13 +195,13 @@ public class UtenteService {
         return ProfiloDto.da(utente, TesseraDto.da(tessere.findByUtenteId(utenteId), oggi));
     }
 
-    /** Q-04: numero di prestiti aperti (il tetto di RB-08 lo applica PrestitoService, dopo il blocco). */
+    /** Numero di prestiti aperti (il tetto lo applica PrestitoService, dopo il blocco). */
     @Transactional(readOnly = true)
     public int prestitiAperti(Integer utenteId) {
         return (int) utenti.contaPrestitiAperti(utenteId);
     }
 
-    /** Q-05, RB-10: ha un prestito aperto scaduto da piu' di 15 giorni (il giorno 15 no, il 16 si'). */
+    /** Ha un prestito aperto scaduto da più di 15 giorni (il giorno 15 no, il 16 sì). */
     @Transactional(readOnly = true)
     public boolean bloccatoPerRitardo(Integer utenteId, LocalDate oggi) {
         return utenti.contaPrestitiScadutiPrima(utenteId, oggi.minusDays(GIORNI_RITARDO_BLOCCO)) > 0;
@@ -209,7 +209,7 @@ public class UtenteService {
 
     // ------------------------------------------------------------------ comuni al modulo
 
-    /** Ricerca paginata tra gli account con almeno uno dei ruoli indicati; {@code q} puo' essere null. */
+    /** Ricerca paginata tra gli account con almeno uno dei ruoli indicati; {@code q} può essere null. */
     Page<Utente> cercaAccount(Collection<NomeRuolo> nomiRuoli, String q, int pagina, int dimensione) {
         String codiceFiscale = null;
         String email = null;
@@ -237,7 +237,7 @@ public class UtenteService {
                 .collect(Collectors.toMap(t -> t.getUtente().getId(), Function.identity()));
     }
 
-    /** Un utente e' un account con il ruolo UTENTE; negli altri casi e' come se non esistesse (404). */
+    /** Un utente è un account con il ruolo UTENTE; negli altri casi è come se non esistesse (404). */
     private Utente trova(Integer id) {
         return utenti.findById(id).filter(u -> u.haRuolo(NomeRuolo.UTENTE))
                 .orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.UTENTE_NON_TROVATO));
@@ -249,7 +249,7 @@ public class UtenteService {
                 bloccatoPerRitardo(id, oggi));
     }
 
-    /** RB-03: codice fiscale ed email sono unici (anche per il personale). {@code escludiId} e' l'account stesso. */
+    /** Codice fiscale ed email sono unici (anche per il personale). {@code escludiId} è l'account stesso. */
     void verificaUnicita(Integer escludiId, String codiceFiscale, String email) {
         if (codiceFiscale != null) {
             utenti.findByCodiceFiscale(codiceFiscale).filter(u -> !u.getId().equals(escludiId)).ifPresent(u -> {

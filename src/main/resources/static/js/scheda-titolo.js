@@ -1,4 +1,4 @@
-/* S-04 Scheda del titolo (UC-01, EP-21). Il numero del titolo e' l'ultimo pezzo del percorso. */
+/* Scheda del titolo. Il numero del titolo è l'ultimo pezzo del percorso. */
 (function () {
   'use strict';
   var B = window.Biblioteca;

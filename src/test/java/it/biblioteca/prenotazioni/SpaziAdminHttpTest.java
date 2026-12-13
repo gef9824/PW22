@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,7 +94,7 @@ class SpaziAdminHttpTest {
         assertThat(campo(r, "$.nome")).isEqualTo("Studio silenzioso");
         assertThat(campo(r, "$.tipo")).isEqualTo("SALA_STUDIO");
         assertThat(lista(r, "$.risorse")).hasSize(20);
-        // lo stesso nome sullo stesso spazio e' ammesso, quello di un altro no
+        // lo stesso nome sullo stesso spazio è ammesso, quello di un altro no
         assertThat(stato(admin.put("/api/v1/spazi/" + studio, "{\"nome\":\"Studio silenzioso\"}"))).isEqualTo(200);
         assertErrore(admin.put("/api/v1/spazi/" + studio, "{\"nome\":\"sala lettura\"}"), 409, "SPAZIO_GIA_PRESENTE");
         assertErrore(admin.put("/api/v1/spazi/127", "{\"nome\":\"Altro\"}"), 404, "SPAZIO_NON_TROVATO");
@@ -112,14 +113,14 @@ class SpaziAdminHttpTest {
         assertErrore(admin.post("/api/v1/spazi/" + lettura + "/risorse", risorsaJson("L42", 2)), 409, "CAPIENZA_NON_COERENTE");
         assertErrore(admin.post("/api/v1/spazi/" + spazio("SALA_STUDIO") + "/risorse", risorsaJson("S99", 4)), 409, "CAPIENZA_NON_COERENTE");
         assertErrore(admin.post("/api/v1/spazi/" + lettura + "/risorse", risorsaJson("L41", 1)), 409, "RISORSA_GIA_PRESENTE");
-        // la sala gruppi e' una sola risorsa con la capienza della sala
+        // la sala gruppi è una sola risorsa con la capienza della sala
         int gruppi = spazio("SALA_GRUPPI");
         assertErrore(admin.post("/api/v1/spazi/" + gruppi + "/risorse", risorsaJson("G02", 8)), 409, "CAPIENZA_NON_COERENTE");
         MvcResult nuovo = admin.post("/api/v1/spazi", "{\"nome\":\"Aula seminari\",\"tipo\":\"SALA_GRUPPI\"}");
         int aula = Integer.parseInt(campo(nuovo, "$.id"));
         assertErrore(admin.post("/api/v1/spazi/" + aula + "/risorse", risorsaJson("A01", 1)), 409, "CAPIENZA_NON_COERENTE");
         assertThat(stato(admin.post("/api/v1/spazi/" + aula + "/risorse", risorsaJson("A01", 20)))).isEqualTo(201);
-        // lo stesso codice in due spazi diversi e' ammesso
+        // lo stesso codice in due spazi diversi è ammesso
         assertThat(stato(admin.post("/api/v1/spazi/" + spazio("SALA_STUDIO") + "/risorse", risorsaJson("L41", 1)))).isEqualTo(201);
         assertErrore(admin.post("/api/v1/spazi/9999/risorse", risorsaJson("X", 1)), 404, "SPAZIO_NON_TROVATO");
         for (String errato : new String[] { "{}", risorsaJson("", 1), risorsaJson("X", 0), risorsaJson("X", 32768),
@@ -137,7 +138,7 @@ class SpaziAdminHttpTest {
         assertErrore(admin.put("/api/v1/risorse/" + l01, risorsaJson("L02", 1)), 409, "RISORSA_GIA_PRESENTE");
         assertThat(stato(admin.put("/api/v1/risorse/" + l01, risorsaJson("L01A", 1)))).as("stesso codice sulla stessa risorsa").isEqualTo(200);
         assertErrore(admin.put("/api/v1/risorse/" + l01, risorsaJson("L01A", 3)), 409, "CAPIENZA_NON_COERENTE");
-        // la sala gruppi si puo' ridimensionare, restando almeno 2
+        // la sala gruppi si può ridimensionare, restando almeno 2
         int g01 = risorsa("G01");
         MvcResult g = admin.put("/api/v1/risorse/" + g01, risorsaJson("G01", 10));
         assertThat(stato(g)).isEqualTo(200);
@@ -170,9 +171,9 @@ class SpaziAdminHttpTest {
         assertThat(campo(r, "$.prenotazioniFutureConfermate")).isEqualTo("2");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM prenotazione WHERE risorsa_id = ? AND stato = 'CONFERMATA'", Integer.class, l05))
                 .as("le confermate restano").isEqualTo(2);
-        // e' idempotente
+        // è idempotente
         assertThat(campo(admin.post("/api/v1/risorse/" + l05 + "/disattivazione"), "$.risorsa.attiva")).isEqualTo("false");
-        // una risorsa chiusa non si prenota piu'
+        // una risorsa chiusa non si prenota più
         ClienteHttp ferrari = AccessiDiProva.comeId(mvc, jdbc, servizioToken, utente);
         assertErrore(ferrari.post("/api/v1/prenotazioni", "{\"risorsaId\":" + l05 + ",\"inizioFascia\":\"" + dopodomani.atTime(15, 0)
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")) + "\"}"), 409, "RISORSA_NON_ATTIVA");
@@ -190,7 +191,7 @@ class SpaziAdminHttpTest {
         int l06 = risorsa("L06");
         int utente = jdbc.queryForObject("SELECT id FROM utente WHERE cognome = 'Ferrari'", Integer.class);
         LocalDate oggi = LocalDateTime.now(clock).toLocalDate();
-        // oggi alle 8:00 una fascia delle 9:00 e' ancora futura; una del giorno feriale precedente no (il lunedi' si torna a sabato: la domenica non ha fasce, ck_pren_fascia)
+        // oggi alle 8:00 una fascia delle 9:00 è ancora futura; una del giorno feriale precedente no (il lunedì si torna a sabato: la domenica non ha fasce, ck_pren_fascia)
         LocalDate passato = oggi.minusDays(oggi.getDayOfWeek() == DayOfWeek.MONDAY ? 2 : 1);
         jdbc.update("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) VALUES (?, ?, ?, 'CONFERMATA', NOW())",
                 utente, l06, oggi.atTime(9, 0));
@@ -202,7 +203,8 @@ class SpaziAdminHttpTest {
     // ------------------------------------------------------------------ ordine dei controlli del servizio (API-07)
 
     @Test
-    void conUnCodiceGiaUsatoEUnaCapienzaNonCoerenteSiSegnalaPrimaIlCodice() throws Exception {
+    @DisplayName("Con un codice già usato e una capienza non coerente si segnala prima il codice")
+    void codiceGiaUsatoSegnalatoPrimaDellaCapienza() throws Exception {
         int lettura = spazio("SALA_LETTURA");
         int l01 = risorsa("L01");
         assertErrore("EP-47", admin.post("/api/v1/spazi/" + lettura + "/risorse", risorsaJson("L02", 3)), 409, "RISORSA_GIA_PRESENTE");

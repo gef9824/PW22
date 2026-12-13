@@ -1,5 +1,5 @@
 -- =====================================================================
--- Biblioteca Civica - PW22 - Dati dimostrativi (RNF-05, V-07)
+-- Biblioteca Civica - PW22 - Dati dimostrativi
 -- Pochi dati leggibili per le demo. Da eseguire su uno schema appena creato
 -- (scripts/carica-database.ps1 -Dati dimostrativi). I giorni sono relativi alla data
 -- di caricamento: prestiti in ritardo, tessere in scadenza e prenotazioni restano
@@ -72,7 +72,7 @@ INSERT INTO tessera (utente_id, stato)
 SELECT id, 'IN_ATTESA' FROM utente WHERE codice_fiscale IN ('DEMOUTE000000006', 'DEMOUTE000000007');
 
 -- ---------------------------------------------------------------------
--- Catalogo: 4 generi, 12 autori, 12 titoli, 27 copie (INV-000027 e' ritirata)
+-- Catalogo: 4 generi, 12 autori, 12 titoli, 27 copie (INV-000027 è ritirata)
 -- ---------------------------------------------------------------------
 INSERT INTO genere (nome) VALUES ('Narrativa'), ('Poesia'), ('Ragazzi'), ('Scienze');
 
@@ -146,12 +146,12 @@ INSERT INTO prestito_demo VALUES
   ('DEMOUTE000000001', 'INV-000002',  10, NULL), ('DEMOUTE000000001', 'INV-000005', 150, 130), ('DEMOUTE000000001', 'INV-000010',  90,  70),
   -- Marco: due aperti
   ('DEMOUTE000000002', 'INV-000007',   5, NULL), ('DEMOUTE000000002', 'INV-000013',  12, NULL),
-  -- Sara: 5 prestiti aperti (limite RB-08), nessuno in ritardo
+  -- Sara: 5 prestiti aperti (il limite), nessuno in ritardo
   ('DEMOUTE000000003', 'INV-000001',   3, NULL), ('DEMOUTE000000003', 'INV-000004',   8, NULL), ('DEMOUTE000000003', 'INV-000009',  12, NULL),
   ('DEMOUTE000000003', 'INV-000015',  20, NULL), ('DEMOUTE000000003', 'INV-000021',  25, NULL),
   -- Luca: un prestito scaduto da 5 giorni (in ritardo, non bloccato) e uno regolare
   ('DEMOUTE000000004', 'INV-000017',  35, NULL), ('DEMOUTE000000004', 'INV-000019',   7, NULL),
-  -- Elena: prestito scaduto da 20 giorni (ritardo oltre 15: bloccata, RB-10)
+  -- Elena: prestito scaduto da 20 giorni (ritardo oltre 15: bloccata)
   ('DEMOUTE000000005', 'INV-000024',  50, NULL),
   -- Andrea (tessera scaduta): storico restituito
   ('DEMOUTE000000008', 'INV-000011', 400, 380), ('DEMOUTE000000008', 'INV-000022', 380, 360),
@@ -172,7 +172,7 @@ DROP TEMPORARY TABLE prestito_demo;
 
 -- ---------------------------------------------------------------------
 -- Spazi: 40 posti in sala lettura, 20 in sala studio, 1 risorsa (12 persone) per la sala gruppi
--- (gli spazi sono gia' nello schema)
+-- (gli spazi sono già nello schema)
 -- ---------------------------------------------------------------------
 CREATE TEMPORARY TABLE seq (n INT PRIMARY KEY);
 SET SESSION cte_max_recursion_depth = 10000;
@@ -186,11 +186,11 @@ INSERT INTO risorsa (spazio_id, codice, capienza)
 SELECT sp.id, 'G01', 12 FROM spazio sp WHERE sp.tipo = 'SALA_GRUPPI';
 DROP TEMPORARY TABLE seq;
 
--- Un posto chiuso per manutenzione (RF-SAL-06)
+-- Un posto chiuso per manutenzione
 UPDATE risorsa SET attiva = FALSE WHERE codice = 'L40';
 
 -- ---------------------------------------------------------------------
--- Prenotazioni: giorni di apertura (lunedi'-sabato) prima e dopo oggi
+-- Prenotazioni: giorni di apertura (lunedì-sabato) prima e dopo oggi
 -- ---------------------------------------------------------------------
 SET @p1 := IF(WEEKDAY(DATE_SUB(@oggi, INTERVAL 1 DAY)) = 6, DATE_SUB(@oggi, INTERVAL 2 DAY), DATE_SUB(@oggi, INTERVAL 1 DAY));
 SET @p2 := IF(WEEKDAY(DATE_SUB(@p1, INTERVAL 1 DAY)) = 6, DATE_SUB(@p1, INTERVAL 2 DAY), DATE_SUB(@p1, INTERVAL 1 DAY));
@@ -201,7 +201,7 @@ SET @f2 := IF(WEEKDAY(DATE_ADD(@f1, INTERVAL 1 DAY)) = 6, DATE_ADD(@f1, INTERVAL
 -- giorno: 'p1'..'p3' = giorni di apertura precedenti, 'f1','f2' = successivi; ora = ora piena della fascia
 CREATE TEMPORARY TABLE pren_demo (cf CHAR(16), codice_risorsa VARCHAR(20), giorno CHAR(2), ora INT, stato VARCHAR(25));
 INSERT INTO pren_demo VALUES
-  -- Davide: 4 prenotazioni non annullate nello stesso giorno (limite RB-15) e una annullata
+  -- Davide: 4 prenotazioni non annullate nello stesso giorno (il limite) e una annullata
   ('DEMOUTE000000010', 'L01', 'f1',  9, 'CONFERMATA'), ('DEMOUTE000000010', 'L01', 'f1', 10, 'CONFERMATA'),
   ('DEMOUTE000000010', 'L01', 'f1', 11, 'CONFERMATA'), ('DEMOUTE000000010', 'L01', 'f1', 12, 'CONFERMATA'),
   ('DEMOUTE000000010', 'L01', 'f1', 15, 'ANNULLATA'),

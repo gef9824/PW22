@@ -20,15 +20,15 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Prova del flusso nel browser vero (V-14, V-20, V-22, V-23): pilota Chrome in modalita' headless con il
- * protocollo di debug (CDP) usando solo il JDK, senza Node ne' librerie. Non fa parte dell'applicazione.
+ * Prova del flusso nel browser vero (V-14, V-20, V-22, V-23): pilota Chrome in modalità headless con il
+ * protocollo di debug (CDP) usando solo il JDK, senza Node né librerie. Non fa parte dell'applicazione.
  *
  * Uso:  java scripts/e2e/ProvaBrowser.java  URL_BASE  CARTELLA_SCREENSHOT
  * Con un terzo argomento «dashboard» si prova invece la pagina S-17: accesso come amministratore, indicatori, grafici, periodo.
  * Con «schermate-a» si provano le pagine S-03...S-08: catalogo, scheda, spazi, prenotazioni, prestiti e profilo.
- * Con «scenari» si percorrono i dieci scenari funzionali con gli screenshot numerati e screenshot/didascalie.md: cartella docs/03-test/screenshot. Parte dai dati dimostrativi appena caricati (lo verifica) e usa il comando mysql; il check-in vero richiede un'ora tra i minuti 0 e 12 (dalle 9 alle 18, da lunedi' a sabato), la chiusura automatica un'ora dalle 10.
+ * Con «scenari» si percorrono i dieci scenari funzionali con gli screenshot numerati e screenshot/didascalie.md: cartella docs/03-test/screenshot. Parte dai dati dimostrativi appena caricati (lo verifica) e usa il comando mysql; il check-in vero richiede un'ora tra i minuti 0 e 12 (dalle 9 alle 18, da lunedì a sabato), la chiusura automatica un'ora dalle 10.
  * Con «schermate-b» si provano S-09...S-13: banco prestiti da tastiera, prestiti in corso, check-in, utenti e registrazione. Serve il comando mysql e le variabili BIBLIOTECA_DB_UTENTE, BIBLIOTECA_DB_PASSWORD e BIBLIOTECA_TEST_DB_URL (database _test).
- * L'applicazione deve essere gia' in esecuzione su un database di prova con i dati dimostrativi caricati.
+ * L'applicazione deve essere già in esecuzione su un database di prova con i dati dimostrativi caricati.
  * Chrome blocca ogni indirizzo che non sia localhost: se la pagina chiedesse un file esterno, la prova lo vedrebbe.
  */
 public class ProvaBrowser {
@@ -148,7 +148,7 @@ public class ProvaBrowser {
         verifica(testo("document.querySelector('#menu').textContent").contains("(Operatore)"), "il ruolo e' mostrato");
         schermata("operatore-banco-prestiti");
 
-        // ---- 3. POST dopo piu' GET autenticate: e' il caso in cui il cookie XSRF veniva cancellato (V-14)
+        // ---- 3. POST dopo più GET autenticate: è il caso in cui il cookie XSRF veniva cancellato (V-14)
         navigaA("/password");
         navigaA("/accesso");
         String xsrfPrima = cookieDelSito().getOrDefault("XSRF-TOKEN", Map.of()).get("value") + "";
@@ -164,7 +164,7 @@ public class ProvaBrowser {
         String provvisoria = String.valueOf(registrazione.get("password"));
         verifica(provvisoria.length() == 12, "password provvisoria di 12 caratteri");
 
-        // senza l'intestazione CSRF lo stesso POST e' rifiutato dal server (prova con fetch grezzo)
+        // senza l'intestazione CSRF lo stesso POST è rifiutato dal server (prova con fetch grezzo)
         Object senzaCsrf = valutaPromessa("fetch('/api/v1/utenti', {method:'POST', credentials:'same-origin', headers:"
                 + "{'Content-Type':'application/json'}, body: JSON.stringify({})}).then(r => r.status)");
         verifica(((Number) senzaCsrf).intValue() == 403, "lo stesso POST senza X-XSRF-TOKEN: 403 (" + senzaCsrf + ")");
@@ -275,7 +275,7 @@ public class ProvaBrowser {
         verifica(testo("document.querySelector('#email').value").equals("altra.email@example.it"),
                 "dopo il 409 quanto digitato resta");
 
-        // ---- 7. La nuova preiscritta puo' accedere (tessera in attesa) e la preiscrizione e' vietata a chi e' dentro
+        // ---- 7. La nuova preiscritta può accedere (tessera in attesa) e la preiscrizione è vietata a chi è dentro
         navigaA("/accesso");
         scrivi("#email", "luca.marino@example.it");
         scrivi("#password", "password-lunga-1");
@@ -288,7 +288,7 @@ public class ProvaBrowser {
         clicca("#esci");
         attendiPercorso("/accesso");
 
-        // ---- 8. Accessibilita' e layout (V-25 parziale, G-08): 375 e 1280 px
+        // ---- 8. Accessibilità e layout (V-25 parziale, G-08): 375 e 1280 px
         for (int larghezza : new int[] { 375, 1280 }) {
             cdp.invia("Emulation.setDeviceMetricsOverride",
                     Map.of("width", larghezza, "height", larghezza == 375 ? 812 : 900, "deviceScaleFactor", 1,
@@ -439,11 +439,11 @@ public class ProvaBrowser {
         clicca("#spazi button[data-spazio]");
         attendi("document.querySelectorAll('#giorni button').length === 8");
         verifica(true, "S-05: 8 giorni (oggi e i 7 successivi)");
-        // la domenica e' mostrata e dice che e' chiusa
+        // la domenica è mostrata e dice che è chiusa
         valuta("Array.from(document.querySelectorAll('#giorni button')).find(b => b.getAttribute('aria-label').startsWith('domenica')).click()");
         attendi("!document.querySelector('#chiuso').classList.contains('d-none')");
         verifica(conta("#fasce button") == 0, "S-05: la domenica e' chiusa, nessuna fascia");
-        // oggi: le fasce che non si possono prenotare dicono perche'
+        // oggi: le fasce che non si possono prenotare dicono perché
         valuta("Array.from(document.querySelectorAll('#giorni button')).find(b => !b.getAttribute('aria-label').startsWith('domenica')).click()");
         attendi("document.querySelectorAll('#fasce button').length === 10");
         verifica(Boolean.TRUE.equals(valuta("Array.from(document.querySelectorAll('#fasce button[disabled]')).every(b => b.querySelector('span').textContent.length > 8)")),
@@ -547,8 +547,8 @@ public class ProvaBrowser {
         verifica(true, "S-06: «" + testo("document.querySelector('#banner').textContent") + "»");
         attendi("document.querySelector('#da-fare').textContent.includes('Annullata')");
         verifica(conta("#da-fare article button:not([disabled])") == prima - 1, "S-06: una prenotazione in meno da annullare");
-        // annullare di nuovo: la pagina non offre piu' il pulsante; l'annullamento non piu' ammesso e' coperto dai test delle API
-        // caso «non piu' annullabile» (risposta delle API modificata): pulsante disabilitato con il motivo
+        // annullare di nuovo: la pagina non offre più il pulsante; l'annullamento non più ammesso è coperto dai test delle API
+        // caso «non più annullabile» (risposta delle API modificata): pulsante disabilitato con il motivo
         valuta("sessionStorage.setItem('forza','non-annullabile')");
         navigaA("/me/prenotazioni");
         attendi("document.querySelectorAll('#da-fare article').length >= 2");
@@ -659,7 +659,7 @@ public class ProvaBrowser {
 
     static final String MYSQL = "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe";
 
-    /** Una riga di SQL sul database di prova (mai su quello vero), con utente e password dall'ambiente: nulla e' scritto o stampato. */
+    /** Una riga di SQL sul database di prova (mai su quello vero), con utente e password dall'ambiente: nulla è scritto o stampato. */
     static Process mysql(String sql) throws Exception {
         String url = String.valueOf(System.getenv("BIBLIOTECA_TEST_DB_URL"));
         if (!url.endsWith("_test")) {
@@ -727,7 +727,7 @@ public class ProvaBrowser {
         attendi("document.querySelector('#banner').textContent.includes('" + parte.replace("'", "\\'") + "')");
     }
 
-    /** Cerca un utente con il codice fiscale, con la tastiera; restituisce quando il fuoco e' passato al codice della copia. */
+    /** Cerca un utente con il codice fiscale, con la tastiera; restituisce quando il fuoco è passato al codice della copia. */
     static void sceltaUtente(String cf, String nomeAtteso) throws Exception {
         svuota("#q-utente");
         digita(cf);
@@ -804,7 +804,7 @@ public class ProvaBrowser {
         verifica(numero("window.__post") - prima == 1, "S-09: doppio invio, una sola richiesta al server");
         verifica(attivo().equals("codice-restituzione"), "S-09: dopo la restituzione il cursore e' sul campo del codice");
 
-        // restituzione ripetuta: il prestito e' chiuso da un'altra postazione mentre questa lo ha davanti (409 vero)
+        // restituzione ripetuta: il prestito è chiuso da un'altra postazione mentre questa lo ha davanti (409 vero)
         sceltaUtente("DEMOUTE000000001", "Giulia Ferrari");
         sceltaCopia(libera);
         invioPrestito();
@@ -842,7 +842,7 @@ public class ProvaBrowser {
         verifica(testo("document.querySelector('#q-utente-errore').textContent").contains("Nessun utente"), "S-09: utente inesistente: messaggio sotto il campo");
         verifica(!testo("document.querySelector('#q-utente-errore').textContent").contains("ZZZZ") && !testo("document.querySelector('#banner').textContent").contains("ZZZZ"),
                 "S-09: il testo cercato non compare nei messaggi");
-        // piu' risultati: si sceglie con Tab e Invio
+        // più risultati: si sceglie con Tab e Invio
         svuota("#q-utente");
         digita("co");
         tasto("Enter");
@@ -894,7 +894,7 @@ public class ProvaBrowser {
         verifica(bannerTesto().contains("già in prestito"), "S-09: copia presa nel frattempo, 409 COPIA_GIA_IN_PRESTITO («" + bannerTesto() + "»)");
         valutaPromessa("Biblioteca.chiama('POST','/api/v1/prestiti/restituzioni',{codiceInventario:'" + libera + "'}).then(r => r.stato)");
 
-        // ---- conflitto di concorrenza vero: la riga dell'utente e' bloccata in MySQL per 9 secondi, il server aspetta 5 e risponde 409
+        // ---- conflitto di concorrenza vero: la riga dell'utente è bloccata in MySQL per 9 secondi, il server aspetta 5 e risponde 409
         navigaA("/prestiti/registra");
         attendi("document.activeElement.id === 'q-utente'");
         sceltaUtente("DEMOUTE000000002", "Marco Esposito");
@@ -975,7 +975,7 @@ public class ProvaBrowser {
         verifica(conta("#righe button:not([disabled])") == 0, "S-11: fuori dalla fascia i pulsanti sono disabilitati");
         verifica(testo("document.querySelector('#righe button').getAttribute('aria-describedby')").startsWith("sit-"), "S-11: ogni pulsante e' collegato alla sua situazione");
         schermata("s11-check-in-1280");
-        // server vero: il pulsante e' riabilitato dalla prova per arrivare al server, che rifiuta (check-in non ancora aperto)
+        // server vero: il pulsante è riabilitato dalla prova per arrivare al server, che rifiuta (check-in non ancora aperto)
         long righePrima = conta("#righe tr");
         valuta("document.querySelector('#righe button').disabled = false");
         clicca("#righe button");
@@ -999,7 +999,7 @@ public class ProvaBrowser {
         } else {
             esiti.add("NOTA    S-11: check-in riuscito con dati veri NON verificato (serve un'ora tra i minuti 0 e 12 di una fascia, dalle 9 alle 18; sono le " + roma.toLocalTime().withNano(0) + ")");
         }
-        // fascia scaduta (ora precedente) se l'orario lo permette: il server risponde CHECKIN_SCADUTO oppure, se il job l'ha gia' chiusa, PRENOTAZIONE_NON_CONFERMATA
+        // fascia scaduta (ora precedente) se l'orario lo permette: il server risponde CHECKIN_SCADUTO oppure, se il job l'ha già chiusa, PRENOTAZIONE_NON_CONFERMATA
         if (h >= 10 && h <= 18 && roma.getDayOfWeek() != java.time.DayOfWeek.SUNDAY) {
             mysqlEsegui("INSERT INTO prenotazione (utente_id, risorsa_id, inizio_fascia, stato, creata_il) SELECT u.id, r.id, '"
                     + roma.toLocalDate() + String.format(" %02d:00:00", h - 1) + "', 'CONFERMATA', NOW() FROM utente u, risorsa r "
@@ -1074,7 +1074,7 @@ public class ProvaBrowser {
         clicca("#t-azione button");
         attendiBanner("Tessera attivata");
         verifica(testo("document.querySelector('#t-stato').textContent").startsWith("Valida fino al"), "S-12: tessera attivata");
-        // conflitto vero: un'altra postazione attiva la tessera di Paolo Greco mentre la scheda e' aperta
+        // conflitto vero: un'altra postazione attiva la tessera di Paolo Greco mentre la scheda è aperta
         svuota("#q");
         scrivi("#q", "DEMOUTE000000006");
         tasto("Enter");
@@ -1116,7 +1116,7 @@ public class ProvaBrowser {
         verifica(testo("document.querySelector('#nome').classList.contains('is-invalid')").equals("true")
                 && testo("document.querySelector('#nome-errore').textContent").contains("obbligatorio"), "correzione 1: l'altro campo ha il suo messaggio");
         valuta("sessionStorage.removeItem('forza')");
-        // correzione 2: el() accetta solo proprieta' note e collegamenti interni
+        // correzione 2: el() accetta solo proprietà note e collegamenti interni
         String esitoEl = String.valueOf(valuta("(() => { const prova = f => { try { f(); return 'ok'; } catch (e) { return 'errore'; } };"
                 + " return [prova(() => Biblioteca.el('a', { href: 'https://esterno.example' })), prova(() => Biblioteca.el('a', { href: '//esterno.example' })),"
                 + " prova(() => Biblioteca.el('div', { innerHTML: '<b>x</b>' })), prova(() => Biblioteca.el('div', { attr: { onclick: 'x()' } })),"
@@ -1145,7 +1145,7 @@ public class ProvaBrowser {
         verifica(testo("document.querySelector('#esito').textContent").contains("non verrà più mostrata"), "S-13: avviso che non verra' piu' mostrata");
         verifica(testo("document.querySelector('#esito-tessera').textContent").startsWith("Tessera attiva"), "S-13: tessera attiva");
         verifica(testo("document.querySelector('#form-utente').elements.nome.value").isEmpty(), "S-13: il modulo e' svuotato");
-        // la password non e' in nessun posto fuori dal riquadro
+        // la password non è in nessun posto fuori dal riquadro
         Object fuori = valuta("(() => { const p = document.getElementById('password-provvisoria').textContent;"
                 + " const posti = [location.href, document.cookie, JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.title,"
                 + " performance.getEntriesByType('resource').map(e => e.name).join(' '), document.getElementById('banner').textContent,"
@@ -1181,7 +1181,7 @@ public class ProvaBrowser {
         String password2 = testo("document.querySelector('#password-provvisoria').textContent");
         verifica(!password2.equals(password), "S-13: un secondo utente ha una password diversa");
         verifica(!testo("document.body.innerText").contains(password), "S-13: la password del primo utente non e' piu' nel DOM");
-        // lasciare la pagina e tornare indietro con il browser: la password non c'e' piu' (anche se la pagina viene dalla memoria)
+        // lasciare la pagina e tornare indietro con il browser: la password non c'è più (anche se la pagina viene dalla memoria)
         navigaA("/utenti");
         valuta("history.back()");
         attendiPercorso("/utenti/nuovo");
@@ -1200,7 +1200,7 @@ public class ProvaBrowser {
 
         // il nuovo utente entra con la password provvisoria (che resta solo in questa variabile) e deve cambiarla subito
         esci();
-        // la password sta solo in questa variabile: non viene stampata ne' scritta
+        // la password sta solo in questa variabile: non viene stampata né scritta
         navigaA("/accesso");
         scrivi("#email", "mara.bianchi@utenti.example");
         scrivi("#password", password2);
@@ -1231,7 +1231,7 @@ public class ProvaBrowser {
         cdp.invia("Emulation.setDeviceMetricsOverride", Map.of("width", 1280, "height", 900, "deviceScaleFactor", 1, "mobile", false));
     }
 
-    /** La CSP e' davvero applicata dal browser, e il rilevatore delle prove vede le violazioni (altrimenti «nessun errore» non varrebbe nulla). */
+    /** La CSP è davvero applicata dal browser, e il rilevatore delle prove vede le violazioni (altrimenti «nessun errore» non varrebbe nulla). */
     static void scenarioCsp() throws Exception {
         navigaA("/accesso");
         int prima = erroriConsole.size();
@@ -1250,7 +1250,7 @@ public class ProvaBrowser {
         }
         Object api = valuta("fetch('/api/v1/spazi').then(r => r.headers.get('Content-Security-Policy')).then(t => t)");
         verifica(true, "intestazione presente anche sulle API (provata dai test Java)");
-        // le pagine usano solo risorse locali: gia' verificato dalle altre prove; qui la pagina di errore
+        // le pagine usano solo risorse locali: già verificato dalle altre prove; qui la pagina di errore
         navigaA("/catalogo/abc");
         verifica(testo("document.querySelector('h1').textContent").contains("Pagina non trovata"), "la pagina di errore si vede con la CSP");
         verifica(erroriConsole.stream().noneMatch(e -> !e.contains("Failed to load resource")), "nessuna violazione sulla pagina di errore");
@@ -1258,7 +1258,7 @@ public class ProvaBrowser {
 
     // ------------------------------------------------------------------ S-14, S-15, S-16
 
-    /** Clic con il mouse sul primo elemento di «contenitore» (selettore) che e' un pulsante o un collegamento con quel testo. */
+    /** Clic con il mouse sul primo elemento di «contenitore» (selettore) che è un pulsante o un collegamento con quel testo. */
     static void cliccaPerTesto(String contenitore, String testo) throws Exception {
         Object trovato = valuta("(() => { const e = Array.from(document.querySelectorAll('" + contenitore + " button, " + contenitore + " a, " + contenitore
                 + " summary')).find(x => x.textContent.trim().includes('" + testo.replace("'", "\\'") + "') && x.offsetParent !== null);"
@@ -1296,11 +1296,11 @@ public class ProvaBrowser {
         verifica(conta("#autori-scelti .stato") >= 1, "S-14: gli autori del titolo sono scelti (" + conta("#autori-scelti .stato") + ")");
         verifica(!testo("document.querySelector('#salva').textContent").equals("Salva il titolo") && testo("document.querySelector('#t-titolo').textContent").startsWith("Modifica"), "S-14: titolo in modifica");
         schermata("s14-titoli-1280");
-        // copia in prestito: il pulsante e' fermo e dice perche'
+        // copia in prestito: il pulsante è fermo e dice perché
         Object motivo = valuta("(() => { const b = document.querySelector('#righe-copie button[disabled]'); if (!b) return 'nessuno';"
                 + " const d = document.getElementById(b.getAttribute('aria-describedby')); return d ? d.textContent : 'senza motivo'; })()");
         verifica(String.valueOf(motivo).contains("prima si registra la restituzione"), "S-14: copia in prestito, pulsante fermo con il motivo (" + motivo + ")");
-        // server vero: il pulsante e' riabilitato dalla prova, il server risponde COPIA_CON_PRESTITO_APERTO
+        // server vero: il pulsante è riabilitato dalla prova, il server risponde COPIA_CON_PRESTITO_APERTO
         valuta("Array.from(document.querySelectorAll('#righe-copie button[disabled]')).find(b => b.textContent.includes('Ritira')).disabled = false");
         cliccaPerTesto("#righe-copie", "Ritira dal servizio");
         attendi("document.querySelector('#righe-copie').textContent.includes('Non torna in servizio')");
@@ -1317,7 +1317,7 @@ public class ProvaBrowser {
         tasto("Enter");
         attendi("document.querySelector('#codice-copia-errore')");
         verifica(testo("document.querySelector('#codice-copia-errore').textContent").contains("esiste già"), "S-14: codice di inventario gia' presente, sotto il campo");
-        // ritiro riuscito, e copia gia' ritirata da un'altra postazione (409 vero)
+        // ritiro riuscito, e copia già ritirata da un'altra postazione (409 vero)
         Object idCopia = valutaPromessa("Biblioteca.chiama('GET','/api/v1/copie?codiceInventario=bc-prova-1').then(r => r.dati.id)");
         long doppio0 = numero("window.__post");
         cliccaPerTesto("#righe-copie tr:nth-child(" + indiceRiga("bc-prova-1") + ")", "Ritira dal servizio");
@@ -1379,7 +1379,7 @@ public class ProvaBrowser {
         attendi("document.querySelectorAll('#autori-trovati button').length > 0");
         clicca("#autori-trovati button");
         verifica(conta("#autori-scelti .stato") == 2, "S-14: l'autore creato si ritrova con la ricerca e si riaggiunge");
-        // ISBN gia' usato (409) e poi nuovo
+        // ISBN già usato (409) e poi nuovo
         svuota("#isbn");
         scrivi("#isbn", "9788800000011");
         clicca("#salva");
@@ -1433,7 +1433,7 @@ public class ProvaBrowser {
         cliccaPerTesto("[data-prova-spazio]", "Aggiungi il posto");
         attendiBanner("c’è già un posto");
         verifica(true, "S-15: codice gia' presente nello spazio, 409 RISORSA_GIA_PRESENTE («" + bannerTesto() + "»)");
-        // la sala per gruppi e' una sola risorsa
+        // la sala per gruppi è una sola risorsa
         valuta("(() => { const d = Array.from(document.querySelectorAll('#spazi details')).find(x => x.querySelector('summary').textContent.includes('Sala per gruppi') || x.querySelector('summary').textContent.includes('gruppi')); d.open = true; d.setAttribute('data-prova-gruppi', '1'); })()");
         scrivi("[data-prova-gruppi] input[name=codice]", "G02");
         cliccaPerTesto("[data-prova-gruppi]", "Aggiungi la sala");
@@ -1593,7 +1593,7 @@ public class ProvaBrowser {
         cliccaPerTesto("#righe", "Salva i ruoli");
         attendi("document.querySelector('#banner').textContent.includes('ultimo amministratore')");
         verifica(true, "S-16: togliersi il ruolo di amministratore da ultimo: 409 ULTIMO_AMMINISTRATORE");
-        // riattivata Ada, Anna puo' disattivarsi (con l'avviso) e riattivarsi
+        // riattivata Ada, Anna può disattivarsi (con l'avviso) e riattivarsi
         cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Ada Bianchi") + ")", "Riattiva");
         attendiBanner("riattivato");
         cliccaPerTesto("#righe tr:nth-child(" + indiceRigaPersonale("Anna Moretti") + ")", "Disattiva");
@@ -1785,7 +1785,7 @@ public class ProvaBrowser {
     static boolean etichetteScenari = false;
 
     /**
-     * Salva uno screenshot numerato (NN-nome.png) e ne ricorda la didascalia per screenshot/didascalie.md. La larghezza e'
+     * Salva uno screenshot numerato (NN-nome.png) e ne ricorda la didascalia per screenshot/didascalie.md. La larghezza è
      * quella vera della finestra (1280 o 375).
      */
     static void foto(String nome, String scenario, String pagina, String didascalia) throws Exception {
@@ -2430,7 +2430,7 @@ public class ProvaBrowser {
                     }
                 }
             } catch (IOException e) {
-                // Chrome non e' ancora pronto
+                // Chrome non è ancora pronto
             }
             if (indirizzo == null) {
                 Thread.sleep(200);
@@ -2516,7 +2516,7 @@ public class ProvaBrowser {
             try {
                 ws.sendClose(WebSocket.NORMAL_CLOSURE, "fine").get(2, TimeUnit.SECONDS);
             } catch (Exception e) {
-                // gia' chiuso
+                // già chiuso
             }
         }
     }

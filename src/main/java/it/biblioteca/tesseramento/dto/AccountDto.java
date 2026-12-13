@@ -5,7 +5,7 @@ import java.util.List;
 import it.biblioteca.tesseramento.entity.NomeRuolo;
 import it.biblioteca.tesseramento.entity.Utente;
 
-/** Account del personale (EP-14…EP-19). */
+/** Account del personale. */
 public record AccountDto(Integer id, String nome, String cognome, String codiceFiscale, String email,
         List<NomeRuolo> ruoli, boolean attivo, boolean cambioPasswordRichiesto, TesseraDto tessera) {
 

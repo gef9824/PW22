@@ -48,7 +48,7 @@ public final class Risposte {
         assertThat(campo(r, "$.istante")).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}");
     }
 
-    /** Come {@link #assertErrore(MvcResult, int, String)}, con il nome del caso nel messaggio quando il test e' una tabella di casi. */
+    /** Come {@link #assertErrore(MvcResult, int, String)}, con il nome del caso nel messaggio quando il test è una tabella di casi. */
     public static void assertErrore(String caso, MvcResult r, int stato, String codice) throws Exception {
         try {
             assertErrore(r, stato, codice);

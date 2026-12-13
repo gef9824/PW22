@@ -1,8 +1,8 @@
 /*
- * S-14 Titoli e copie (UC-02; EP-20, EP-21, EP-22, EP-23, EP-24, EP-25, EP-26, EP-27, EP-28, EP-29, EP-30). Ricerca del titolo,
+ * Titoli e copie. Ricerca del titolo,
  * scheda modificabile con scelta multipla degli autori, creazione di un autore o di un genere dalla stessa pagina, elenco delle
  * copie con il ritiro. Le regole (ISBN di 13 cifre, codici unici, copia in prestito) le applica il server: la pagina riporta i suoi
- * messaggi in parole. Ogni invio e' protetto dal doppio invio (pulsanti fermi mentre la richiesta e' in corso).
+ * messaggi in parole. Ogni invio è protetto dal doppio invio (pulsanti fermi mentre la richiesta è in corso).
  */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
     return a.nome ? a.nome + ' ' + a.cognome : a.cognome;
   }
 
-  /** Una richiesta alla volta: il secondo invio durante l'attesa e' ignorato. */
+  /** Una richiesta alla volta: il secondo invio durante l'attesa è ignorato. */
   function esegui(pulsanti, richiesta, alRitorno) {
     if (inCorso) {
       return;
@@ -76,7 +76,7 @@
   function mostraErroreCampi(modulo, r, mappa) {
     if (r.stato === 400 && r.dati && r.dati.campi) {
       var copia = { stato: 400, dati: { campi: r.dati.campi.map(function (c) {
-        // un elemento dell'elenco degli autori (autoreIds[0]) non e' un campo della pagina: il messaggio del validatore («deve essere
+        // un elemento dell'elenco degli autori (autoreIds[0]) non è un campo della pagina: il messaggio del validatore («deve essere
         // superiore a 0») non direbbe nulla, e va nell'avviso con parole sue
         var messaggio = c.campo.indexOf('autoreIds[') === 0 ? 'Uno degli autori scelti non è valido: toglilo e cercalo di nuovo.' : c.messaggio;
         return { campo: mappa && mappa[c.campo] ? mappa[c.campo] : c.campo, messaggio: messaggio };
@@ -323,7 +323,7 @@
     ]);
   }
 
-  /** Conferma nella pagina (nessuna finestra del browser): il ritiro e' definitivo. */
+  /** Conferma nella pagina (nessuna finestra del browser): il ritiro è definitivo. */
   function chiediRitiro(azione, c) {
     B.vuota(azione);
     var si = B.el('button', { type: 'button', classe: 'btn btn-danger btn-sm', testo: 'Sì, ritira la copia' });

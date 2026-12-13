@@ -5,9 +5,9 @@ import java.util.List;
 import it.biblioteca.comune.dto.ErroreDto.CampoErrore;
 
 /**
- * Dati della richiesta non validi per una regola di formato che si controlla nel servizio perche' dipende da piu'
+ * Dati della richiesta non validi per una regola di formato che si controlla nel servizio perché dipende da più
  * campi insieme (ad esempio il testo obbligatorio per alcuni criteri di ricerca): risponde 400 con l'elenco dei campi,
- * come la validazione dei corpi (C-10).
+ * come la validazione dei corpi.
  */
 public class RichiestaNonValidaException extends RuntimeException {
 

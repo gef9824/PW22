@@ -39,7 +39,7 @@ import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
 import it.biblioteca.comune.exception.RichiestaNonValidaException;
 import it.biblioteca.comune.exception.RisorsaNonTrovataException;
 
-/** Ricerca e consultazione del catalogo (UC-01) e gestione di titoli, autori e generi (UC-02, RB-05). */
+/** Ricerca e consultazione del catalogo e gestione di titoli, autori e generi. */
 @Service
 public class TitoloService {
 
@@ -65,8 +65,8 @@ public class TitoloService {
     // ------------------------------------------------------------------ ricerca e consultazione
 
     /**
-     * EP-20. Per TITOLO e AUTORE i termini di meno di 3 caratteri o nella lista di InnoDB sono scartati e restituiti;
-     * se non ne resta nessuno la risposta e' un elenco vuoto, non un errore (API-18).
+     * Per TITOLO e AUTORE i termini di meno di 3 caratteri o nella lista di InnoDB sono scartati e restituiti;
+     * se non ne resta nessuno la risposta è un elenco vuoto, non un errore.
      */
     @Transactional(readOnly = true)
     public RisultatoRicerca cerca(CriterioRicerca criterio, String q, Short genereId, boolean soloDisponibili,
@@ -109,7 +109,6 @@ public class TitoloService {
         return new RisultatoRicerca(contenuto, pagina, dimensione, trovati.totale(), totalePagine, ignorati);
     }
 
-    /** EP-21. */
     @Transactional(readOnly = true)
     public TitoloDto scheda(Integer id) {
         Titolo titolo = titoli.findConAutoriById(id)
@@ -117,28 +116,28 @@ public class TitoloService {
         return dto(titolo);
     }
 
-    /** EP-22: ordinati per nome. */
+    /** Ordinati per nome. */
     @Transactional(readOnly = true)
     public List<GenereDto> generi() {
         return generi.findAllByOrderByNomeAscIdAsc().stream().map(GenereDto::da).toList();
     }
 
-    /** EP-23: inizio del cognome, al massimo 20 autori. */
+    /** Inizio del cognome, al massimo 20 autori. */
     @Transactional(readOnly = true)
     public List<AutoreDto> cercaAutori(String q) {
         String prefisso = q.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         return autori.cercaPerCognome(prefisso, PageRequest.of(0, AUTORI_MASSIMI)).stream().map(AutoreDto::da).toList();
     }
 
-    // ------------------------------------------------------------------ scritture (UC-02)
+    // ------------------------------------------------------------------ scritture
 
-    /** EP-24: due autori omonimi sono ammessi. */
+    /** Due autori omonimi sono ammessi. */
     @Transactional
     public AutoreDto creaAutore(AutoreRichiesta richiesta) {
         return AutoreDto.da(autori.saveAndFlush(new Autore(richiesta.cognome(), richiesta.nome())));
     }
 
-    /** EP-25: 409 se esiste gia' un genere con questo nome (senza distinguere maiuscole e accenti). */
+    /** 409 se esiste già un genere con questo nome (senza distinguere maiuscole e accenti). */
     @Transactional
     public GenereDto creaGenere(GenereRichiesta richiesta) {
         generi.findByNome(richiesta.nome()).ifPresent(g -> {
@@ -147,7 +146,7 @@ public class TitoloService {
         return GenereDto.da(generi.saveAndFlush(new Genere(richiesta.nome())));
     }
 
-    /** EP-26: nasce senza copie. Controlli nell'ordine di 2.4: genere (404), autori (404), ISBN (409). */
+    /** Nasce senza copie. Ordine dei controlli: genere (404), autori (404), ISBN (409). */
     @Transactional
     public TitoloDto inserisci(TitoloRichiesta richiesta) {
         Genere genere = trovaGenere(richiesta.genereId());
@@ -158,7 +157,7 @@ public class TitoloService {
         return dto(titoli.saveAndFlush(titolo));
     }
 
-    /** EP-27: sostituzione completa. 404 titolo, genere, autori; poi 409 ISBN. */
+    /** Sostituzione completa. 404 titolo, genere, autori; poi 409 ISBN. */
     @Transactional
     public TitoloDto modifica(Integer id, TitoloRichiesta richiesta) {
         Titolo titolo = titoli.findConAutoriById(id)
@@ -197,7 +196,7 @@ public class TitoloService {
         return risultato;
     }
 
-    /** RB-05: l'ISBN e' unico; la garanzia finale e' uq_titolo_isbn. */
+    /** L'ISBN è unico; la garanzia finale è uq_titolo_isbn. */
     private void verificaIsbn(String isbn, Integer escludiTitoloId) {
         if (isbn == null) {
             return;
@@ -207,7 +206,7 @@ public class TitoloService {
         });
     }
 
-    /** I titoli della pagina, nell'ordine degli id, con i conteggi di Q-03 in una sola interrogazione. */
+    /** I titoli della pagina, nell'ordine degli id, con i conteggi delle copie in una sola interrogazione. */
     private List<TitoloDto> titoliInOrdine(List<Integer> ids) {
         Map<Integer, Titolo> perId = new HashMap<>();
         titoli.findConAutoriByIdIn(ids).forEach(t -> perId.put(t.getId(), t));

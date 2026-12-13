@@ -20,8 +20,8 @@ import it.biblioteca.tesseramento.entity.Utente;
 import it.biblioteca.tesseramento.repository.TesseraRepository;
 
 /**
- * Attivazione, rinnovo e controllo della tessera (UC-14, UC-15). {@link #verificaValida} e' l'unico punto in cui i
- * moduli di processo controllano la tessera (2.1, §2.1.7); legge sempre il database.
+ * Attivazione, rinnovo e controllo della tessera. {@link #verificaValida} è l'unico punto in cui i
+ * moduli di processo controllano la tessera; legge sempre il database.
  */
 @Service
 public class TesseraService {
@@ -39,7 +39,7 @@ public class TesseraService {
     }
 
     /**
-     * EP-10: IN_ATTESA diventa ATTIVA; un utente senza tessera (personale con ruolo UTENTE, A-06) la riceve gia'
+     * IN_ATTESA diventa ATTIVA; un utente senza tessera (personale con ruolo UTENTE) la riceve già
      * attiva. 404 se l'utente non esiste, 409 {@code TESSERA_GIA_ATTIVA}. Riga dell'utente bloccata per prima.
      */
     @Transactional
@@ -53,8 +53,8 @@ public class TesseraService {
     }
 
     /**
-     * EP-11 (C-07): scaduta, riparte da oggi; ancora valida, i giorni residui si sommano. 404 se l'utente non esiste,
-     * 409 {@code RINNOVO_NON_CONSENTITO} se la tessera e' in attesa o assente.
+     * Scaduta, riparte da oggi; ancora valida, i giorni residui si sommano. 404 se l'utente non esiste,
+     * 409 {@code RINNOVO_NON_CONSENTITO} se la tessera è in attesa o assente.
      */
     @Transactional
     public TesseraDto rinnova(Integer utenteId) {
@@ -67,8 +67,8 @@ public class TesseraService {
     }
 
     /**
-     * Unico controllo della tessera per prestiti e prenotazioni (RB-04, D-10): 409 {@code TESSERA_NON_VALIDA} con un
-     * messaggio che distingue assente, in attesa e scaduta. {@code oggi} e' il valore letto dal chiamante.
+     * Unico controllo della tessera per prestiti e prenotazioni: 409 {@code TESSERA_NON_VALIDA} con un
+     * messaggio che distingue assente, in attesa e scaduta. {@code oggi} è il valore letto dal chiamante.
      */
     @Transactional(readOnly = true)
     public void verificaValida(Integer utenteId, LocalDate oggi) {
@@ -87,7 +87,7 @@ public class TesseraService {
         }
     }
 
-    /** Situazione della tessera di un utente (Q-02), anche ASSENTE. */
+    /** Situazione della tessera di un utente, anche ASSENTE. */
     @Transactional(readOnly = true)
     public TesseraDto situazione(Integer utenteId, LocalDate oggi) {
         return TesseraDto.da(tessere.findByUtenteId(utenteId), oggi);

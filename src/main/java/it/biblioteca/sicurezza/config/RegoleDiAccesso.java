@@ -14,9 +14,9 @@ import it.biblioteca.tesseramento.entity.NomeRuolo;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * L'unica definizione di chi puo' chiamare che cosa: le 57 operazioni di 2.4 (matrice §2.4.6) e le 18 pagine di
- * 2.5 (§2.5.3). La stessa lista serve all'autorizzazione di Spring Security e al filtro che applica l'ordine dei
- * controlli (401, poi 403 della password provvisoria, poi il resto). Un percorso non elencato e' negato.
+ * L'unica definizione di chi può chiamare che cosa: tutte le operazioni dell'API e tutte le
+ * pagine. La stessa lista serve all'autorizzazione di Spring Security e al filtro che applica l'ordine dei
+ * controlli (401, poi 403 della password provvisoria, poi il resto). Un percorso non elencato è negato.
  *
  * <p>La gerarchia (BIBLIOTECARIO include OPERATORE) non si ripete qui: la espande il {@code RoleHierarchy}. Quindi
  * "OPERATORE" in questa lista significa "operatore e bibliotecario".
@@ -28,7 +28,7 @@ public final class RegoleDiAccesso {
     public enum Accesso {
         /** Aperto a tutti. */
         PUBBLICO,
-        /** Solo chi non ha effettuato l'accesso (preiscrizione, API-11, V-13). */
+        /** Solo chi non ha effettuato l'accesso (la preiscrizione). */
         SOLO_ANONIMO,
         /** Qualunque account autenticato. */
         AUTENTICATO,
@@ -43,13 +43,13 @@ public final class RegoleDiAccesso {
     private static final List<Regola> REGOLE = new ArrayList<>();
 
     static {
-        // ---- API: autenticazione (EP-01…EP-04)
+        // ---- API: autenticazione
         regola(HttpMethod.POST, API + "/autenticazione/accesso", Accesso.PUBBLICO);
         regola(HttpMethod.POST, API + "/autenticazione/uscita", Accesso.AUTENTICATO);
         regola(HttpMethod.PUT, API + "/autenticazione/password", Accesso.AUTENTICATO);
         regola(HttpMethod.GET, API + "/autenticazione/sessione", Accesso.AUTENTICATO);
 
-        // ---- API: tesseramento e utenze (EP-05…EP-13)
+        // ---- API: tesseramento e utenze
         regola(HttpMethod.POST, API + "/preiscrizioni", Accesso.SOLO_ANONIMO);
         regola(HttpMethod.GET, API + "/utenti", NomeRuolo.OPERATORE);
         regola(HttpMethod.GET, API + "/utenti/{id}", NomeRuolo.OPERATORE);
@@ -60,7 +60,7 @@ public final class RegoleDiAccesso {
         regola(HttpMethod.GET, API + "/me/profilo", NomeRuolo.UTENTE);
         regola(HttpMethod.PUT, API + "/me/profilo", NomeRuolo.UTENTE);
 
-        // ---- API: account del personale (EP-14…EP-19)
+        // ---- API: account del personale
         regola(HttpMethod.GET, API + "/personale", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.GET, API + "/personale/{id}", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.POST, API + "/personale", NomeRuolo.AMMINISTRATORE);
@@ -68,7 +68,7 @@ public final class RegoleDiAccesso {
         regola(HttpMethod.POST, API + "/personale/{id}/disattivazione", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.POST, API + "/personale/{id}/riattivazione", NomeRuolo.AMMINISTRATORE);
 
-        // ---- API: catalogo (EP-20…EP-31)
+        // ---- API: catalogo
         regola(HttpMethod.GET, API + "/titoli", Accesso.PUBBLICO);
         regola(HttpMethod.GET, API + "/titoli/{id}", Accesso.PUBBLICO);
         regola(HttpMethod.GET, API + "/generi", Accesso.PUBBLICO);
@@ -82,14 +82,14 @@ public final class RegoleDiAccesso {
         regola(HttpMethod.POST, API + "/copie/{id}/ritiro", NomeRuolo.BIBLIOTECARIO);
         regola(HttpMethod.GET, API + "/copie", NomeRuolo.OPERATORE);
 
-        // ---- API: prestiti (EP-32…EP-36)
+        // ---- API: prestiti
         regola(HttpMethod.POST, API + "/prestiti", NomeRuolo.OPERATORE);
         regola(HttpMethod.GET, API + "/prestiti/aperti", NomeRuolo.OPERATORE);
         regola(HttpMethod.POST, API + "/prestiti/restituzioni", NomeRuolo.OPERATORE);
         regola(HttpMethod.GET, API + "/prestiti", NomeRuolo.OPERATORE);
         regola(HttpMethod.GET, API + "/me/prestiti", NomeRuolo.UTENTE);
 
-        // ---- API: spazi e prenotazioni (EP-37…EP-50)
+        // ---- API: spazi e prenotazioni
         regola(HttpMethod.GET, API + "/spazi", Accesso.PUBBLICO);
         regola(HttpMethod.GET, API + "/disponibilita/fasce", Accesso.PUBBLICO);
         regola(HttpMethod.GET, API + "/disponibilita/risorse", Accesso.PUBBLICO);
@@ -105,7 +105,7 @@ public final class RegoleDiAccesso {
         regola(HttpMethod.POST, API + "/risorse/{id}/disattivazione", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.POST, API + "/risorse/{id}/attivazione", NomeRuolo.AMMINISTRATORE);
 
-        // ---- API: reportistica (EP-51…EP-57)
+        // ---- API: reportistica
         regola(HttpMethod.GET, API + "/report/utenti-attivi", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.GET, API + "/report/prestiti-per-mese", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.GET, API + "/report/prestiti-in-ritardo", NomeRuolo.AMMINISTRATORE);
@@ -114,7 +114,7 @@ public final class RegoleDiAccesso {
         regola(HttpMethod.GET, API + "/report/titoli-piu-prestati", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.GET, API + "/report/nuove-iscrizioni", NomeRuolo.AMMINISTRATORE);
 
-        // ---- Pagine (S-01…S-18, G-04)
+        // ---- Pagine
         regola(HttpMethod.GET, "/", Accesso.PUBBLICO);
         regola(HttpMethod.GET, "/accesso", Accesso.PUBBLICO);
         regola(HttpMethod.GET, "/preiscrizione", Accesso.PUBBLICO);
@@ -135,7 +135,7 @@ public final class RegoleDiAccesso {
         regola(HttpMethod.GET, "/personale", NomeRuolo.AMMINISTRATORE);
         regola(HttpMethod.GET, "/dashboard", NomeRuolo.AMMINISTRATORE);
 
-        // ---- Risorse statiche e pagine di errore (A-07)
+        // ---- Risorse statiche e pagine di errore
         regola(HttpMethod.GET, "/webjars/**", Accesso.PUBBLICO);
         regola(HttpMethod.GET, "/css/**", Accesso.PUBBLICO);
         regola(HttpMethod.GET, "/js/**", Accesso.PUBBLICO);
@@ -165,18 +165,18 @@ public final class RegoleDiAccesso {
         return List.copyOf(REGOLE);
     }
 
-    /** La regola che si applica alla richiesta (la prima che corrisponde), se c'e'. */
+    /** La regola che si applica alla richiesta (la prima che corrisponde), se c'è. */
     public static Optional<Regola> trova(HttpServletRequest richiesta) {
         return REGOLE.stream().filter(r -> r.matcher().matches(richiesta)).findFirst();
     }
 
-    /** Raggiungibile senza accesso: PUBBLICO o SOLO_ANONIMO. Un percorso non elencato non lo e'. */
+    /** Raggiungibile senza accesso: PUBBLICO o SOLO_ANONIMO. Un percorso non elencato non lo è. */
     public static boolean senzaAccesso(HttpServletRequest richiesta) {
         return trova(richiesta).map(r -> r.accesso() == Accesso.PUBBLICO || r.accesso() == Accesso.SOLO_ANONIMO)
                 .orElse(false);
     }
 
-    /** Applica le regole all'autorizzazione di Spring Security; tutto cio' che non e' elencato e' negato. */
+    /** Applica le regole all'autorizzazione di Spring Security; tutto ciò che non è elencato è negato. */
     public static void applica(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorizzazioni) {
         for (Regola regola : REGOLE) {

@@ -1,8 +1,8 @@
 /*
- * S-16 Personale e ruoli (UC-19; EP-14, EP-15, EP-16, EP-17, EP-18, EP-19). Solo per l'amministratore. Valgono per la password
- * provvisoria le stesse regole di S-13: si mostra una sola volta in questa pagina, mai nell'indirizzo, nello storage, nei cookie
- * o nella console, e si svuota dal DOM alla nuova creazione, con «nascondila» e lasciando la pagina. Gli errori di 2.4 (ultimo
- * amministratore, ruoli) sono spiegati in parole; la disattivazione del proprio account chiede una conferma con un avviso in piu'.
+ * Personale e ruoli. Solo per l'amministratore. Valgono per la password
+ * provvisoria le stesse regole della registrazione allo sportello: si mostra una sola volta in questa pagina, mai nell'indirizzo, nello storage, nei cookie
+ * o nella console, e si svuota dal DOM alla nuova creazione, con «nascondila» e lasciando la pagina. Gli errori (ultimo
+ * amministratore, ruoli) sono spiegati in parole; la disattivazione del proprio account chiede una conferma con un avviso in più.
  */
 (function () {
   'use strict';

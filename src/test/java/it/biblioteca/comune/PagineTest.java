@@ -8,6 +8,7 @@ import java.util.Set;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +60,7 @@ class PagineTest {
         assertThat(etichette(Set.of("UTENTE"))).containsExactly("Catalogo", "Spazi",
                 "Le mie prenotazioni", "I miei prestiti", "Il mio profilo");
 
-        // il bibliotecario arriva con OPERATORE gia' espanso dalla gerarchia: voci dell'operatore piu' titoli e copie
+        // il bibliotecario arriva con OPERATORE già espanso dalla gerarchia: voci dell'operatore più titoli e copie
         assertThat(etichette(Set.of("OPERATORE", "BIBLIOTECARIO")))
                 .containsExactly("Catalogo", "Spazi", "Banco prestiti", "Prestiti in corso", "Check-in", "Utenti",
                         "Titoli e copie");
@@ -68,7 +69,7 @@ class PagineTest {
         assertThat(etichette(Set.of("AMMINISTRATORE"))).containsExactly("Catalogo", "Spazi",
                 "Gestione spazi", "Personale", "Dashboard");
 
-        // piu' ruoli: unione delle voci (D-08)
+        // più ruoli: unione delle voci (D-08)
         assertThat(etichette(Set.of("UTENTE", "OPERATORE", "AMMINISTRATORE")))
                 .contains("Le mie prenotazioni", "Banco prestiti", "Dashboard");
     }
@@ -122,7 +123,8 @@ class PagineTest {
     }
 
     @Test
-    void iPercorsiConLImprontaScrittiNelleSchedeSiApronoEDannoLoStessoContenuto() throws Exception {
+    @DisplayName("I percorsi con l'impronta scritti nelle pagine si aprono e danno lo stesso contenuto")
+    void percorsiConImprontaDannoLoStessoContenuto() throws Exception {
         ClienteHttp b = new ClienteHttp(mvc);
         String pagina = html(b.get("/accesso"));
         for (String estensione : List.of("js", "css")) {
@@ -166,7 +168,8 @@ class PagineTest {
     }
 
     @Test
-    void unPercorsoSenzaIlRuoloGiustoRispondeConLaPaginaDiErrore403AncheSeIlMenuNonLoOffre() throws Exception {
+    @DisplayName("Un percorso senza il ruolo giusto risponde con la pagina di errore 403 anche se il menu non lo offre")
+    void percorsoSenzaRuoloDaPaginaDiErrore403() throws Exception {
         ClienteHttp utente = come("giulia.ferrari@utenti.example");
         for (String percorso : List.of("/prestiti/registra", "/utenti", "/titoli/gestione", "/dashboard", "/personale")) {
             MvcResult r = utente.get(percorso);

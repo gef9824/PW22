@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,8 +40,8 @@ import it.biblioteca.test.ScriptSql;
  * RB-07 (una copia, un solo prestito aperto), RB-08 (al massimo 5 prestiti aperti) e prestito contro ritiro con
  * richieste simultanee (C-05, V-09). Prestito, restituzione e ritiro prendono i blocchi sempre nell'ordine utente,
  * copia, prestito: le richieste si mettono in fila e nessuna passa i controlli sulla base di uno stato superato.
- * Il registro dei vincoli (DEBUG) prova che l'indice {@code uq_prestito_copia_aperto} non e' il meccanismo che ferma
- * la seconda richiesta: e' solo l'ultima difesa.
+ * Il registro dei vincoli (DEBUG) prova che l'indice {@code uq_prestito_copia_aperto} non è il meccanismo che ferma
+ * la seconda richiesta: è solo l'ultima difesa.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
@@ -88,7 +89,7 @@ class ConcorrenzaPrestitiTest {
         return copiaDi(operatore);
     }
 
-    /** Come sopra con i cookie del bibliotecario (il ritiro di una copia e' una funzione sua, EP-30). */
+    /** Come sopra con i cookie del bibliotecario (il ritiro di una copia è una funzione sua, EP-30). */
     private ClienteHttp copiaDelBibliotecario() {
         return copiaDi(bibliotecario);
     }
@@ -187,7 +188,7 @@ class ConcorrenzaPrestitiTest {
         jdbc.update("INSERT INTO prestito (utente_id, copia_id, data_inizio) VALUES (?, ?, CURDATE())", a, copia);
         assertThatThrownBy(() -> jdbc.update("INSERT INTO prestito (utente_id, copia_id, data_inizio) VALUES (?, ?, CURDATE())", b, copia))
                 .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("uq_prestito_copia_aperto");
-        // dopo la restituzione la stessa copia puo' avere un nuovo prestito
+        // dopo la restituzione la stessa copia può avere un nuovo prestito
         jdbc.update("UPDATE prestito SET data_restituzione = CURDATE() WHERE copia_id = ?", copia);
         jdbc.update("INSERT INTO prestito (utente_id, copia_id, data_inizio) VALUES (?, ?, CURDATE())", b, copia);
     }
@@ -195,7 +196,8 @@ class ConcorrenzaPrestitiTest {
     // ------------------------------------------------------------------ RB-08
 
     @Test
-    void conQuattroPrestitiApertiSoloUnaDelleRichiesteSimultaneeDiventaIlQuinto(CapturedOutput log) throws Exception {
+    @DisplayName("Con quattro prestiti aperti solo una delle richieste simultanee diventa il quinto")
+    void limitePrestitiConRichiesteSimultanee(CapturedOutput log) throws Exception {
         int costa = utente("Costa");
         for (int giro = 0; giro < 3; giro++) {
             jdbc.update("DELETE FROM prestito WHERE utente_id = ? AND data_restituzione IS NULL", costa);
@@ -318,7 +320,8 @@ class ConcorrenzaPrestitiTest {
     // ------------------------------------------------------------------ mix di operazioni: niente blocchi reciproci
 
     @Test
-    void unMixDiPrestitiRestituzioniERitiriSimultaneiNonDaBlocchiReciprociNeStatiIncoerenti() throws Exception {
+    @DisplayName("Prestiti, restituzioni e ritiri simultanei non danno blocchi reciproci né stati incoerenti")
+    void prestitiRestituzioniERitiriSimultaneiCoerenti() throws Exception {
         List<Integer> utenti = UTENTI_VALIDI.stream().map(this::utente).toList();
         int fasi = 12;
         int thread = 8;
@@ -344,7 +347,7 @@ class ConcorrenzaPrestitiTest {
                     .isIn(200, 201, 404, 409);
         }
         assertThat(tutti.stream().filter(r -> stato(r) == 201).count()).as("qualche prestito riesce: " + stati).isGreaterThan(0);
-        // invarianti: una copia ha al piu' un prestito aperto; un utente al piu' 5; nessuna copia ritirata ha un prestito aperto
+        // invarianti: una copia ha al più un prestito aperto; un utente al più 5; nessuna copia ritirata ha un prestito aperto
         assertThat(jdbc.queryForObject("SELECT COALESCE(MAX(n), 0) FROM (SELECT COUNT(*) n FROM prestito WHERE data_restituzione IS NULL "
                 + "GROUP BY copia_id) x", Integer.class)).isLessThanOrEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT COALESCE(MAX(n), 0) FROM (SELECT COUNT(*) n FROM prestito WHERE data_restituzione IS NULL "

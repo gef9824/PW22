@@ -12,7 +12,7 @@ import it.biblioteca.catalogo.entity.Titolo;
 
 public interface TitoloRepository extends JpaRepository<Titolo, Integer> {
 
-    /** RB-05: controllo anticipato (la garanzia e' uq_titolo_isbn). */
+    /** Controllo anticipato (la garanzia è uq_titolo_isbn). */
     Optional<Titolo> findByIsbn(String isbn);
 
     /** Titoli con genere e autori in una sola interrogazione (per le pagine di risultati). */

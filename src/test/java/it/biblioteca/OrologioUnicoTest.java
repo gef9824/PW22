@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /**
  * V-11: le regole di fascia, il job e ogni altra lettura dell'ora usano solo il {@code Clock} iniettato. Nel codice di
  * produzione non si chiede mai l'ora al sistema ({@code now()} senza orologio, {@code currentTimeMillis}, {@code Date}):
- * l'unica eccezione e' la definizione del fuso in {@code ConfigurazioneTempo}. Cosi' i test possono fissare l'istante.
+ * l'unica eccezione è la definizione del fuso in {@code ConfigurazioneTempo}. Così i test possono fissare l'istante.
  */
 class OrologioUnicoTest {
 

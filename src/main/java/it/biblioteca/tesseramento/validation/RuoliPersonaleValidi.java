@@ -14,7 +14,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.Payload;
 
-/** Elenco di ruoli senza duplicati e con almeno un ruolo di servizio (EP-16, EP-17); UTENTE si puo' aggiungere. */
+/** Elenco di ruoli senza duplicati e con almeno un ruolo di servizio; UTENTE si può aggiungere. */
 @Documented
 @Constraint(validatedBy = RuoliPersonaleValidi.Validatore.class)
 @Target({ ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT })

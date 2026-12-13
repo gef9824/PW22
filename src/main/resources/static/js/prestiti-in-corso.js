@@ -1,7 +1,7 @@
 /*
- * S-10 Prestiti in corso e in ritardo (UC-06; EP-35). Due viste dello stesso elenco: tutti gli aperti e solo quelli in ritardo.
- * Il ritardo e' scritto in parole; «bloccato» compare oltre i 15 giorni (RB-10) e solo come testo: la regola e' del server.
- * Sui telefoni la tabella diventa un elenco di schede (G-07).
+ * Prestiti in corso e in ritardo. Due viste dello stesso elenco: tutti gli aperti e solo quelli in ritardo.
+ * Il ritardo è scritto in parole; «bloccato» compare oltre i 15 giorni e solo come testo: la regola è del server.
+ * Sui telefoni la tabella diventa un elenco di schede.
  */
 (function () {
   'use strict';

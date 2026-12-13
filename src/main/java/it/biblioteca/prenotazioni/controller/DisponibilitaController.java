@@ -17,7 +17,7 @@ import it.biblioteca.prenotazioni.service.DisponibilitaService;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-/** EP-38 ed EP-39: disponibilita' degli spazi, pubblica (UC-07). */
+/** Disponibilità degli spazi, pubblica. */
 @RestController
 @RequestMapping("/api/v1/disponibilita")
 public class DisponibilitaController {
@@ -28,14 +28,14 @@ public class DisponibilitaController {
         this.servizio = servizio;
     }
 
-    /** EP-38: {@code data} nel formato {@code AAAA-MM-GG}. */
+    /** {@code data} nel formato {@code AAAA-MM-GG}. */
     @GetMapping("/fasce")
     public DisponibilitaGiornoDto fasce(@RequestParam @NotNull @Positive Integer spazioId,
             @RequestParam @NotNull @DateTimeFormat(iso = ISO.DATE) LocalDate data) {
         return servizio.fasce(spazioId, data);
     }
 
-    /** EP-39: {@code inizioFascia} nel formato {@code AAAA-MM-GGThh:mm:ss}. */
+    /** {@code inizioFascia} nel formato {@code AAAA-MM-GGThh:mm:ss}. */
     @GetMapping("/risorse")
     public List<RisorsaLiberaDto> risorse(@RequestParam @NotNull @Positive Integer spazioId,
             @RequestParam @NotNull @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime inizioFascia) {

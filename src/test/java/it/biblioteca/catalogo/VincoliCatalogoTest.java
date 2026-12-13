@@ -14,6 +14,7 @@ import java.util.concurrent.Future;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,8 +36,8 @@ import it.biblioteca.test.Risposte;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * V-03, V-06 e V-08 sulle entita' del catalogo con il MySQL vero: nomi dei vincoli di unicita' e risposta 409 quando
- * piu' richieste arrivano insieme e superano il controllo anticipato del servizio (la garanzia e' l'indice univoco).
+ * V-03, V-06 e V-08 sulle entità del catalogo con il MySQL vero: nomi dei vincoli di unicità e risposta 409 quando
+ * più richieste arrivano insieme e superano il controllo anticipato del servizio (la garanzia è l'indice univoco).
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
@@ -72,7 +73,7 @@ class VincoliCatalogoTest {
         titoli.saveAndFlush(new Titolo("9780000000001", "Uno", null, null, genere, java.util.Set.of()));
         assertThatThrownBy(() -> titoli.saveAndFlush(new Titolo("9780000000001", "Due", null, null, genere, java.util.Set.of())))
                 .hasMessageContaining("uq_titolo_isbn");
-        // piu' titoli senza ISBN sono ammessi
+        // più titoli senza ISBN sono ammessi
         titoli.saveAndFlush(new Titolo(null, "Senza isbn A", null, null, genere, java.util.Set.of()));
         titoli.saveAndFlush(new Titolo(null, "Senza isbn B", null, null, genere, java.util.Set.of()));
 
@@ -83,7 +84,8 @@ class VincoliCatalogoTest {
     }
 
     @Test
-    void piuInserimentiSimultaneiDelloStessoIsbnDannoUnSolo201EIlRestoE409() throws Exception {
+    @DisplayName("Più inserimenti simultanei dello stesso ISBN danno un solo 201, gli altri 409")
+    void isbnInseritoInContemporaneaUnSolo201() throws Exception {
         ClienteHttp base = new ClienteHttp(mvc);
         assertThat(stato(base.accedi("bruno.santoro@biblioteca.example", "PasswordDemo1"))).isEqualTo(200);
         int genere = jdbc.queryForObject("SELECT id FROM genere LIMIT 1", Integer.class);
@@ -108,7 +110,8 @@ class VincoliCatalogoTest {
     }
 
     @Test
-    void piuAggiunteSimultaneeDellaStessaCopiaDannoUnSolo201EIlRestoE409() throws Exception {
+    @DisplayName("Più aggiunte simultanee della stessa copia danno un solo 201, le altre 409")
+    void copiaAggiuntaInContemporaneaUnSolo201() throws Exception {
         ClienteHttp base = new ClienteHttp(mvc);
         assertThat(stato(base.accedi("bruno.santoro@biblioteca.example", "PasswordDemo1"))).isEqualTo(200);
         int titolo = jdbc.queryForObject("SELECT id FROM titolo LIMIT 1", Integer.class);

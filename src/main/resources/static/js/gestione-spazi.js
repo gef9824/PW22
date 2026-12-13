@@ -1,7 +1,7 @@
 /*
- * S-15 Gestione degli spazi (UC-12; EP-37, EP-45, EP-46, EP-47, EP-48, EP-49, EP-50). Solo per l'amministratore. Crea e rinomina
- * gli spazi, aggiunge e modifica i posti, chiude e riapre. La chiusura chiede conferma e dice in parole che le prenotazioni gia'
- * confermate restano valide (G-11, API-15) e quante sono. Le regole (capienza di un posto o di una sala, codici unici) sono del
+ * Gestione degli spazi. Solo per l'amministratore. Crea e rinomina
+ * gli spazi, aggiunge e modifica i posti, chiude e riapre. La chiusura chiede conferma e dice in parole che le prenotazioni già
+ * confermate restano valide e quante sono. Le regole (capienza di un posto o di una sala, codici unici) sono del
  * server: la pagina riporta i suoi messaggi. Una richiesta alla volta (doppio invio ignorato).
  */
 (function () {
@@ -33,12 +33,12 @@
     });
   }
 
-  /** Il messaggio in parole per gli errori di spazi e risorse; il dettaglio e' quello del server. */
+  /** Il messaggio in parole per gli errori di spazi e risorse; il dettaglio è quello del server. */
   function spiega(r) {
     var codice = r.dati && r.dati.codice;
     switch (codice) {
       case 'CAPIENZA_NON_COERENTE':
-        // il messaggio del server dice gia' quale regola vale (posto singolo con capienza 1; sala per gruppi unica e da almeno 2 persone)
+        // il messaggio del server dice già quale regola vale (posto singolo con capienza 1; sala per gruppi unica e da almeno 2 persone)
         return r.dati.messaggio || 'La capienza non è coerente con il tipo di spazio.';
       case 'RISORSA_GIA_PRESENTE': return 'In questo spazio c’è già un posto con questo codice: scegline un altro.';
       case 'SPAZIO_GIA_PRESENTE': return 'Esiste già uno spazio con questo nome (maiuscole e accenti non contano): scegline un altro.';
@@ -246,7 +246,7 @@
     });
   }
 
-  /** Conferma nella pagina prima di chiudere: dice cosa succede alle prenotazioni gia' fatte. */
+  /** Conferma nella pagina prima di chiudere: dice cosa succede alle prenotazioni già fatte. */
   function chiediChiusura(azioni, s, r) {
     B.vuota(azioni);
     azioni.appendChild(B.el('p', { classe: 'mb-2 fw-semibold', attr: { id: 'conferma-' + r.id },

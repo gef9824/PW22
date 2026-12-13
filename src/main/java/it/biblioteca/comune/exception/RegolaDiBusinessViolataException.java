@@ -2,7 +2,7 @@ package it.biblioteca.comune.exception;
 
 import org.springframework.http.HttpStatus;
 
-/** Una regola di business o un vincolo di unicita' non e' rispettato: risponde 409 (C-10). */
+/** Una regola di business o un vincolo di unicità non è rispettato: risponde 409. */
 public class RegolaDiBusinessViolataException extends RuntimeException {
 
     private final CodiceErrore codice;

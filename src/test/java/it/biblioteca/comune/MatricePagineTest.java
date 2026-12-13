@@ -28,7 +28,7 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * Chi puo' aprire ciascuna pagina (2.5 §2.5.3, G-04, V-21): ogni percorso per i cinque attori. Esiti: 200 la pagina,
+ * Chi può aprire ciascuna pagina (2.5 §2.5.3, G-04, V-21): ogni percorso per i cinque attori. Esiti: 200 la pagina,
  * 302 il reindirizzamento (all'accesso per chi non ha fatto l'accesso, alla pagina iniziale per chi non deve vedere
  * S-02), 403 la pagina «Non hai i permessi». I percorsi si controllano anche contro la tabella di 2.5.
  */

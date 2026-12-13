@@ -13,6 +13,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * EP-14…EP-19 via HTTP (V-19): account del personale. I dati dimostrativi hanno un solo amministratore (Anna Moretti):
- * e' il caso di {@code ULTIMO_AMMINISTRATORE}. Per questi endpoint un iscritto senza ruoli di servizio e' come se non
+ * è il caso di {@code ULTIMO_AMMINISTRATORE}. Per questi endpoint un iscritto senza ruoli di servizio è come se non
  * esistesse (404).
  */
 @DatabaseDiTest
@@ -68,7 +69,7 @@ class PersonaleHttpTest {
         return jdbc.queryForObject("SELECT attivo FROM utente WHERE id = ?", Boolean.class, id);
     }
 
-    /** I dati anagrafici di {@link UtentiHttpTest} con un campo sostituito, piu' i ruoli indicati (JSON grezzo, es. {@code ["OPERATORE"]}). */
+    /** I dati anagrafici di {@link UtentiHttpTest} con un campo sostituito, più i ruoli indicati (JSON grezzo, es. {@code ["OPERATORE"]}). */
     private static String corpoAccount(String campo, Object valore, String ruoliJson) {
         String base = UtentiHttpTest.corpoNuovo(false, campo, valore);
         return base.substring(0, base.length() - 1) + (ruoliJson == null ? "" : ",\"ruoli\":" + ruoliJson) + "}";
@@ -178,7 +179,8 @@ class PersonaleHttpTest {
     }
 
     @Test
-    void laCreazioneRifiutaCodiceFiscaleEEmailGiaRegistratiAncheDiUnIscritto() throws Exception {
+    @DisplayName("La creazione rifiuta codice fiscale ed email già registrati, anche di un iscritto")
+    void creazioneRifiutaCodiceFiscaleEEmailGiaRegistrati() throws Exception {
         assertErrore(admin.post("/api/v1/personale", corpoAccount("codiceFiscale", "DEMOBIB000000001", "[\"OPERATORE\"]")), 409,
                 "CODICE_FISCALE_GIA_REGISTRATO");
         assertErrore("codice fiscale di un iscritto", admin.post("/api/v1/personale",
@@ -203,7 +205,7 @@ class PersonaleHttpTest {
         MvcResult conUtente = admin.put("/api/v1/personale/" + santoro + "/ruoli", Json.oggetto("ruoli", List.of("BIBLIOTECARIO", "UTENTE")));
         assertThat(lista(conUtente, "$.ruoli")).containsExactlyInAnyOrder("BIBLIOTECARIO", "UTENTE");
         assertThat(ruoliInDb(santoro)).containsExactly("BIBLIOTECARIO", "UTENTE");
-        // l'amministratore puo' tenere il proprio ruolo cambiando gli altri
+        // l'amministratore può tenere il proprio ruolo cambiando gli altri
         MvcResult stesso = admin.put("/api/v1/personale/" + utente("Moretti") + "/ruoli", Json.oggetto("ruoli", List.of("AMMINISTRATORE", "OPERATORE")));
         assertThat(stato(stesso)).as(corpo(stesso)).isEqualTo(200);
     }
@@ -231,7 +233,7 @@ class PersonaleHttpTest {
         assertErrore("togliere il ruolo all'ultimo amministratore", admin.put("/api/v1/personale/" + moretti + "/ruoli",
                 Json.oggetto("ruoli", List.of("BIBLIOTECARIO"))), 409, "ULTIMO_AMMINISTRATORE");
         assertThat(ruoliInDb(moretti)).containsExactly("AMMINISTRATORE");
-        // con un secondo amministratore si puo'; poi il secondo e' l'ultimo
+        // con un secondo amministratore si può; poi il secondo è l'ultimo
         assertThat(stato(admin.put(url, Json.oggetto("ruoli", List.of("AMMINISTRATORE"))))).isEqualTo(200);
         assertThat(stato(admin.put("/api/v1/personale/" + moretti + "/ruoli", Json.oggetto("ruoli", List.of("BIBLIOTECARIO"))))).isEqualTo(200);
         assertErrore(admin.put(url, Json.oggetto("ruoli", List.of("OPERATORE"))), 409, "ULTIMO_AMMINISTRATORE");
@@ -266,7 +268,7 @@ class PersonaleHttpTest {
                 "UTENTE_NON_TROVATO");
         assertRichiestaNonValida("id non numerico", admin.post("/api/v1/personale/abc/disattivazione"), "id");
 
-        // con un secondo amministratore Anna puo' disattivarsi; Bruno resta l'ultimo e non puo'
+        // con un secondo amministratore Anna può disattivarsi; Bruno resta l'ultimo e non può
         int santoro = utente("Santoro");
         assertThat(stato(admin.put("/api/v1/personale/" + santoro + "/ruoli", Json.oggetto("ruoli", List.of("AMMINISTRATORE"))))).isEqualTo(200);
         assertThat(stato(admin.post("/api/v1/personale/" + moretti + "/disattivazione"))).isEqualTo(200);

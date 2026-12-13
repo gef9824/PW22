@@ -1,4 +1,4 @@
-/* S-02 Preiscrizione (UC-13, EP-05). */
+/* Preiscrizione. */
 (function () {
   'use strict';
   var B = window.Biblioteca;
@@ -31,7 +31,7 @@
         return;
       }
       B.mostraErrore(modulo, r);
-      // i due 409 di RB-03 indicano anche il campo coinvolto; quanto digitato resta (G-05)
+      // i due 409 su codice fiscale ed email indicano anche il campo coinvolto; quanto digitato resta
       var codice = r.dati && r.dati.codice;
       if (codice === 'CODICE_FISCALE_GIA_REGISTRATO') {
         B.erroreSulCampo(modulo, 'codiceFiscale', r.dati.messaggio);

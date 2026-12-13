@@ -9,8 +9,8 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * Legge il token dal cookie {@code BIBLIOTECA_TOKEN}, non dall'intestazione Authorization (A-02). Restituisce il token
- * solo se e' valido: un cookie scaduto o alterato equivale a nessun accesso, cosi' le pagine e le rotte pubbliche
+ * Legge il token dal cookie {@code BIBLIOTECA_TOKEN}, non dall'intestazione Authorization. Restituisce il token
+ * solo se è valido: un cookie scaduto o alterato equivale a nessun accesso, così le pagine e le rotte pubbliche
  * restano raggiungibili (altrimenti il filtro dei token darebbe 401 anche a quelle) e le rotte protette danno il solito
  * 401.
  */

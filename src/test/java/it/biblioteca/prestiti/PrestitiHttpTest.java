@@ -13,6 +13,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,7 @@ import it.biblioteca.test.ScriptSql;
  * <p>Utenti dei dati dimostrativi: Ferrari 1 prestito; Esposito 2; Romano 5 (limite); Colombo 2, uno in ritardo di 5
  * giorni; Ricci in ritardo di 20 giorni (bloccata); Greco e Bruno con tessera in attesa; Gallo e Conti con tessera
  * scaduta; Mancini, Costa, Fontana con tessera valida. Copie in prestito: INV-1, 2, 4, 7, 9, 13, 15, 17, 19, 21, 24;
- * INV-27 e' ritirata.
+ * INV-27 è ritirata.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
@@ -89,7 +90,8 @@ class PrestitiHttpTest {
     // ------------------------------------------------------------------ EP-32: prestito
 
     @Test
-    void ilPrestitoDuraTrentaGiorniEDiventaVisibileAlCatalogoEAlPersonale() throws Exception {
+    @DisplayName("Il prestito dura trenta giorni e diventa visibile al catalogo e al personale")
+    void prestitoDiTrentaGiorniVisibileACatalogoEPersonale() throws Exception {
         int mancini = utente("Mancini");
         MvcResult r = presta(mancini, inv(3));
         assertThat(stato(r)).as(corpo(r)).isEqualTo(201);
@@ -105,7 +107,7 @@ class PrestitiHttpTest {
         assertThat(jdbc.queryForObject("SELECT data_scadenza FROM prestito WHERE id = ?", LocalDate.class,
                 Integer.valueOf(campo(r, "$.id")))).as("la colonna generata coincide").isEqualTo(OGGI_APP.plusDays(30));
 
-        // la copia e' ora in prestito: lo dicono EP-31, EP-33 e la scheda del titolo
+        // la copia è ora in prestito: lo dicono EP-31, EP-33 e la scheda del titolo
         assertThat(campo(operatore.get("/api/v1/copie?codiceInventario=INV-000003"), "$.inPrestito")).isEqualTo("true");
         MvcResult aperto = operatore.get("/api/v1/prestiti/aperti?codiceInventario=inv-000003");
         assertThat(stato(aperto)).isEqualTo(200);
@@ -119,7 +121,7 @@ class PrestitiHttpTest {
         int mancini = utente("Mancini");
         // 404 utente prima di tutto, anche con copia inesistente
         assertErrore(presta(99999, "NON-ESISTE"), 404, "UTENTE_NON_TROVATO");
-        // un account di solo personale non e' un utente
+        // un account di solo personale non è un utente
         assertErrore(presta(utente("Moretti"), inv(3)), 404, "UTENTE_NON_TROVATO");
         assertErrore(presta(utente("Santoro"), inv(3)), 404, "UTENTE_NON_TROVATO");
 
@@ -137,7 +139,7 @@ class PrestitiHttpTest {
         assertErrore(presta(utente("Romano"), "NON-ESISTE"), 409, "LIMITE_PRESTITI_RAGGIUNTO");
         assertErrore(presta(utente("Romano"), inv(3)), 409, "LIMITE_PRESTITI_RAGGIUNTO");
 
-        // infine la copia: inesistente, ritirata (RB-06), gia' in prestito (RB-07)
+        // infine la copia: inesistente, ritirata (RB-06), già in prestito (RB-07)
         assertErrore(presta(mancini, "NON-ESISTE"), 404, "COPIA_NON_TROVATA");
         assertErrore(presta(mancini, inv(27)), 409, "COPIA_RITIRATA");
         assertErrore(presta(mancini, inv(1)), 409, "COPIA_GIA_IN_PRESTITO");
@@ -173,13 +175,14 @@ class PrestitiHttpTest {
         assertErrore(presta(costa, inv(libere.get(5))), 409, "LIMITE_PRESTITI_RAGGIUNTO");
         assertThat(aperti(costa)).isEqualTo(5);
 
-        // con una restituzione il sesto e' possibile
+        // con una restituzione il sesto è possibile
         assertThat(stato(restituisci(inv(3), null))).isEqualTo(200);
         assertThat(stato(presta(costa, inv(libere.get(5))))).isEqualTo(201);
     }
 
     @Test
-    void ilBloccoPerRitardoScattaDalGiorno16CessaConLaRestituzioneEBastaPoco() throws Exception {
+    @DisplayName("Il blocco per ritardo scatta dal giorno 16 e cessa con la restituzione")
+    void bloccoPerRitardoDalGiorno16CessaConLaRestituzione() throws Exception {
         int costa = utente("Costa");
         // scaduto da 15 giorni (inizio oggi-45): ancora consentito
         jdbc.update("INSERT INTO prestito (utente_id, copia_id, data_inizio) SELECT ?, id, DATE_SUB(CURDATE(), INTERVAL 45 DAY) "
@@ -190,7 +193,7 @@ class PrestitiHttpTest {
                 + "FROM copia WHERE codice_inventario = ?", costa, inv(6));
         assertErrore(presta(costa, inv(8)), 409, "UTENTE_BLOCCATO_PER_RITARDO");
 
-        // la restituzione e' sempre consentita anche da bloccato (RB-11) e il blocco cessa da solo
+        // la restituzione è sempre consentita anche da bloccato (RB-11) e il blocco cessa da solo
         MvcResult r = restituisci(inv(6), null);
         assertThat(stato(r)).as(corpo(r)).isEqualTo(200);
         assertThat(campo(r, "$.dataRestituzione")).isEqualTo(OGGI_APP.toString());
@@ -199,7 +202,7 @@ class PrestitiHttpTest {
 
     @Test
     void unRitardoLieveNonImpediscePrestiti() throws Exception {
-        // Colombo ha un prestito scaduto da 5 giorni: puo' ancora prendere libri
+        // Colombo ha un prestito scaduto da 5 giorni: può ancora prendere libri
         assertThat(stato(presta(utente("Colombo"), inv(3)))).isEqualTo(201);
     }
 
@@ -215,14 +218,14 @@ class PrestitiHttpTest {
         assertThat(campo(operatore.get("/api/v1/copie?codiceInventario=INV-000002"), "$.inPrestito")).isEqualTo("false");
         assertThat(campo(operatore.get("/api/v1/copie?codiceInventario=INV-000002"), "$.ritirata")).as("senza ritiro resta in servizio").isEqualTo("false");
 
-        assertErrore(restituisci(inv(2), null), 409, "NESSUN_PRESTITO_APERTO");   // gia' restituita
+        assertErrore(restituisci(inv(2), null), 409, "NESSUN_PRESTITO_APERTO");   // già restituita
         assertErrore(restituisci(inv(3), false), 409, "NESSUN_PRESTITO_APERTO");  // copia mai prestata
         assertErrore(restituisci("NON-ESISTE", null), 404, "COPIA_NON_TROVATA");
         assertErrore(operatore.post("/api/v1/prestiti/restituzioni", "{}"), 400, "RICHIESTA_NON_VALIDA");
         assertErrore(operatore.post("/api/v1/prestiti/restituzioni", "{\"codiceInventario\":\"X\",\"ritiraCopia\":\"forse\"}"), 400,
                 "RICHIESTA_NON_VALIDA");
 
-        // dopo la restituzione la stessa copia puo' essere prestata a un altro
+        // dopo la restituzione la stessa copia può essere prestata a un altro
         assertThat(stato(presta(utente("Mancini"), inv(2)))).isEqualTo(201);
     }
 
@@ -251,7 +254,7 @@ class PrestitiHttpTest {
         assertErrore(presta(utente("Mancini"), inv(7)), 409, "COPIA_RITIRATA");
         // il titolo ha una copia in servizio in meno
         assertThat(campo(new ClienteHttp(mvc).get("/api/v1/titoli?q=nome rosa"), "$.contenuto[0].copieInServizio")).isEqualTo("2");
-        // il blocco di Ricci cessa anche se la copia e' smarrita: restituzione con ritiro del suo volume
+        // il blocco di Ricci cessa anche se la copia è smarrita: restituzione con ritiro del suo volume
         assertThat(stato(restituisci(inv(24), true))).isEqualTo(200);
         assertThat(stato(presta(utente("Ricci"), inv(3)))).isEqualTo(201);
     }
@@ -346,13 +349,13 @@ class PrestitiHttpTest {
 
     @Test
     void unPrestitoDelPersonaleConRuoloUtenteSiTrovaTraIPropri() throws Exception {
-        // un bibliotecario con il ruolo UTENTE e la tessera attiva prende un libro per se' (D-08, A-06)
+        // un bibliotecario con il ruolo UTENTE e la tessera attiva prende un libro per sé (D-08, A-06)
         int bruno = utente("Santoro");
         jdbc.update("INSERT INTO utente_ruolo (utente_id, ruolo_id) SELECT ?, id FROM ruolo WHERE nome = 'UTENTE'", bruno);
         jdbc.update("INSERT INTO tessera (utente_id, stato, data_prima_attivazione, data_inizio_validita) "
                 + "VALUES (?, 'ATTIVA', DATE_SUB(CURDATE(), INTERVAL 10 DAY), DATE_SUB(CURDATE(), INTERVAL 10 DAY))", bruno);
         assertThat(stato(presta(bruno, inv(3)))).isEqualTo(201);
-        // il ruolo e' scritto nel token all'accesso: serve un nuovo accesso
+        // il ruolo è scritto nel token all'accesso: serve un nuovo accesso
         ClienteHttp lui = accedutoComeDa("bruno.santoro@biblioteca.example");
         assertThat(lista(lui.get("/api/v1/me/prestiti"), "$.contenuto[*].copia.codiceInventario")).containsExactly("INV-000003");
     }

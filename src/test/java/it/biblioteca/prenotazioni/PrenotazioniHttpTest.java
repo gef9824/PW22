@@ -16,6 +16,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,11 +34,11 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * EP-37…EP-44 sui dati dimostrativi con l'orologio fissato: disponibilita' (Q-08), ordine dei controlli di SD-3 (RB-13,
+ * EP-37…EP-44 sui dati dimostrativi con l'orologio fissato: disponibilità (Q-08), ordine dei controlli di SD-3 (RB-13,
  * RB-14, RB-15, RB-16), annullamento (RB-17, 08:00:59 / 08:01:00) e check-in (RB-19, hh:00:00 / hh:15:59 / hh:16:00).
  *
- * <p>I giorni sono relativi a oggi: {@code G0} e' oggi (o domani se oggi e' domenica), {@code g(n)} l'n-esimo giorno di
- * apertura dopo {@code G0}. Il giorno {@code g(3)} e' libero da prenotazioni dei dati dimostrativi, che occupano i primi due
+ * <p>I giorni sono relativi a oggi: {@code G0} è oggi (o domani se oggi è domenica), {@code g(n)} l'n-esimo giorno di
+ * apertura dopo {@code G0}. Il giorno {@code g(3)} è libero da prenotazioni dei dati dimostrativi, che occupano i primi due
  * giorni di apertura dopo oggi (Mancini ha 4 prenotazioni non annullate e una annullata nel primo).
  */
 @DatabaseDiTest
@@ -64,7 +65,7 @@ class PrenotazioniHttpTest {
         return d.getDayOfWeek() == DayOfWeek.SUNDAY ? d.plusDays(1) : d;
     }
 
-    /** L'n-esimo giorno di apertura dopo G0 (n = 0 e' G0). */
+    /** L'n-esimo giorno di apertura dopo G0 (n = 0 è G0). */
     private static LocalDate g(int n) {
         LocalDate d = G0;
         for (int i = 0; i < n; i++) {
@@ -184,7 +185,7 @@ class PrenotazioniHttpTest {
         MvcResult fuori = visitatore.get("/api/v1/disponibilita/fasce?spazioId=" + lettura + "&data=" + oltre);
         assertThat(lista(fuori, "$.fasce[*].prenotabile")).as("giorno 8: si mostrano, non prenotabili").containsOnly(false);
         assertThat(lista(fuori, "$.fasce")).hasSize(10);
-        // un giorno di apertura passato (la domenica la sala e' chiusa e non ha fasce) e' tutto non prenotabile
+        // un giorno di apertura passato (la domenica la sala è chiusa e non ha fasce) è tutto non prenotabile
         assertThat(lista(visitatore.get("/api/v1/disponibilita/fasce?spazioId=" + lettura + "&data=" + giornoAperto(G0.minusDays(2))),
                 "$.fasce[*].prenotabile")).containsOnly(false);
     }
@@ -246,7 +247,8 @@ class PrenotazioniHttpTest {
     }
 
     @Test
-    void leRisorseLibereRifiutanoUnaFasciaNonValidaDopoAverControllatoLoSpazio() throws Exception {
+    @DisplayName("Le risorse libere rifiutano una fascia non valida dopo aver controllato lo spazio")
+    void risorseLibereControllanoLoSpazioPrimaDellaFascia() throws Exception {
         ClienteHttp v = new ClienteHttp(mvc);
         int lettura = spazio("SALA_LETTURA");
         LocalDate domenica = G0;
@@ -293,8 +295,8 @@ class PrenotazioniHttpTest {
         assertErrore(prenota(gallo, "L40", g(3).atTime(19, 0)), 409, "FASCIA_NON_VALIDA");
         assertErrore(ferrari.post("/api/v1/prenotazioni", "{\"risorsaId\":30001,\"inizioFascia\":\"" + iso(g(3).atTime(10, 30)) + "\"}"), 409,
                 "FASCIA_NON_VALIDA");
-        // 4: fascia gia' iniziata, oppure oltre la finestra
-        assertErrore(prenota(gallo, "L40", G0.atTime(7, 0)), 409, "FASCIA_NON_VALIDA"); // 7:00 non e' una fascia
+        // 4: fascia già iniziata, oppure oltre la finestra
+        assertErrore(prenota(gallo, "L40", G0.atTime(7, 0)), 409, "FASCIA_NON_VALIDA"); // 7:00 non è una fascia
         LocalDateTime iniziata = G0.atTime(9, 0);
         clock.fissa(G0.atTime(9, 30));
         assertErrore(prenota(gallo, "L40", iniziata), 409, "FASCIA_GIA_INIZIATA");
@@ -313,7 +315,7 @@ class PrenotazioniHttpTest {
         clock.fissa(REALE.atTime(8, 0));
         assertErrore(prenota(come("Mancini"), "L02", primo.atTime(16, 0)), 409, "LIMITE_PRENOTAZIONI_GIORNO");
         assertErrore(prenota(come("Mancini"), "L01", primo.atTime(9, 0)), 409, "LIMITE_PRENOTAZIONI_GIORNO");
-        // 9: risorsa gia' prenotata
+        // 9: risorsa già prenotata
         assertThat(stato(prenota(ferrari, "L20", buona))).isEqualTo(201);
         assertErrore(prenota(come("Costa"), "L20", buona), 409, "RISORSA_GIA_PRENOTATA");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM prenotazione WHERE risorsa_id = ? AND inizio_fascia = ?", Integer.class,
@@ -343,9 +345,9 @@ class PrenotazioniHttpTest {
         clock.fissa(REALE.atTime(8, 0));
         ClienteHttp mancini = come("Mancini");   // 4 non annullate (L01 alle 9, 10, 11, 12) e una annullata (15)
         assertErrore(prenota(mancini, "L02", primo.atTime(16, 0)), 409, "LIMITE_PRENOTAZIONI_GIORNO");
-        // un altro giorno e' libero
+        // un altro giorno è libero
         assertThat(stato(prenota(mancini, "L02", g(3).atTime(16, 0)))).isEqualTo(201);
-        // annullandone una, quella del giorno si puo' fare
+        // annullandone una, quella del giorno si può fare
         int daAnnullare = jdbc.queryForObject("SELECT id FROM prenotazione WHERE utente_id = ? AND inizio_fascia = ?", Integer.class,
                 utente("Mancini"), primo.atTime(12, 0));
         assertThat(stato(mancini.post("/api/v1/prenotazioni/" + daAnnullare + "/annullamento"))).isEqualTo(200);
@@ -456,7 +458,7 @@ class PrenotazioniHttpTest {
         // tessera scaduta: nemmeno la propria si annulla (C-08)
         int diGallo = inserisci("Gallo", "L21", giorno.atTime(12, 0), "CONFERMATA");
         assertErrore(come("Gallo").post("/api/v1/prenotazioni/" + diGallo + "/annullamento"), 409, "TESSERA_NON_VALIDA");
-        // gia' annullata o utilizzata: NON_CONFERMATA, anche oltre il limite
+        // già annullata o utilizzata: NON_CONFERMATA, anche oltre il limite
         assertThat(stato(come("Ferrari").post("/api/v1/prenotazioni/" + deiFerrari + "/annullamento"))).isEqualTo(200);
         MvcResult ancora = come("Ferrari").post("/api/v1/prenotazioni/" + deiFerrari + "/annullamento");
         assertErrore(ancora, 409, "PRENOTAZIONE_NON_CONFERMATA");
@@ -547,7 +549,8 @@ class PrenotazioniHttpTest {
     }
 
     @Test
-    void ilCheckInSiRipeteNonSiFaSuAnnullateESuPrenotazioniInesistenti() throws Exception {
+    @DisplayName("Il check-in non si ripete e non si fa su prenotazioni annullate o inesistenti")
+    void checkInNonSiRipeteNeSuAnnullateOInesistenti() throws Exception {
         LocalDate giorno = g(3);
         clock.fissa(giorno.atTime(10, 5));
         ClienteHttp operatore = come("Marino");
@@ -557,7 +560,7 @@ class PrenotazioniHttpTest {
         int annullata = inserisci("Costa", "L21", giorno.atTime(10, 0), "ANNULLATA");
         assertErrore(operatore.post("/api/v1/prenotazioni/" + annullata + "/check-in"), 409, "PRENOTAZIONE_NON_CONFERMATA");
         assertErrore(operatore.post("/api/v1/prenotazioni/99999/check-in"), 404, "PRENOTAZIONE_NON_TROVATA");
-        // il check-in lo registra il personale: l'utente non puo' (RB-18)
+        // il check-in lo registra il personale: l'utente non può (RB-18)
         int altra = inserisci("Fontana", "L22", giorno.atTime(10, 0), "CONFERMATA");
         assertErrore(come("Fontana").post("/api/v1/prenotazioni/" + altra + "/check-in"), 403, "ACCESSO_NEGATO");
         assertThat(stato(come("Santoro").post("/api/v1/prenotazioni/" + altra + "/check-in"))).as("anche il bibliotecario").isEqualTo(200);

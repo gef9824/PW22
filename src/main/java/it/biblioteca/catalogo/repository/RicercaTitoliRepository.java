@@ -11,19 +11,19 @@ import it.biblioteca.catalogo.dto.CriterioRicerca;
 import it.biblioteca.catalogo.dto.OrdineRicerca;
 
 /**
- * Ricerca nel catalogo (EP-20): SQL composto solo da frammenti fissi, i valori dell'utente passano sempre come
+ * Ricerca nel catalogo: SQL composto solo da frammenti fissi, i valori dell'utente passano sempre come
  * parametri. Restituisce gli id dei titoli della pagina nell'ordine richiesto e il totale; i dati dei titoli si
  * leggono poi con {@link TitoloRepository}.
  */
 @Repository
 public class RicercaTitoliRepository {
 
-    /** Copie disponibili di un titolo (Q-03) come espressione, per filtro e ordinamento. */
+    /** Copie disponibili di un titolo come espressione, per filtro e ordinamento. */
     private static final String DISPONIBILI = "(SELECT COUNT(*) FROM copia c WHERE c.titolo_id = t.id AND NOT c.ritirata "
             + "AND NOT EXISTS (SELECT 1 FROM prestito p WHERE p.copia_id = c.id AND p.data_restituzione IS NULL))";
 
     /**
-     * @param booleano espressione {@code +a* +b*} per TITOLO e AUTORE (gia' preparata da {@code TerminiDiRicerca})
+     * @param booleano espressione {@code +a* +b*} per TITOLO e AUTORE (già preparata da {@code TerminiDiRicerca})
      * @param isbn ISBN normalizzato di 13 cifre per il criterio ISBN
      */
     public record Filtro(CriterioRicerca criterio, String booleano, String isbn, Short genereId,
@@ -61,7 +61,7 @@ public class RicercaTitoliRepository {
                 parametri.put("isbn", filtro.isbn());
             }
             case GENERE -> {
-                // il genere e' il criterio: il filtro sotto basta
+                // il genere è il criterio: il filtro sotto basta
             }
         }
         if (filtro.genereId() != null) {

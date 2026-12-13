@@ -1,8 +1,8 @@
 /*
- * S-12 Utenti: ricerca e scheda (UC-14, UC-15, UC-16; EP-06, EP-07, EP-10, EP-11). L'elenco mostra solo il necessario per
+ * Utenti: ricerca e scheda. L'elenco mostra solo il necessario per
  * riconoscere la persona (nome, ultime 4 del codice fiscale, tessera); la scheda, aperta di proposito, aggiunge i dati
- * che servono al banco. Il testo cercato non va mai nell'indirizzo della pagina (che non conserva dati personali) ne' nei
- * messaggi d'errore. Attivazione e rinnovo chiedono conferma nella pagina e disabilitano il pulsante mentre la richiesta e' in corso.
+ * che servono al banco. Il testo cercato non va mai nell'indirizzo della pagina (che non conserva dati personali) né nei
+ * messaggi d'errore. Attivazione e rinnovo chiedono conferma nella pagina e disabilitano il pulsante mentre la richiesta è in corso.
  */
 (function () {
   'use strict';
@@ -82,7 +82,7 @@
     $('t-anteprima').textContent = '';
     var rinnovo = t.situazione === 'VALIDA' || t.situazione === 'SCADUTA';
     if (rinnovo && oggi) {
-      // C-07: se e' valida i giorni residui si sommano (nuova scadenza = scadenza + 12 mesi), se e' scaduta si riparte da oggi
+      // Se è valida i giorni residui si sommano (nuova scadenza = scadenza + 12 mesi), se è scaduta si riparte da oggi
       var nuova = t.situazione === 'VALIDA' ? piuUnAnno(t.dataScadenza) : piuUnAnno(oggi);
       $('t-anteprima').textContent = 'Anteprima della nuova scadenza: ' + B.data(nuova) + ' (vale la data scritta dalla risposta).';
     }
@@ -124,7 +124,7 @@
         if (!B.gestisciComune(r)) {
           B.avviso('err', B.messaggioErrore(r));
           B.annuncia(B.messaggioErrore(r));
-          // la situazione e' cambiata (un altro operatore, un'altra scheda aperta): si rilegge
+          // la situazione è cambiata (un altro operatore, un'altra scheda aperta): si rilegge
           apriScheda(aperto.id);
         }
       }).catch(function () {
@@ -174,7 +174,7 @@
     cerca(false).catch(function () { B.avviso('err', 'Il server non risponde. Riprova tra poco.'); });
   });
 
-  // l'identificativo (non e' un dato personale) puo' stare nell'indirizzo: si arriva dalla registrazione o da un collegamento
+  // l'identificativo (non è un dato personale) può stare nell'indirizzo: si arriva dalla registrazione o da un collegamento
   var id = new URLSearchParams(window.location.search).get('id');
   B.chiama('GET', B.URL.sessione).then(function (r) {
     oggi = r.dataServer;

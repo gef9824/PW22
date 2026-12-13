@@ -19,7 +19,7 @@ import it.biblioteca.comune.exception.CodiceErrore;
 import it.biblioteca.comune.exception.RegolaDiBusinessViolataException;
 import it.biblioteca.comune.exception.RisorsaNonTrovataException;
 
-/** Copie dei titoli (UC-02, UC-03): inserimento, elenco, ritiro dal servizio, ricerca per codice di inventario. */
+/** Copie dei titoli: inserimento, elenco, ritiro dal servizio, ricerca per codice di inventario. */
 @Service
 public class CopiaService {
 
@@ -31,7 +31,7 @@ public class CopiaService {
         this.titoli = titoli;
     }
 
-    /** EP-28: ordinate per codice di inventario, con l'indicazione del prestito aperto. */
+    /** Ordinate per codice di inventario, con l'indicazione del prestito aperto. */
     @Transactional(readOnly = true)
     public List<CopiaDto> elenca(Integer titoloId) {
         trovaTitolo(titoloId);
@@ -40,7 +40,7 @@ public class CopiaService {
         return elenco.stream().map(c -> CopiaDto.da(c, inPrestito.contains(c.getId()))).toList();
     }
 
-    /** EP-29: 404 titolo, poi 409 se il codice di inventario e' gia' usato (RB-05, senza distinguere le maiuscole). */
+    /** 404 titolo, poi 409 se il codice di inventario è già usato (senza distinguere le maiuscole). */
     @Transactional
     public CopiaDto aggiungi(Integer titoloId, CopiaRichiesta richiesta) {
         Titolo titolo = trovaTitolo(titoloId);
@@ -52,10 +52,8 @@ public class CopiaService {
     }
 
     /**
-     * Blocca la riga della copia dal codice di inventario, se esiste (C-05). Va chiamato subito dopo il blocco della
-     * riga dell'utente, prima di ogni altra lettura: cosi' prestito, restituzione e ritiro della stessa copia si
-     * serializzano e le letture successive vedono quanto gia' confermato. L'assenza non e' un errore qui: la segnala
-     * il chiamante nel punto previsto dalla sequenza (404 {@code COPIA_NON_TROVATA}). Transazione gia' aperta.
+     * Blocca la riga della copia, se esiste, subito dopo quella dell'utente: così prestito, restituzione e ritiro
+     * della stessa copia si mettono in fila. Una copia inesistente non è un errore qui, il 404 lo dà il chiamante.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Copia> bloccaPerCodice(String codiceInventario) {
@@ -63,16 +61,15 @@ public class CopiaService {
     }
 
     /**
-     * EP-30 (C-09). La riga della copia e' bloccata per prima: un prestito e un ritiro simultanei sulla stessa copia si
-     * mettono in fila, e il secondo vede l'esito del primo (copia ritirata, oppure prestito aperto). Una copia con un
-     * prestito aperto non si ritira da sola, prima si registra la restituzione. Chiamato anche dalla restituzione con
-     * ritiro (EP-34), nella stessa transazione e dopo la chiusura del prestito.
+     * La riga della copia è bloccata per prima, così prestito e ritiro simultanei si mettono in fila. Una copia con
+     * un prestito aperto non si ritira: prima si registra la restituzione (la restituzione con ritiro chiama questo
+     * metodo dopo aver chiuso il prestito, nella stessa transazione).
      */
     @Transactional
     public CopiaDto ritira(Integer copiaId) {
         Copia copia = copie.findByIdForUpdate(copiaId)
                 .orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.COPIA_NON_TROVATA));
-        copia.ritira(); // 409 COPIA_RITIRATA se lo e' gia'; se piu' sotto scatta l'altro 409 la transazione e' annullata
+        copia.ritira(); // 409 COPIA_RITIRATA se lo è già; se più sotto scatta l'altro 409 la transazione è annullata
         if (copie.contaPrestitiAperti(copiaId) > 0) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.COPIA_CON_PRESTITO_APERTO);
         }
@@ -80,7 +77,7 @@ public class CopiaService {
         return CopiaDto.da(copia, false);
     }
 
-    /** EP-31: mostra a quale titolo corrisponde il codice letto al banco. */
+    /** Mostra a quale titolo corrisponde il codice letto al banco. */
     @Transactional(readOnly = true)
     public CopiaDto trovaPerCodice(String codiceInventario) {
         Copia copia = copie.findByCodiceInventario(codiceInventario.strip())

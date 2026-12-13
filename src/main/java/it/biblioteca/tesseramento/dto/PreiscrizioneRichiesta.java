@@ -9,7 +9,7 @@ import it.biblioteca.comune.validation.PasswordValida;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** EP-05: preiscrizione del visitatore. */
+/** Preiscrizione del visitatore. */
 public record PreiscrizioneRichiesta(
         @NotBlank @Size(max = 60) String nome,
         @NotBlank @Size(max = 60) String cognome,

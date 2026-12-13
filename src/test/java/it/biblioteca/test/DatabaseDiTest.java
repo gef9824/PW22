@@ -16,7 +16,7 @@ import org.springframework.test.context.ContextConfiguration;
 /**
  * Da usare su ogni test che apre il contesto Spring con il database. Attiva il profilo {@code test} e
  * si rifiuta di partire se il database non ha un nome che finisce con {@code _test}: la ricostruzione delle tabelle
- * prima di ogni prova (SchemaPulitoExtension) non puo' cosi' toccare il database {@code biblioteca}.
+ * prima di ogni prova (SchemaPulitoExtension) non può così toccare il database {@code biblioteca}.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)

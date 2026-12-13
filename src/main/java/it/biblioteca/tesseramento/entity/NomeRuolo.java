@@ -1,6 +1,6 @@
 package it.biblioteca.tesseramento.entity;
 
-/** Ruoli di 1.4. BIBLIOTECARIO include OPERATORE (RoleHierarchy); AMMINISTRATORE non include altri ruoli. */
+/** Ruoli degli account. BIBLIOTECARIO include OPERATORE (RoleHierarchy); AMMINISTRATORE non include altri ruoli. */
 public enum NomeRuolo {
     UTENTE, OPERATORE, BIBLIOTECARIO, AMMINISTRATORE;
 

@@ -28,10 +28,10 @@ import it.biblioteca.reportistica.dto.ReportDto.UtentiAttivi;
 import it.biblioteca.reportistica.repository.ReportRepository;
 
 /**
- * I sette KPI del cruscotto (UC-20, §1.8). Sola lettura. Il periodo predefinito sono i dodici mesi che finiscono oggi
- * (data del {@code Clock}); {@code da} non puo' seguire {@code a} e l'intervallo non supera 5 anni (2.4, §2.4.2).
- * Il calendario delle fasce del KPI 4 si calcola qui e non con la CTE ricorsiva di 2.2 (§2.2.7): 5 anni sono oltre
- * 1.800 giorni e il limite predefinito di ricorsione di MySQL e' 1.000 passi.
+ * I sette KPI del cruscotto. Sola lettura. Il periodo predefinito sono i dodici mesi che finiscono oggi
+ * (data del {@code Clock}); {@code da} non può seguire {@code a} e l'intervallo non supera 5 anni.
+ * Il calendario delle fasce del KPI 4 si calcola qui e non con una CTE ricorsiva: 5 anni sono oltre
+ * 1.800 giorni e il limite predefinito di ricorsione di MySQL è 1.000 passi.
  */
 @Service
 @Transactional(readOnly = true)
@@ -41,7 +41,7 @@ public class ReportService {
     public static final int ANNI_MASSIMI = 5;
     /** Numero di titoli della classifica del KPI 6. */
     public static final int TITOLI_IN_CLASSIFICA = 10;
-    /** Fasce orarie al giorno: dalle 9:00 alle 18:00 compresa, di un'ora (RB-13). */
+    /** Fasce orarie al giorno: dalle 9:00 alle 18:00 compresa, di un'ora. */
     private static final int ORA_PRIMA_FASCIA = 9;
     private static final int ORA_ULTIMA_FASCIA = 18;
 
@@ -73,14 +73,13 @@ public class ReportService {
         return LocalDate.now(clock);
     }
 
-    /** EP-51: sempre gli ultimi 12 mesi. */
+    /** Sempre gli ultimi 12 mesi. */
     public UtentiAttivi utentiAttivi() {
         LocalDate a = oggi();
         LocalDate da = a.minusMonths(12);
         return new UtentiAttivi(da, a, repository.utentiAttivi(da, a));
     }
 
-    /** EP-52. */
     public PrestitiPerMese prestitiPerMese(LocalDate da, LocalDate a) {
         Periodo p = periodo(da, a);
         Map<String, Long> conteggi = repository.prestitiPerMese(p.da(), p.a());
@@ -91,14 +90,14 @@ public class ReportService {
         return new PrestitiPerMese(p.da(), p.a(), mesi);
     }
 
-    /** EP-53: situazione alla data di oggi. */
+    /** Situazione alla data di oggi. */
     public PrestitiInRitardo prestitiInRitardo() {
         LocalDate oggi = oggi();
         long[] c = repository.prestitiAperti(oggi);
         return new PrestitiInRitardo(oggi, c[0], c[1], percentuale(c[0], c[1]));
     }
 
-    /** EP-54: fasce utilizzate su fasce disponibili, solo fasce gia' concluse. */
+    /** Fasce utilizzate su fasce disponibili, solo fasce già concluse. */
     public Occupazione occupazione(LocalDate da, LocalDate a) {
         Periodo p = periodo(da, a);
         LocalDateTime ora = LocalDateTime.now(clock);
@@ -114,7 +113,7 @@ public class ReportService {
         return new Occupazione(p.da(), p.a(), tipi);
     }
 
-    /** Fasce di una risorsa nel periodo che sono gia' finite all'istante {@code ora}: 10 al giorno, dal lunedi' al sabato. */
+    /** Fasce di una risorsa nel periodo che sono già finite all'istante {@code ora}: 10 al giorno, dal lunedì al sabato. */
     static long fasceConcluse(LocalDate da, LocalDate a, LocalDateTime ora) {
         long n = 0;
         for (LocalDate giorno = da; !giorno.isAfter(a) && !giorno.atStartOfDay().isAfter(ora); giorno = giorno.plusDays(1)) {
@@ -130,20 +129,17 @@ public class ReportService {
         return n;
     }
 
-    /** EP-55. */
     public MancataPresentazione mancataPresentazione(LocalDate da, LocalDate a) {
         Periodo p = periodo(da, a);
         long[] c = repository.prenotazioniConcluse(p.da(), p.a());
         return new MancataPresentazione(p.da(), p.a(), c[0], c[1], percentuale(c[0], c[0] + c[1]));
     }
 
-    /** EP-56. */
     public TitoliPiuPrestati titoliPiuPrestati(LocalDate da, LocalDate a) {
         Periodo p = periodo(da, a);
         return new TitoliPiuPrestati(p.da(), p.a(), repository.titoliPiuPrestati(p.da(), p.a(), TITOLI_IN_CLASSIFICA));
     }
 
-    /** EP-57. */
     public NuoveIscrizioni nuoveIscrizioni(LocalDate da, LocalDate a) {
         Periodo p = periodo(da, a);
         Map<String, Long> conteggi = repository.nuoveIscrizioniPerMese(p.da(), p.a());
@@ -154,7 +150,7 @@ public class ReportService {
         return new NuoveIscrizioni(p.da(), p.a(), mesi);
     }
 
-    /** Percentuale con una cifra decimale (mezzo verso l'alto); {@code null} se il denominatore e' zero. */
+    /** Percentuale con una cifra decimale (mezzo verso l'alto); {@code null} se il denominatore è zero. */
     static Double percentuale(long parte, long totale) {
         if (totale == 0) {
             return null;

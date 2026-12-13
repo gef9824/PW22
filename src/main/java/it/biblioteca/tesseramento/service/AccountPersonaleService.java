@@ -32,8 +32,8 @@ import it.biblioteca.tesseramento.repository.TesseraRepository;
 import it.biblioteca.tesseramento.repository.UtenteRepository;
 
 /**
- * Account del personale (UC-19, EP-14…EP-19). Sono personale gli account con almeno un ruolo di servizio:
- * per questi servizi un iscritto senza ruoli di servizio e' come se non esistesse (404).
+ * Account del personale. Sono personale gli account con almeno un ruolo di servizio:
+ * per questi servizi un iscritto senza ruoli di servizio è come se non esistesse (404).
  */
 @Service
 public class AccountPersonaleService {
@@ -79,8 +79,8 @@ public class AccountPersonaleService {
     }
 
     /**
-     * EP-16: crea l'account con una password provvisoria da cambiare al primo accesso (A-04, API-13). La tessera non
-     * si crea: la attiva l'operatore (EP-10).
+     * Crea l'account con una password provvisoria da cambiare al primo accesso. La tessera non
+     * si crea: la attiva l'operatore.
      */
     @Transactional
     public AccountCreatoRisposta crea(NuovoAccountRichiesta richiesta) {
@@ -93,8 +93,8 @@ public class AccountPersonaleService {
     }
 
     /**
-     * EP-17: sostituisce l'insieme dei ruoli; vale dal prossimo accesso (2.1, §2.1.6). 409
-     * {@code ULTIMO_AMMINISTRATORE} se toglie il ruolo all'ultimo amministratore attivo (API-14).
+     * Sostituisce l'insieme dei ruoli; vale dal prossimo accesso. 409
+     * {@code ULTIMO_AMMINISTRATORE} se toglie il ruolo all'ultimo amministratore attivo.
      */
     @Transactional
     public AccountDto assegnaRuoli(Integer id, List<NomeRuolo> nuoviRuoli) {
@@ -109,7 +109,7 @@ public class AccountPersonaleService {
         return dto(account, oggi);
     }
 
-    /** EP-18: l'account non accede piu'; i token gia' emessi restano validi fino alla scadenza (A-05). */
+    /** L'account non accede più; i token già emessi restano validi fino alla scadenza. */
     @Transactional
     public AccountDto disattiva(Integer id) {
         LocalDate oggi = LocalDate.now(clock);
@@ -120,7 +120,6 @@ public class AccountPersonaleService {
         return dto(account, oggi);
     }
 
-    /** EP-19. */
     @Transactional
     public AccountDto riattiva(Integer id) {
         LocalDate oggi = LocalDate.now(clock);
@@ -131,8 +130,8 @@ public class AccountPersonaleService {
     }
 
     /**
-     * Prima lettura: gli amministratori attivi, bloccati in ordine di id, cosi' due amministratori che si tolgono il
-     * ruolo a vicenda non possono passare insieme il controllo di API-14. Poi la riga dell'account.
+     * Prima lettura: gli amministratori attivi, bloccati in ordine di id, così due amministratori che si tolgono il
+     * ruolo a vicenda non possono passare insieme il controllo sull'ultimo amministratore. Poi la riga dell'account.
      */
     private Utente bloccaPerModificaDiRuoloOStato(Integer id) {
         utenti.findAttiviConRuoloForUpdate(NomeRuolo.AMMINISTRATORE);
@@ -143,7 +142,7 @@ public class AccountPersonaleService {
         return account;
     }
 
-    /** API-14: se l'account e' un amministratore attivo, ne deve restare almeno un altro. */
+    /** Se l'account è un amministratore attivo, ne deve restare almeno un altro. */
     private void garantisciAltroAmministratore(Utente account) {
         if (account.isAttivo() && account.haRuolo(NomeRuolo.AMMINISTRATORE)) {
             long altri = utenti.findAttiviConRuoloForUpdate(NomeRuolo.AMMINISTRATORE).stream()

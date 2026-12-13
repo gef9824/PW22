@@ -17,6 +17,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -170,7 +171,8 @@ class UtentiHttpTest {
     }
 
     @Test
-    void laPreiscrizioneRifiutaCodiceFiscaleEEmailGiaRegistratiConIlCodiceFiscaleInPrimo() throws Exception {
+    @DisplayName("La preiscrizione rifiuta codice fiscale ed email già registrati, controllando prima il codice fiscale")
+    void preiscrizioneRifiutaDuplicatiPrimaIlCodiceFiscale() throws Exception {
         String cfEsistente = "DEMOUTE000000001";
         String emailEsistente = "giulia.ferrari@utenti.example";
         assertErrore(anonimo.post("/api/v1/preiscrizioni", corpoNuovo(true, "codiceFiscale", cfEsistente)), 409,
@@ -203,7 +205,8 @@ class UtentiHttpTest {
     // ------------------------------------------------------------------ EP-06
 
     @Test
-    void laRicercaDegliUtentiTrovaPerCognomeCodiceFiscaleEEmailEHaLaFormaDellaPagina() throws Exception {
+    @DisplayName("La ricerca degli utenti trova per cognome, codice fiscale ed email e ha la forma della pagina")
+    void ricercaUtentiPerCognomeCodiceFiscaleEEmail() throws Exception {
         MvcResult r = operatore.get("/api/v1/utenti?q=Ferrari");
         assertThat(stato(r)).as(corpo(r)).isEqualTo(200);
         assertThat(campo(r, "$.totaleElementi")).isEqualTo("1");
@@ -229,7 +232,8 @@ class UtentiHttpTest {
     }
 
     @Test
-    void laRicercaDegliUtentiConParametriNonValidiDa400ConIlNomeDelParametro() throws Exception {
+    @DisplayName("La ricerca degli utenti con parametri non validi dà 400 con il nome del parametro")
+    void ricercaUtentiConParametriNonValidiDa400() throws Exception {
         assertRichiestaNonValida("q assente", operatore.get("/api/v1/utenti"), "q");
         assertRichiestaNonValida("q vuoto", operatore.get("/api/v1/utenti?q="), "q");
         assertRichiestaNonValida("q di soli spazi", operatore.get("/api/v1/utenti?q=   "), "q");
@@ -269,7 +273,8 @@ class UtentiHttpTest {
     }
 
     @Test
-    void laSchedaDiUnUtenteInesistenteODiUnAccountSenzaRuoloUtenteDa404() throws Exception {
+    @DisplayName("La scheda di un utente inesistente o di un account senza ruolo UTENTE dà 404")
+    void schedaDiUnNonUtenteDa404() throws Exception {
         assertErrore(operatore.get("/api/v1/utenti/99999"), 404, "UTENTE_NON_TROVATO");
         assertErrore("personale senza ruolo UTENTE", operatore.get("/api/v1/utenti/" + utente("Moretti")), 404, "UTENTE_NON_TROVATO");
         assertRichiestaNonValida("id non numerico", operatore.get("/api/v1/utenti/abc"), "id");
@@ -278,7 +283,8 @@ class UtentiHttpTest {
     // ------------------------------------------------------------------ EP-08
 
     @Test
-    void laRegistrazioneAlloSportelloCreaLUtenteConTesseraAttivaEPasswordProvvisoria() throws Exception {
+    @DisplayName("La registrazione allo sportello crea l'utente con tessera attiva e password provvisoria")
+    void registrazioneSportelloCreaUtenteConTesseraAttiva() throws Exception {
         MvcResult r = operatore.post("/api/v1/utenti", corpoNuovo(false, null, null));
         assertThat(stato(r)).as(corpo(r)).isEqualTo(201);
         int id = Integer.parseInt(campo(r, "$.utente.id"));
@@ -330,7 +336,8 @@ class UtentiHttpTest {
     // ------------------------------------------------------------------ EP-09
 
     @Test
-    void laCorrezioneSostituisceITuttiICampiAnagraficiESiPuoRipetereConSeStessi() throws Exception {
+    @DisplayName("La correzione sostituisce tutti i campi anagrafici e si può ripetere con gli stessi dati")
+    void correzioneSostituisceTuttiICampiAnagrafici() throws Exception {
         int id = utente("Fontana");
         MvcResult r = operatore.put("/api/v1/utenti/" + id, corpoNuovo(false, null, null));
         assertThat(stato(r)).as(corpo(r)).isEqualTo(200);
@@ -342,7 +349,7 @@ class UtentiHttpTest {
         assertThat(campo(r, "$.email")).isEqualTo("mario.verdi@example.it");
         assertThat(campo(r, "$.tessera.situazione")).as("la tessera non cambia").isEqualTo("VALIDA");
         assertThat(jdbc.queryForObject("SELECT email FROM utente WHERE id = ?", String.class, id)).isEqualTo("mario.verdi@example.it");
-        // gli stessi dati su se' stesso non sono un conflitto
+        // gli stessi dati su sé stesso non sono un conflitto
         assertThat(stato(operatore.put("/api/v1/utenti/" + id, corpoNuovo(false, null, null)))).isEqualTo(200);
     }
 
@@ -405,7 +412,8 @@ class UtentiHttpTest {
     }
 
     @Test
-    void ilRinnovoSommaIGiorniResiduiSeLaTesseraEValidaERipartePerOggiSeEScaduta() throws Exception {
+    @DisplayName("Il rinnovo somma i giorni residui se la tessera è valida e riparte da oggi se è scaduta")
+    void rinnovoSommaIResiduiORiparteDaOggi() throws Exception {
         int ferrari = utente("Ferrari");
         LocalDate scadenzaPrima = LocalDate.parse(campo(operatore.get("/api/v1/utenti/" + ferrari), "$.tessera.dataScadenza"));
         MvcResult valida = operatore.post("/api/v1/utenti/" + ferrari + "/tessera/rinnovo");
@@ -421,7 +429,8 @@ class UtentiHttpTest {
     }
 
     @Test
-    void ilRinnovoRifiutaTesseraInAttesaUtenteInesistenteEAccountSenzaRuoloUtente() throws Exception {
+    @DisplayName("Il rinnovo rifiuta tessera in attesa, utente inesistente e account senza ruolo UTENTE")
+    void rinnovoRifiutatoNeiCasiNonAmmessi() throws Exception {
         assertErrore("tessera in attesa", operatore.post("/api/v1/utenti/" + utente("Greco") + "/tessera/rinnovo"), 409,
                 "RINNOVO_NON_CONSENTITO");
         assertErrore(operatore.post("/api/v1/utenti/99999/tessera/rinnovo"), 404, "UTENTE_NON_TROVATO");

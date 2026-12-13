@@ -1,7 +1,7 @@
 /*
  * Biblioteca Civica - funzioni comuni a tutte le pagine (JavaScript nativo, nessuna libreria).
  * Chiamate alle API con fetch: il cookie del token viaggia da solo (HttpOnly), il token CSRF si legge dal cookie
- * XSRF-TOKEN e si rinvia in X-XSRF-TOKEN su ogni POST e PUT (A-03). Gestione degli errori come in 2.5 (G-05):
+ * XSRF-TOKEN e si rinvia in X-XSRF-TOKEN su ogni POST e PUT. Gestione degli errori:
  * 400 sotto i campi; 401 alla pagina di accesso; 403 CAMBIO_PASSWORD_RICHIESTO alla pagina del cambio password;
  * 409 e 403 ACCESSO_NEGATO in un avviso in alto, senza cancellare quanto digitato.
  */
@@ -19,7 +19,7 @@
     return null;
   }
 
-  /** Percorsi base delle API usati dalle pagine (B.URL): le parti variabili (identificativo, parametri) le aggiunge chi chiama. */
+  /** Percorsi base delle API usati dalle pagine: le parti variabili (identificativo, parametri) le aggiunge chi chiama. */
   var PERCORSI = {
     titoli: '/api/v1/titoli',
     generi: '/api/v1/generi',
@@ -52,13 +52,13 @@
     return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
   }
 
-  /** Chiama le API. Restituisce { ok, stato, dati } dove dati e' il JSON della risposta (o null). */
+  /** Chiama le API. Restituisce { ok, stato, dati } dove dati è il JSON della risposta (o null). */
   function chiama(metodo, url, corpo) {
     var intestazioni = { 'Accept': 'application/json' };
     if (corpo !== undefined) {
       intestazioni['Content-Type'] = 'application/json';
     }
-    // identificativo della richiesta per i log del server; fuori da HTTPS e localhost randomUUID non c'e': ne crea uno il server
+    // identificativo della richiesta per i log del server; fuori da HTTPS e localhost randomUUID non c'è: ne crea uno il server
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
       intestazioni['X-Request-Id'] = window.crypto.randomUUID();
     }
@@ -90,7 +90,7 @@
     });
   }
 
-  /** Comportamenti comuni (G-05). Restituisce true se ha gia' gestito la risposta (con un reindirizzamento). */
+  /** Comportamenti comuni. Restituisce true se ha già gestito la risposta (con un reindirizzamento). */
   function gestisciComune(risposta) {
     var codice = risposta.dati && risposta.dati.codice;
     if (risposta.stato === 401 && codice === 'NON_AUTENTICATO') {
@@ -165,7 +165,7 @@
 
   /** Mostra il messaggio sotto un campo, legato al campo con aria-describedby. */
   function erroreSulCampo(modulo, nomeCampo, messaggio) {
-    // il nome arriva dal server e puo' essere un nome di elenco (autoreIds[0]): non e' un selettore CSS valido, si cerca per id
+    // il nome arriva dal server e può essere un nome di elenco (autoreIds[0]): non è un selettore CSS valido, si cerca per id
     var campo = document.getElementById(nomeCampo);
     if (!campo || !modulo.contains(campo)) {
       return false;
@@ -208,7 +208,7 @@
     }
   }
 
-  /** Messaggio comprensibile per una risposta di errore: quello del server se c'e' (CONFLITTO_DI_CONCORRENZA dice di riprovare), altrimenti uno per stato. */
+  /** Messaggio comprensibile per una risposta di errore: quello del server se c'è (CONFLITTO_DI_CONCORRENZA dice di riprovare), altrimenti uno per stato. */
   function messaggioErrore(risposta) {
     var errore = risposta.dati || {};
     if (errore.messaggio) {
@@ -266,12 +266,12 @@
     return '/catalogo';
   }
 
-  /** Proprieta' DOM assegnabili da el(): tutto il resto e' rifiutato (niente HTML da stringa, gestori di eventi, stili, sorgenti esterne). */
+  /** Proprietà DOM assegnabili da el(): tutto il resto è rifiutato (niente HTML da stringa, gestori di eventi, stili, sorgenti esterne). */
   var PROPRIETA = ['type', 'value', 'disabled', 'href', 'id', 'name', 'title', 'htmlFor', 'checked', 'min', 'max', 'maxLength',
     'placeholder', 'autocomplete', 'scope', 'rows', 'colSpan', 'tabIndex', 'required', 'readOnly', 'hidden', 'inputMode'];
   var ATTRIBUTI = /^(aria-[a-z]+|data-[a-z-]+|role|id|for|type|name|scope|tabindex|autocomplete|maxlength|inputmode|title|min|max|href|required|disabled|novalidate)$/;
 
-  /** Un collegamento e' ammesso solo se interno (inizia con / ma non con //) o se e' un numero. */
+  /** Un collegamento è ammesso solo se interno (inizia con / ma non con //) o se è un numero. */
   function hrefAmmesso(valore) {
     var v = String(valore);
     return /^\/(?!\/)/.test(v) || /^[0-9]+$/.test(v);
@@ -279,8 +279,8 @@
 
   /**
    * Crea un elemento. Il testo va con 'testo' (textContent, mai HTML), la classe con 'classe', gli attributi con 'attr'.
-   * Le altre proprieta' devono stare nell'elenco PROPRIETA e gli attributi in ATTRIBUTI; href solo interno o numerico.
-   * Qualunque altra cosa lancia un errore: un dato del server non puo' diventare codice o un indirizzo esterno.
+   * Le altre proprietà devono stare nell'elenco PROPRIETA e gli attributi in ATTRIBUTI; href solo interno o numerico.
+   * Qualunque altra cosa lancia un errore: un dato del server non può diventare codice o un indirizzo esterno.
    */
   function el(nome, proprieta, figli) {
     var e = document.createElement(nome);
@@ -400,7 +400,7 @@
     annuncia: annuncia
   };
 
-  // Menu: nome della persona (EP-04) e pulsante Esci (EP-02)
+  // Menu: nome della persona e pulsante Esci
   document.addEventListener('DOMContentLoaded', function () {
     var nome = document.getElementById('sessione-nome');
     if (nome) {

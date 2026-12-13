@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -31,24 +32,19 @@ import it.biblioteca.tesseramento.service.TesseraService;
 import it.biblioteca.tesseramento.service.UtenteService;
 
 /**
- * Prenotazioni degli spazi (UC-08, UC-09, UC-10, UC-11).
+ * Prenotazioni degli spazi.
  *
- * <p><b>Ordine dei blocchi (C-05).</b> Prima di ogni lettura non bloccante la transazione prende i blocchi, sempre
- * nello stesso ordine: <i>utente</i>, poi <i>risorsa</i> (prenotare); <i>prenotazione</i> (annullare e registrare il
- * check-in). Annullamento e check-in non bloccano l'utente, quindi non c'e' nessun ciclo con la prenotazione. Il job di
- * chiusura legge gli identificativi senza blocchi e poi, riga per riga, prende lo stesso blocco di prenotazione di
- * annullamento e check-in (vedi {@link #chiudiScadute()}): un unico {@code UPDATE} su piu' righe andava in deadlock con
- * il check-in perche' bloccava l'indice secondario prima della chiave primaria. L'indice {@code uq_prenotazione_slot}
- * resta l'ultima difesa di RB-16.
- *
- * <p>Il tempo si legge una volta per richiesta dal {@link Clock} iniettato (C-03) e si passa a {@link Fascia} e al dominio.
+ * <p>I blocchi si prendono prima di ogni altra lettura e sempre nello stesso ordine: utente e poi risorsa per
+ * prenotare, la sola prenotazione per annullare e per il check-in. Il job di chiusura blocca una riga alla volta,
+ * come annullamento e check-in, per non andare in deadlock con loro. L'indice {@code uq_prenotazione_slot} resta
+ * l'ultima difesa contro le prenotazioni doppie. L'ora si legge una volta per richiesta dal {@link Clock}.
  */
 @Service
 public class PrenotazioneService {
 
     private static final Logger LOG = LoggerFactory.getLogger(PrenotazioneService.class);
 
-    /** RB-15: massimo di prenotazioni non annullate nello stesso giorno. */
+    /** Massimo di prenotazioni non annullate nello stesso giorno. */
     public static final int MAX_PRENOTAZIONI_GIORNO = 4;
 
     private final PrenotazioneRepository prenotazioni;
@@ -70,44 +66,44 @@ public class PrenotazioneService {
     }
 
     /**
-     * EP-40, SD-3. Ordine dei controlli: fascia valida (RB-13), fascia non iniziata (RB-14), dentro i 7 giorni (RB-14);
-     * poi, con l'utente e la risorsa bloccati: risorsa esistente (404) e attiva, tessera valida (RB-04), meno di 4
-     * prenotazioni non annullate nel giorno (RB-15, M-05), risorsa non occupata (RB-16).
+     * Ordine dei controlli: fascia valida, fascia non iniziata, dentro i 7 giorni;
+     * poi, con l'utente e la risorsa bloccati: risorsa esistente (404) e attiva, tessera valida, meno di 4
+     * prenotazioni non annullate nel giorno, risorsa non occupata.
      */
     @Transactional
     public PrenotazioneDto prenota(Integer utenteId, PrenotazioneRichiesta richiesta) {
         LocalDateTime ora = LocalDateTime.now(clock);
-        Fascia fascia = Fascia.di(richiesta.inizioFascia());                                  // 3
-        if (fascia.iniziata(ora)) {                                                           // 4
+        Fascia fascia = Fascia.di(richiesta.inizioFascia());
+        if (fascia.iniziata(ora)) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.FASCIA_GIA_INIZIATA);
         }
         if (fascia.oltreFinestra(ora.toLocalDate())) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.FASCIA_OLTRE_FINESTRA);
         }
 
-        utenteService.bloccaRiga(utenteId);                                                   // 5: prima lettura
-        Risorsa risorsa = risorse.findByIdForUpdate(richiesta.risorsaId().shortValue())       // 6: subito dopo, la risorsa
+        utenteService.bloccaRiga(utenteId);
+        Risorsa risorsa = risorse.findByIdForUpdate(richiesta.risorsaId().shortValue())
                 .orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.RISORSA_NON_TROVATA));
         if (!risorsa.isAttiva()) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.RISORSA_NON_ATTIVA);
         }
-        tesseraService.verificaValida(utenteId, ora.toLocalDate());                           // 7
+        tesseraService.verificaValida(utenteId, ora.toLocalDate());
 
-        LocalDate giorno = fascia.inizio().toLocalDate();                                     // 8: giorno della fascia
+        LocalDate giorno = fascia.inizio().toLocalDate();
         if (prenotazioni.contaNelGiorno(utenteId, giorno.atStartOfDay(), giorno.plusDays(1).atStartOfDay())
                 >= MAX_PRENOTAZIONI_GIORNO) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.LIMITE_PRENOTAZIONI_GIORNO);
         }
-        if (prenotazioni.esisteOccupante(risorsa.getId(), fascia.inizio())) {                 // 9
+        if (prenotazioni.esisteOccupante(risorsa.getId(), fascia.inizio())) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.RISORSA_GIA_PRENOTATA);
         }
 
-        Prenotazione prenotazione = prenotazioni.saveAndFlush(                                // 10
+        Prenotazione prenotazione = prenotazioni.saveAndFlush(
                 new Prenotazione(utenteService.riferimento(utenteId), risorsa, fascia, ora));
         return PrenotazioneDto.da(prenotazione, ora, false);
     }
 
-    /** EP-41: le prenotazioni dell'utente (quello del token) da {@code da} (predefinita oggi) ad {@code a}. */
+    /** Le prenotazioni dell'utente (quello del token) da {@code da} (predefinita oggi) ad {@code a}. */
     @Transactional(readOnly = true)
     public Pagina<PrenotazioneDto> lePrenotazioniDi(Integer utenteId, LocalDate da, LocalDate a, StatoPrenotazione stato,
             int pagina, int dimensione) {
@@ -123,7 +119,7 @@ public class PrenotazioneService {
     }
 
     /**
-     * EP-43: le prenotazioni di un giorno per il check-in, con l'utente; per fascia e codice della risorsa. Predefinito:
+     * Le prenotazioni di un giorno per il check-in, con l'utente; per fascia e codice della risorsa. Predefinito:
      * solo le confermate.
      */
     @Transactional(readOnly = true)
@@ -132,7 +128,7 @@ public class PrenotazioneService {
         LocalDateTime ora = LocalDateTime.now(clock);
         Byte spazio = spazioId == null ? null : SpazioService.idSpazio(spazioId);
         if (spazioId != null && spazio == null) {
-            return Pagina.da(org.springframework.data.domain.Page.empty(PageRequest.of(pagina, dimensione)), List.<PrenotazioneDto>of());
+            return Pagina.da(Page.empty(PageRequest.of(pagina, dimensione)), List.<PrenotazioneDto>of());
         }
         var risultato = prenotazioni.findDelGiorno(data.atStartOfDay(), data.plusDays(1).atStartOfDay(),
                 stati(stato, StatoPrenotazione.CONFERMATA), spazio, utenteId, PageRequest.of(pagina, dimensione));
@@ -140,8 +136,8 @@ public class PrenotazioneService {
     }
 
     /**
-     * EP-42, SD-4. La riga della prenotazione e' la prima lettura (404); poi: della persona che chiede (403, C-12),
-     * tessera valida (C-08), stato confermato, fino a 2 ore prima, al minuto (RB-17).
+     * La riga della prenotazione è la prima lettura (404); poi: della persona che chiede (403),
+     * tessera valida, stato confermato, fino a 2 ore prima, al minuto.
      */
     @Transactional
     public PrenotazioneDto annulla(Integer utenteId, Integer prenotazioneId) {
@@ -158,8 +154,8 @@ public class PrenotazioneService {
     }
 
     /**
-     * EP-44, SD-4. La riga e' bloccata per prima: il job di chiusura non puo' toccare la stessa prenotazione nello stesso
-     * istante (vince il check-in accettato prima di hh:16:00, C-11). Stato confermato, poi da hh:00:00 a hh:15:59.
+     * La riga è bloccata per prima: il job di chiusura non può toccare la stessa prenotazione nello stesso
+     * istante (vince il check-in accettato prima di hh:16:00). Stato confermato, poi da hh:00:00 a hh:15:59.
      */
     @Transactional
     public PrenotazioneDto registraCheckIn(Integer prenotazioneId) {
@@ -172,14 +168,10 @@ public class PrenotazioneService {
     }
 
     /**
-     * SD-5, Q-11, C-11: porta a MANCATA_PRESENTAZIONE le prenotazioni confermate la cui fascia e' cominciata da 16 minuti o
-     * piu'. Legge gli identificativi senza bloccare nulla e poi chiude ogni prenotazione in una transazione sua, breve:
-     * prende il blocco della riga come fanno annullamento e check-in (C-05) e ne ricontrolla lo stato, quindi non c'e'
-     * ordine invertito con loro (un solo UPDATE su piu' righe scorreva l'indice prima della chiave primaria e andava in
-     * deadlock con un check-in). Idempotente: una seconda esecuzione non trova piu' righe, e se una riga e' cambiata nel
-     * frattempo (check-in o annullamento) la lascia com'e'. Un errore su una riga non ferma le altre: la riga resta
-     * confermata e si riprova al giro seguente, perche' il criterio dipende solo dall'orologio. Restituisce quante ne ha
-     * chiuse. Non e' transazionale: ogni riga ha la sua transazione (C-06).
+     * Porta a MANCATA_PRESENTAZIONE le confermate iniziate da 16 minuti o più e restituisce quante ne ha chiuse.
+     * Non è transazionale: ogni riga si chiude in una transazione breve, con lo stesso blocco di annullamento e
+     * check-in, e se nel frattempo è cambiata resta com'è. Un errore su una riga non ferma le altre: si riprova al
+     * giro seguente.
      */
     public int chiudiScadute() {
         LocalDateTime limite = Fascia.limiteOccupazione(LocalDateTime.now(clock));

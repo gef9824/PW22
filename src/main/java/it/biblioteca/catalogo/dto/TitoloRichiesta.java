@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-/** EP-26 ed EP-27 (sostituzione completa). {@code isbn} ed {@code editore} sono facoltativi; almeno un autore. */
+/** Inserimento e modifica (sostituzione completa) di un titolo. {@code isbn} ed {@code editore} sono facoltativi; almeno un autore. */
 public record TitoloRichiesta(
         @Pattern(regexp = "[0-9]{13}", message = "L'ISBN deve avere 13 cifre.") String isbn,
         @NotBlank @Size(max = 255) String titolo,

@@ -25,7 +25,7 @@ import it.biblioteca.prenotazioni.repository.PrenotazioneRepository;
 import it.biblioteca.prenotazioni.repository.RisorsaRepository;
 import it.biblioteca.prenotazioni.repository.SpazioRepository;
 
-/** Spazi e risorse (UC-07, UC-12): elenco pubblico e configurazione dell'amministratore (RB-12, RF-SAL-06). */
+/** Spazi e risorse: elenco pubblico e configurazione dell'amministratore. */
 @Service
 public class SpazioService {
 
@@ -55,7 +55,7 @@ public class SpazioService {
         return id == null || id < 1 || id > ID_RISORSA_MASSIMO ? null : id.shortValue();
     }
 
-    // ------------------------------------------------------------------ EP-37
+    // ------------------------------------------------------------------ elenco
 
     /** Tutti gli spazi con le loro risorse (anche chiuse, con lo stato). */
     @Transactional(readOnly = true)
@@ -70,9 +70,9 @@ public class SpazioService {
         return elenco.stream().map(s -> SpazioDto.da(s, perSpazio.getOrDefault(s.getId(), List.of()))).toList();
     }
 
-    // ------------------------------------------------------------------ EP-45, EP-46
+    // ------------------------------------------------------------------ spazi
 
-    /** EP-45: spazio senza risorse; 409 se il nome esiste gia' (senza distinguere maiuscole e accenti). */
+    /** Spazio senza risorse; 409 se il nome esiste già (senza distinguere maiuscole e accenti). */
     @Transactional
     public SpazioDto crea(SpazioRichiesta richiesta) {
         verificaNome(richiesta.nome(), null);
@@ -80,7 +80,7 @@ public class SpazioService {
         return SpazioDto.da(spazio, List.of());
     }
 
-    /** EP-46: il tipo non si cambia. */
+    /** Il tipo non si cambia. */
     @Transactional
     public SpazioDto rinomina(Integer id, RinominaSpazioRichiesta richiesta) {
         Spazio spazio = trovaSpazio(id);
@@ -90,9 +90,9 @@ public class SpazioService {
         return SpazioDto.da(spazio, risorse.findBySpazioIdOrderByCodiceAsc(spazio.getId()).stream().map(RisorsaDto::da).toList());
     }
 
-    // ------------------------------------------------------------------ EP-47, EP-48
+    // ------------------------------------------------------------------ risorse
 
-    /** EP-47: 404 spazio, 409 codice gia' usato nello spazio, 409 capienza non coerente (RB-12). */
+    /** 404 spazio, 409 codice già usato nello spazio, 409 capienza non coerente. */
     @Transactional
     public RisorsaDto aggiungiRisorsa(Integer spazioId, RisorsaRichiesta richiesta) {
         Spazio spazio = trovaSpazio(spazioId);
@@ -101,7 +101,7 @@ public class SpazioService {
         return RisorsaDto.da(risorse.saveAndFlush(new Risorsa(spazio, richiesta.codice(), richiesta.capienza())));
     }
 
-    /** EP-48: la riga della risorsa e' bloccata (come nelle prenotazioni): le modifiche non si incrociano con una prenotazione in corso. */
+    /** La riga della risorsa è bloccata (come nelle prenotazioni): le modifiche non si incrociano con una prenotazione in corso. */
     @Transactional
     public RisorsaDto modificaRisorsa(Integer id, RisorsaRichiesta richiesta) {
         Risorsa risorsa = bloccaRisorsa(id);
@@ -112,11 +112,11 @@ public class SpazioService {
         return RisorsaDto.da(risorsa);
     }
 
-    // ------------------------------------------------------------------ EP-49, EP-50
+    // ------------------------------------------------------------------ chiusura e riapertura
 
     /**
-     * EP-49: chiude la risorsa (non e' piu' offerta ne' prenotabile). Le prenotazioni confermate gia' fatte restano valide:
-     * la risposta ne indica il numero e la gestione e' manuale (API-15).
+     * Chiude la risorsa (non è più offerta né prenotabile). Le prenotazioni confermate già fatte restano valide:
+     * la risposta ne indica il numero e la gestione è manuale.
      */
     @Transactional
     public ChiusuraRisorsaDto disattiva(Integer id) {
@@ -127,7 +127,6 @@ public class SpazioService {
         return new ChiusuraRisorsaDto(RisorsaDto.da(risorsa), prenotazioni.contaConfermateDa(risorsa.getId(), ora));
     }
 
-    /** EP-50. */
     @Transactional
     public RisorsaDto attiva(Integer id) {
         Risorsa risorsa = bloccaRisorsa(id);
@@ -163,7 +162,7 @@ public class SpazioService {
     }
 
     /**
-     * RB-12: nella sala lettura e nella sala studio si prenota un posto singolo (capienza 1); la sala per gruppi e' una
+     * Nella sala lettura e nella sala studio si prenota un posto singolo (capienza 1); la sala per gruppi è una
      * sola risorsa con la capienza della sala (almeno 2 persone).
      */
     private void verificaCapienza(Spazio spazio, int capienza, Short escludiId) {

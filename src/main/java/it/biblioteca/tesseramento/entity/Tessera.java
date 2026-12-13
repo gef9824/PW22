@@ -21,14 +21,14 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 /**
- * Tessera: una per utente al massimo (uq_tessera_utente). Le regole che dipendono solo dai suoi dati stanno qui
- * (C-02); i metodi non leggono l'orologio, ricevono {@code oggi} (C-03).
+ * Tessera: una per utente al massimo (uq_tessera_utente). Le regole che dipendono solo dai suoi dati stanno qui;
+ * i metodi non leggono l'orologio, ricevono {@code oggi}.
  */
 @Entity
 @Table(name = "tessera")
 public class Tessera {
 
-    /** Durata del periodo di validita' (RB-04). Lo stesso valore dello script SQL della colonna generata. */
+    /** Durata del periodo di validità. Lo stesso valore dello script SQL della colonna generata. */
     static final int MESI_DI_VALIDITA = 12;
 
     @Id
@@ -49,7 +49,7 @@ public class Tessera {
     @Column(name = "data_inizio_validita")
     private LocalDate dataInizioValidita;
 
-    /** Colonna generata dal database (inizio + 12 mesi): sola lettura, riletta dopo ogni scrittura (V-04, V-05). */
+    /** Colonna generata dal database (inizio + 12 mesi): sola lettura, riletta dopo ogni scrittura. */
     @Generated(event = { EventType.INSERT, EventType.UPDATE })
     @Column(name = "data_scadenza", insertable = false, updatable = false)
     private LocalDate dataScadenza;
@@ -60,7 +60,7 @@ public class Tessera {
     protected Tessera() {
     }
 
-    /** Nuova tessera in attesa (RB-01). */
+    /** Nuova tessera in attesa. */
     public Tessera(Utente utente, LocalDateTime creataIl) {
         this.utente = utente;
         this.creataIl = creataIl;
@@ -86,7 +86,7 @@ public class Tessera {
         return dataInizioValidita;
     }
 
-    /** Valore generato dal database: puo' essere null su una tessera appena modificata e non ancora scritta. */
+    /** Valore generato dal database: può essere null su una tessera appena modificata e non ancora scritta. */
     public LocalDate getDataScadenza() {
         return dataScadenza;
     }
@@ -96,14 +96,14 @@ public class Tessera {
     }
 
     /**
-     * Ultimo giorno di validita' (incluso), calcolato come la colonna generata: inizio piu' 12 mesi (M-10).
-     * Null per una tessera in attesa. Si calcola in Java perche' serve alle regole prima della scrittura.
+     * Ultimo giorno di validità (incluso), calcolato come la colonna generata: inizio più 12 mesi.
+     * Null per una tessera in attesa. Si calcola in Java perché serve alle regole prima della scrittura.
      */
     public LocalDate scadenza() {
         return dataInizioValidita == null ? null : dataInizioValidita.plusMonths(MESI_DI_VALIDITA);
     }
 
-    /** Valida: stato ATTIVA e {@code oggi <= scadenza} (Q-01, M-10). */
+    /** Valida: stato ATTIVA e {@code oggi <= scadenza}. */
     public boolean valida(LocalDate oggi) {
         return stato == StatoTessera.ATTIVA && !oggi.isAfter(scadenza());
     }
@@ -113,7 +113,7 @@ public class Tessera {
         return stato == StatoTessera.ATTIVA && oggi.isAfter(scadenza());
     }
 
-    /** IN_ATTESA, VALIDA o SCADUTA (Q-02); ASSENTE lo decide il servizio quando la tessera non esiste. */
+    /** IN_ATTESA, VALIDA o SCADUTA; ASSENTE lo decide il servizio quando la tessera non esiste. */
     public SituazioneTessera situazione(LocalDate oggi) {
         if (stato == StatoTessera.IN_ATTESA) {
             return SituazioneTessera.IN_ATTESA;
@@ -121,7 +121,7 @@ public class Tessera {
         return valida(oggi) ? SituazioneTessera.VALIDA : SituazioneTessera.SCADUTA;
     }
 
-    /** Attivazione: solo da IN_ATTESA (RB-01, RB-04). Da ATTIVA: 409 {@code TESSERA_GIA_ATTIVA}. */
+    /** Attivazione: solo da IN_ATTESA. Da ATTIVA: 409 {@code TESSERA_GIA_ATTIVA}. */
     public void attiva(LocalDate oggi) {
         if (stato == StatoTessera.ATTIVA) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.TESSERA_GIA_ATTIVA);
@@ -132,7 +132,7 @@ public class Tessera {
     }
 
     /**
-     * Rinnovo (C-07, API-17): solo da ATTIVA. Scaduta: il nuovo periodo parte da {@code oggi}; ancora valida: parte
+     * Rinnovo: solo da ATTIVA. Scaduta: il nuovo periodo parte da {@code oggi}; ancora valida: parte
      * dalla scadenza corrente, quindi i giorni residui si sommano (nessun tetto). La prima attivazione non cambia.
      */
     public void rinnova(LocalDate oggi) {

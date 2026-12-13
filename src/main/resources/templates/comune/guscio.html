@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Guscio comune a tutte le pagine (2.5, G-03, V-20): intestazione, menu per ruolo, piede e script.
-  Il menu e' scritto qui una volta sola; le voci arrivano dal modello (MenuNavigazione), in base ai ruoli della sessione.
+  Guscio comune a tutte le pagine: intestazione, menu per ruolo, piede e script.
+  Il menu è scritto qui una volta sola; le voci arrivano dal modello (MenuNavigazione), in base ai ruoli della sessione.
   Ogni pagina si limita a <title>, <main> e i propri <script>, e si inserisce con:
   <html th:replace="~{comune/guscio :: guscio(~{::title}, ~{::main}, ~{::script})}">
 -->

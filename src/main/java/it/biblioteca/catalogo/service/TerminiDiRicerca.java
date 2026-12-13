@@ -8,11 +8,11 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Prepara il testo cercato per l'indice FULLTEXT di InnoDB (2.2 §2.2.8, API-18). InnoDB indicizza solo le parole di
- * almeno 3 caratteri (parametro del server) e ignora una lista predefinita di parole: in modalita' booleana un
+ * Prepara il testo cercato per l'indice FULLTEXT di InnoDB. InnoDB indicizza solo le parole di
+ * almeno 3 caratteri (parametro del server) e ignora una lista predefinita di parole: in modalità booleana un
  * termine obbligatorio di questo tipo non darebbe mai risultati. Quei termini si scartano e si restituiscono
  * all'interfaccia ({@code terminiIgnorati}); sugli altri si cerca per prefisso ({@code +parola*}). Gli operatori
- * della modalita' booleana scritti dall'utente non hanno effetto: si tengono solo lettere e cifre.
+ * della modalità booleana scritti dall'utente non hanno effetto: si tengono solo lettere e cifre.
  */
 public record TerminiDiRicerca(List<String> utili, List<String> ignorati) {
 

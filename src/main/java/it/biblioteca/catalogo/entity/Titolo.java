@@ -15,7 +15,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/** Titolo bibliografico. Non si cancella (M-07); nasce senza copie. L'ISBN e' facoltativo e unico (RB-05). */
+/** Titolo bibliografico. Non si cancella; nasce senza copie. L'ISBN è facoltativo e unico. */
 @Entity
 @Table(name = "titolo")
 public class Titolo {
@@ -53,7 +53,7 @@ public class Titolo {
         sostituisci(isbn, titolo, editore, annoPubblicazione, genere, autori);
     }
 
-    /** Sostituzione completa dei dati (EP-27). */
+    /** Sostituzione completa dei dati. */
     public void sostituisci(String isbn, String titolo, String editore, Short annoPubblicazione, Genere genere,
             Set<Autore> autori) {
         this.isbn = isbn;

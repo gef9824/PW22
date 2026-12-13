@@ -17,7 +17,7 @@ import it.biblioteca.tesseramento.entity.NomeRuolo;
 import it.biblioteca.tesseramento.entity.Utente;
 import it.biblioteca.tesseramento.repository.UtenteRepository;
 
-/** Accesso, cambio password e lettura della sessione (UC-18, UC-21; EP-01, EP-03, EP-04). */
+/** Accesso, cambio password e lettura della sessione. */
 @Service
 public class AutenticazioneService {
 
@@ -40,7 +40,7 @@ public class AutenticazioneService {
     }
 
     /**
-     * EP-01: il messaggio e' lo stesso per email inesistente e password errata; {@code ACCOUNT_DISATTIVATO} si da'
+     * Il messaggio è lo stesso per email inesistente e password errata; {@code ACCOUNT_DISATTIVATO} si dà
      * solo dopo aver verificato la password.
      */
     @Transactional(readOnly = true)
@@ -58,8 +58,8 @@ public class AutenticazioneService {
     }
 
     /**
-     * EP-03: sostituisce la password e rilascia un nuovo token senza {@code cambio_password}. I ruoli restano quelli
-     * del token attuale (valgono fino al prossimo accesso, §2.1.6).
+     * Sostituisce la password e rilascia un nuovo token senza {@code cambio_password}. I ruoli restano quelli
+     * del token attuale (valgono fino al prossimo accesso).
      */
     @Transactional
     public Esito cambiaPassword(Integer utenteId, List<NomeRuolo> ruoliDelToken, CambioPasswordRichiesta richiesta) {
@@ -77,7 +77,7 @@ public class AutenticazioneService {
         return new Esito(sessione(utente, false), token);
     }
 
-    /** EP-04: nome e cognome dal database, ruoli e stato della password dal token. */
+    /** Nome e cognome dal database, ruoli e stato della password dal token. */
     @Transactional(readOnly = true)
     public SessioneDto sessione(Integer utenteId, List<NomeRuolo> ruoliDelToken, boolean cambioPasswordRichiesto) {
         Utente utente = utenti.findById(utenteId)
@@ -91,7 +91,7 @@ public class AutenticazioneService {
                 utente.nomiRuoli().stream().sorted().toList(), cambioPasswordRichiesto);
     }
 
-    /** BCrypt non legge oltre 72 byte: una password piu' lunga non puo' essere quella salvata. */
+    /** BCrypt non legge oltre 72 byte: una password più lunga non può essere quella salvata. */
     private boolean passwordCorrisponde(String password, String hash) {
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             return false;

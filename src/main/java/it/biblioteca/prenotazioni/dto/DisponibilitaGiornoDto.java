@@ -3,6 +3,6 @@ package it.biblioteca.prenotazioni.dto;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Risposta di EP-38. Di domenica {@code aperto} e' falso e {@code fasce} e' vuoto. */
+/** Disponibilità di uno spazio in un giorno. Di domenica {@code aperto} è falso e {@code fasce} è vuoto. */
 public record DisponibilitaGiornoDto(LocalDate data, boolean aperto, List<FasciaDisponibilitaDto> fasce) {
 }

@@ -9,6 +9,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,7 +103,7 @@ class AutenticazioneHttpTest {
         MvcResult pagina = browser.visitaPaginaPubblica().get("/accesso");
         String xsrf = pagina.getResponse().getHeaders("Set-Cookie").stream()
                 .filter(h -> h.startsWith("XSRF-TOKEN=")).findFirst().orElse(null);
-        // la prima GET porta gia' il cookie XSRF-TOKEN (token "differito"), leggibile dal JavaScript
+        // la prima GET porta già il cookie XSRF-TOKEN (token "differito"), leggibile dal JavaScript
         assertThat(browser.cookie(ClienteHttp.COOKIE_XSRF)).isNotBlank();
 
         MvcResult r = browser.accedi(UTENTE, PASSWORD_DEMO);
@@ -137,7 +138,8 @@ class AutenticazioneHttpTest {
     }
 
     @Test
-    void credenzialiErrateHannoLoStessoMessaggioPerEmailInesistenteEPasswordErrata() throws Exception {
+    @DisplayName("Le credenziali errate hanno lo stesso messaggio per email inesistente e password errata")
+    void credenzialiErrateStessoMessaggioPerEmailEPassword() throws Exception {
         MvcResult passwordErrata = browser.accedi(UTENTE, "sbagliata-123");
         MvcResult emailInesistente = new ClienteHttp(mvc).accedi("nessuno@utenti.example", PASSWORD_DEMO);
 
@@ -185,7 +187,7 @@ class AutenticazioneHttpTest {
 
     @Test
     void ilVisitatoreRiceve401AncheSenzaTokenCsrf() throws Exception {
-        // 401 prima di 403: il CSRF (che da' 403) non maschera la mancanza di accesso
+        // 401 prima di 403: il CSRF (che dà 403) non maschera la mancanza di accesso
         assertErrore(browser.senzaCsrf().post("/api/v1/utenti", UTENTE_NUOVO), 401, "NON_AUTENTICATO");
         browser.visitaPaginaPubblica();
         assertErrore(browser.conCsrf().post("/api/v1/utenti", UTENTE_NUOVO), 401, "NON_AUTENTICATO");
@@ -205,11 +207,12 @@ class AutenticazioneHttpTest {
     }
 
     @Test
-    void laGerarchiaDeiRuoliDaALBibliotecarioLeFunzioniDellOperatoreMaNonALAmministratore() throws Exception {
+    @DisplayName("La gerarchia dei ruoli dà al bibliotecario le funzioni dell'operatore, ma non all'amministratore")
+    void gerarchiaDeiRuoliIncludeOperatoreNelBibliotecario() throws Exception {
         assertThat(accedutoComeDa(BIBLIOTECARIO).get("/api/v1/utenti?q=Rossi").getResponse().getStatus()).isEqualTo(200);
         assertThat(accedutoComeDa(OPERATORE).get("/api/v1/utenti?q=Rossi").getResponse().getStatus()).isEqualTo(200);
         assertErrore(accedutoComeDa(AMMINISTRATORE).get("/api/v1/utenti?q=Rossi"), 403, "ACCESSO_NEGATO");
-        // l'inverso: l'operatore non ha le funzioni del bibliotecario ne' dell'amministratore
+        // l'inverso: l'operatore non ha le funzioni del bibliotecario né dell'amministratore
         assertErrore(accedutoComeDa(OPERATORE).get("/api/v1/personale"), 403, "ACCESSO_NEGATO");
         assertThat(accedutoComeDa(AMMINISTRATORE).get("/api/v1/personale").getResponse().getStatus()).isEqualTo(200);
         assertErrore(accedutoComeDa(BIBLIOTECARIO).get("/api/v1/personale"), 403, "ACCESSO_NEGATO");
@@ -230,7 +233,7 @@ class AutenticazioneHttpTest {
         assertThat(r.getResponse().getHeader("Location")).isNull();
         assertThat(campo(r, "$.tessera.situazione")).isEqualTo("IN_ATTESA");
 
-        // chi ha gia' effettuato l'accesso, qualunque ruolo, riceve 403
+        // chi ha già effettuato l'accesso, qualunque ruolo, riceve 403
         for (String email : List.of(UTENTE, OPERATORE, BIBLIOTECARIO, AMMINISTRATORE)) {
             assertErrore(accedutoComeDa(email).post("/api/v1/preiscrizioni", PREISCRIZIONE.replace("RSSMRA90D12H501X",
                     "BNCLRA80B41H501Y").replace("mario.nuovo", "altro")), 403, "ACCESSO_NEGATO");
@@ -251,7 +254,7 @@ class AutenticazioneHttpTest {
                 && h.contains("Max-Age=0"));
         assertErrore(utente.get("/api/v1/me/profilo"), 401, "NON_AUTENTICATO");
 
-        // limite noto (A-05): chi ha copiato il token lo puo' ancora usare fino alla scadenza
+        // limite noto (A-05): chi ha copiato il token lo può ancora usare fino alla scadenza
         utente.impostaCookie(ClienteHttp.COOKIE_TOKEN, token);
         assertThat(utente.get("/api/v1/me/profilo").getResponse().getStatus()).isEqualTo(200);
     }
@@ -259,7 +262,8 @@ class AutenticazioneHttpTest {
     // ------------------------------------------------------------------ scadenza e alterazione del token
 
     @Test
-    void unTokenScadutoEquivaleANessunAccessoEleRottePubblicheRestanoRaggiungibili() throws Exception {
+    @DisplayName("Un token scaduto equivale a nessun accesso e le rotte pubbliche restano raggiungibili")
+    void tokenScadutoEquivaleANessunAccesso() throws Exception {
         ClienteHttp utente = accedutoComeDa(UTENTE);
         LocalDateTime adesso = LocalDateTime.now(it.biblioteca.comune.config.ConfigurazioneTempo.FUSO);
 
@@ -292,7 +296,8 @@ class AutenticazioneHttpTest {
     // ------------------------------------------------------------------ password provvisoria (A-04, API-09)
 
     @Test
-    void conLaPasswordProvvisoriaTuttoE403TranneAccessoUscitaPasswordESessione() throws Exception {
+    @DisplayName("Con la password provvisoria tutto è 403 tranne accesso, uscita, password e sessione")
+    void passwordProvvisoriaTuttoE403TranneAutenticazione() throws Exception {
         ClienteHttp operatore = accedutoComeDa(OPERATORE);
         MvcResult registrazione = operatore.post("/api/v1/utenti", UTENTE_NUOVO);
         assertThat(registrazione.getResponse().getStatus()).as(corpo(registrazione)).isEqualTo(201);
@@ -338,7 +343,7 @@ class AutenticazioneHttpTest {
         assertThat(jwtDecoder.decode(nuovo.cookie(ClienteHttp.COOKIE_TOKEN)).getClaims())
                 .doesNotContainKey("cambio_password");
 
-        // adesso e' un utente come gli altri; la vecchia password non vale piu'
+        // adesso è un utente come gli altri; la vecchia password non vale più
         assertThat(nuovo.get("/api/v1/me/profilo").getResponse().getStatus()).isEqualTo(200);
         assertErrore(new ClienteHttp(mvc).accedi("mario.nuovo@example.it", provvisoria), 401, "CREDENZIALI_ERRATE");
         assertThat(new ClienteHttp(mvc).accedi("mario.nuovo@example.it", "nuova-password-1").getResponse().getStatus())

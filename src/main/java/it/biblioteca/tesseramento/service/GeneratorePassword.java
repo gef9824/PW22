@@ -5,7 +5,7 @@ import java.security.SecureRandom;
 import org.springframework.stereotype.Component;
 
 /**
- * Password provvisorie (API-13): 12 caratteri con {@link SecureRandom}, senza i caratteri facili da confondere
+ * Password provvisorie: 12 caratteri con {@link SecureRandom}, senza i caratteri facili da confondere
  * (0 O 1 l I). Il valore compare solo nella risposta che lo crea: questa classe non lo scrive in nessun log.
  */
 @Component

@@ -15,14 +15,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Applica l'ordine dei controlli di API-07 prima del filtro CSRF (che nella catena di Spring Security viene prima
+ * Applica l'ordine dei controlli dell'API prima del filtro CSRF (che nella catena di Spring Security viene prima
  * dell'autorizzazione e darebbe 403 anche a un visitatore):
  * <ol>
- * <li>401 {@code NON_AUTENTICATO} se il percorso non e' raggiungibile senza accesso e non c'e' un token valido;</li>
+ * <li>401 {@code NON_AUTENTICATO} se il percorso non è raggiungibile senza accesso e non c'è un token valido;</li>
  * <li>403 {@code CAMBIO_PASSWORD_RICHIESTO} se il token porta {@code cambio_password}, su qualunque percorso di
- * {@code /api/v1} tranne EP-01…EP-04 (A-04, API-09); sulle pagine il browser va a /password;</li>
+ * {@code /api/v1} tranne accesso, uscita, cambio password e sessione; sulle pagine il browser va a /password;</li>
  * </ol>
- * poi proseguono CSRF (403), autorizzazione per ruolo (403) e il resto (400, servizio). La lista dei percorsi e'
+ * poi proseguono CSRF (403), autorizzazione per ruolo (403) e il resto (400, servizio). La lista dei percorsi è
  * {@link RegoleDiAccesso}, la stessa dell'autorizzazione.
  */
 public class ControlloAccessoFilter extends OncePerRequestFilter {

@@ -11,9 +11,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Il token CSRF di Spring Security e' "differito": il cookie {@code XSRF-TOKEN} viene scritto solo se qualcuno legge
- * il token. Questo filtro lo legge a ogni richiesta, cosi' il cookie arriva gia' con la prima GET (anche della pagina
- * di accesso) e il JavaScript puo' rinviarlo in {@code X-XSRF-TOKEN} (A-03, V-14).
+ * Il token CSRF di Spring Security è "differito": il cookie {@code XSRF-TOKEN} viene scritto solo se qualcuno legge
+ * il token. Questo filtro lo legge a ogni richiesta, così il cookie arriva già con la prima GET (anche della pagina
+ * di accesso) e il JavaScript può rinviarlo in {@code X-XSRF-TOKEN}.
  */
 public class CsrfCookieFilter extends OncePerRequestFilter {
 

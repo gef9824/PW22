@@ -3,7 +3,7 @@ package it.biblioteca.sicurezza.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** EP-01. La password non si controlla per lunghezza minima: un valore sbagliato e' solo CREDENZIALI_ERRATE. */
+/** La password non si controlla per lunghezza minima: un valore sbagliato è solo CREDENZIALI_ERRATE. */
 public record AccessoRichiesta(
         @NotBlank @Size(max = 254) String email,
         @NotBlank @Size(max = 200) String password) {

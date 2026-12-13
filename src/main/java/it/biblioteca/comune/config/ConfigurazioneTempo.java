@@ -6,7 +6,7 @@ import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Orologio unico dell'applicazione (A-11, C-03): i servizi lo ricevono per iniezione e nei test si sostituisce. */
+/** Orologio unico dell'applicazione: i servizi lo ricevono per iniezione e nei test si sostituisce. */
 @Configuration
 public class ConfigurazioneTempo {
 

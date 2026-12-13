@@ -26,9 +26,9 @@ import it.biblioteca.tesseramento.repository.UtenteRepository;
 import it.biblioteca.test.DatabaseDiTest;
 
 /**
- * V-03, V-04, V-05, V-08 sulle entita' di tesseramento: validazione dello schema (ENUM, CHAR, TINYINT),
+ * V-03, V-04, V-05, V-08 sulle entità di tesseramento: validazione dello schema (ENUM, CHAR, TINYINT),
  * colonna generata in sola lettura e riletta dopo la scrittura, blocco della riga dell'utente (C-05) e nomi dei
- * vincoli di unicita' (V-06) sul MySQL vero.
+ * vincoli di unicità (V-06) sul MySQL vero.
  */
 @DatabaseDiTest
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
@@ -70,7 +70,7 @@ class EntitaTesseramentoTest {
             Tessera t = new Tessera(u, ADESSO);
             t.attiva(LocalDate.of(2026, 3, 20));
             Tessera salvata = tessere.saveAndFlush(t);
-            // V-05: il valore calcolato dal database e' disponibile subito dopo il flush, senza rilettura esplicita
+            // V-05: il valore calcolato dal database è disponibile subito dopo il flush, senza rilettura esplicita
             assertThat(salvata.getDataScadenza()).isEqualTo(LocalDate.of(2027, 3, 20));
             return u.getId();
         });

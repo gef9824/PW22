@@ -10,7 +10,7 @@ import it.biblioteca.tesseramento.entity.NomeRuolo;
 
 /**
  * Entra come un utente dei dati dimostrativi emettendo direttamente il token (come farebbe l'accesso) con l'orologio
- * attuale: cosi' un test che sposta il {@link ClockDiProva} ottiene un token valido in quell'istante, senza ripetere
+ * attuale: così un test che sposta il {@link ClockDiProva} ottiene un token valido in quell'istante, senza ripetere
  * l'accesso (e il suo BCrypt) ogni volta.
  */
 public final class AccessiDiProva {

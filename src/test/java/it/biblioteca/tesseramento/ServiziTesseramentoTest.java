@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,7 @@ import it.biblioteca.tesseramento.service.UtenteService;
 import it.biblioteca.test.ClockDiProva;
 import it.biblioteca.test.DatabaseDiTest;
 
-/** RB-01…RB-04, rinnovo (V-10), unicita' (RB-03), account del personale (API-14) e blocco della riga utente (C-05). */
+/** RB-01…RB-04, rinnovo (V-10), unicità (RB-03), account del personale (API-14) e blocco della riga utente (C-05). */
 @DatabaseDiTest
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
 class ServiziTesseramentoTest {
@@ -86,7 +87,8 @@ class ServiziTesseramentoTest {
     }
 
     @Test
-    void laRegistrazioneAlloSportelloDaTesseraAttivaEPasswordProvvisoria() {
+    @DisplayName("La registrazione allo sportello dà tessera attiva e password provvisoria")
+    void registrazioneSportelloConTesseraAttiva() {
         clock.fissa(GIORNO);
         RegistrazioneRisposta risposta = utenteService
                 .registraAlloSportello(anagrafica("VRDNNA85A70H501Z", "anna@example.it"));
@@ -168,7 +170,8 @@ class ServiziTesseramentoTest {
     }
 
     @Test
-    void ilPersonaleConRuoloUtenteRiceveLaTesseraGiaAttivaESenzaRuoloUtenteNonEUnUtente() {
+    @DisplayName("Il personale con ruolo UTENTE riceve la tessera già attiva; senza quel ruolo non è un utente")
+    void personaleConRuoloUtenteHaTesseraAttiva() {
         clock.fissa(GIORNO);
         AccountCreatoRisposta soloOperatore = personale.crea(new NuovoAccountRichiesta("Luca", "Neri",
                 LocalDate.of(1980, 1, 1), "NRELCU80A01H501A", "luca@example.it", List.of(NomeRuolo.OPERATORE)));
@@ -178,7 +181,7 @@ class ServiziTesseramentoTest {
         assertThat(anche.account().tessera().situazione()).isEqualTo(SituazioneTessera.ASSENTE);
         assertThat(tesseraService.attiva(anche.account().id()).situazione()).isEqualTo(SituazioneTessera.VALIDA);
 
-        // chi ha solo ruoli di servizio non e' un "utente": per EP-10, EP-11, EP-07 non esiste (404)
+        // chi ha solo ruoli di servizio non è un "utente": per EP-10, EP-11, EP-07 non esiste (404)
         assertThatThrownBy(() -> tesseraService.attiva(soloOperatore.account().id()))
                 .isInstanceOf(RisorsaNonTrovataException.class);
         assertThatThrownBy(() -> tesseraService.rinnova(soloOperatore.account().id()))
@@ -221,7 +224,8 @@ class ServiziTesseramentoTest {
     }
 
     @Test
-    void duePersoneRinnovanoInContemporaneaLaStessaTesseraSenzaPerdereUnAggiornamento() throws Exception {
+    @DisplayName("Due persone rinnovano in contemporanea la stessa tessera senza perdere un aggiornamento")
+    void rinnoviSimultaneiDellaStessaTessera() throws Exception {
         clock.fissa(GIORNO);
         int id = utenteService.registraAlloSportello(anagrafica("VRDNNA85A70H501Z", "anna@example.it"))
                 .utente().id();                                   // scade il 06/10/2027
@@ -272,7 +276,8 @@ class ServiziTesseramentoTest {
     // ------------------------------------------------------------------ prestiti (Q-04, Q-05) e blocco (RB-10)
 
     @Test
-    void ilBloccoPerRitardoScattaDalGiorno16ELeQuery04e05ContanoSoloIPrestitiAperti() {
+    @DisplayName("Il blocco per ritardo scatta dal giorno 16 e i conteggi considerano solo i prestiti aperti")
+    void bloccoPerRitardoDalGiorno16SoloPrestitiAperti() {
         LocalDate oggi = LocalDate.of(2026, 10, 6);
         int id = utenteService.registraAlloSportello(anagrafica("VRDNNA85A70H501Z", "anna@example.it")).utente().id();
         int genere = inserisci("INSERT INTO genere (nome) VALUES ('G')");
@@ -324,13 +329,13 @@ class ServiziTesseramentoTest {
                 .isInstanceOfSatisfying(RegolaDiBusinessViolataException.class,
                         e -> assertThat(e.getCodice()).isEqualTo(CodiceErrore.ULTIMO_AMMINISTRATORE));
 
-        // con un secondo amministratore attivo si puo'
+        // con un secondo amministratore attivo si può
         int secondo = personale.crea(new NuovoAccountRichiesta("Bea", "Admin", LocalDate.of(1976, 2, 2),
                 "DMNBEA76B42H501B", "bea@example.it", List.of(NomeRuolo.AMMINISTRATORE))).account().id();
         assertThat(personale.disattiva(id).attivo()).isFalse();
-        // ora e' lui l'ultimo
+        // ora è lui l'ultimo
         assertThatThrownBy(() -> personale.disattiva(secondo)).isInstanceOf(RegolaDiBusinessViolataException.class);
-        // riattivato il primo, il secondo puo' lasciare il ruolo
+        // riattivato il primo, il secondo può lasciare il ruolo
         assertThat(personale.riattiva(id).attivo()).isTrue();
         assertThat(personale.assegnaRuoli(secondo, List.of(NomeRuolo.OPERATORE)).ruoli())
                 .containsExactly(NomeRuolo.OPERATORE);

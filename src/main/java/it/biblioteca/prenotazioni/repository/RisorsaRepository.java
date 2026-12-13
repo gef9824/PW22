@@ -19,7 +19,7 @@ public interface RisorsaRepository extends JpaRepository<Risorsa, Short> {
 
     List<Risorsa> findBySpazioIdInOrderByCodiceAsc(Collection<Byte> spazioIds);
 
-    /** uq_risorsa_codice e' (spazio, codice): il confronto non distingue le maiuscole. */
+    /** uq_risorsa_codice è (spazio, codice): il confronto non distingue le maiuscole. */
     Optional<Risorsa> findBySpazioIdAndCodice(Byte spazioId, String codice);
 
     long countBySpazioId(Byte spazioId);
@@ -27,14 +27,14 @@ public interface RisorsaRepository extends JpaRepository<Risorsa, Short> {
     /** Numero di risorse attive di uno spazio. */
     long countBySpazioIdAndAttivaTrue(Byte spazioId);
 
-    /** Blocco della riga della risorsa (ordine dei blocchi: utente, poi risorsa, C-05). */
+    /** Blocco della riga della risorsa (ordine dei blocchi: utente, poi risorsa). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Risorsa r where r.id = :id")
     Optional<Risorsa> findByIdForUpdate(@Param("id") Short id);
 
     /**
-     * Q-08, la «Smart Query»: risorse attive di uno spazio libere nella fascia. Una confermata non ancora chiusa dal job
-     * occupa solo fino a hh:15:59: {@code limite} e' {@code ora - 16 minuti}, calcolato da {@code Fascia} (una
+     * Risorse attive di uno spazio libere nella fascia. Una confermata non ancora chiusa dal job
+     * occupa solo fino a hh:15:59: {@code limite} è {@code ora - 16 minuti}, calcolato da {@code Fascia} (una
      * confermata occupa se {@code inizio_fascia > limite}).
      */
     @Query("select r from Risorsa r where r.spazio.id = :spazioId and r.attiva = true and not exists ("

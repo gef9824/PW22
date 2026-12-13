@@ -14,7 +14,7 @@ import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.Payload;
 
 /**
- * Data di nascita obbligatoria, successiva al 1900-01-01 e passata (rispetto al Clock dell'applicazione). E' una regola
+ * Data di nascita obbligatoria, successiva al 1900-01-01 e passata (rispetto al Clock dell'applicazione). È una regola
  * di formato (400), non di business.
  */
 @Documented

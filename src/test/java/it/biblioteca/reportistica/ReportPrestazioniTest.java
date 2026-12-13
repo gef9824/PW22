@@ -24,8 +24,8 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * Misura dei sette KPI sui dati sintetici (14.000 prestiti, 12.000 prenotazioni, 3.500 tessere) con il periodo piu'
- * lungo ammesso (5 anni). Non c'e' un requisito formale per la dashboard (RNF-05 riguarda la ricerca): si usa lo stesso
+ * Misura dei sette KPI sui dati sintetici (14.000 prestiti, 12.000 prenotazioni, 3.500 tessere) con il periodo più
+ * lungo ammesso (5 anni). Non c'è un requisito formale per la dashboard (RNF-05 riguarda la ricerca): si usa lo stesso
  * limite di 1 secondo al 95° percentile come guardia contro piani di esecuzione sbagliati. Etichettata «prestazioni»:
  * gira solo con {@code mvn test -Pprestazioni}.
  */

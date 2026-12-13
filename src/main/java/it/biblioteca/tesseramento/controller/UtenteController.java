@@ -35,7 +35,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** EP-05…EP-13: preiscrizione, utenti, tessere e profilo. Chi puo' chiamare cosa lo decide {@code RegoleDiAccesso}. */
+/** Preiscrizione, utenti, tessere e profilo. Chi può chiamare cosa lo decide {@code RegoleDiAccesso}. */
 @RestController
 @RequestMapping("/api/v1")
 public class UtenteController {
@@ -48,14 +48,13 @@ public class UtenteController {
         this.tesseraService = tesseraService;
     }
 
-    /** EP-05: 201 senza Location (l'anonimo non ha una risorsa da leggere). Solo da anonimo (API-11). */
+    /** 201 senza Location (l'anonimo non ha una risorsa da leggere). Solo da anonimo. */
     @PostMapping("/preiscrizioni")
     @ResponseStatus(HttpStatus.CREATED)
     public PreiscrizioneRisposta preiscrivi(@Valid @RequestBody PreiscrizioneRichiesta richiesta) {
         return utenteService.preiscrivi(richiesta);
     }
 
-    /** EP-06. */
     @GetMapping("/utenti")
     public Pagina<UtenteRicercaDto> cerca(
             @RequestParam @NotBlank @Size(min = 2, max = 254) String q,
@@ -64,44 +63,40 @@ public class UtenteController {
         return utenteService.cerca(q, pagina, dimensione);
     }
 
-    /** EP-07. */
     @GetMapping("/utenti/{id}")
     public UtenteDto scheda(@PathVariable Integer id) {
         return utenteService.scheda(id);
     }
 
-    /** EP-08: 201 con Location e password provvisoria (mostrata solo qui). */
+    /** 201 con Location e password provvisoria (mostrata solo qui). */
     @PostMapping("/utenti")
     public ResponseEntity<RegistrazioneRisposta> registra(@Valid @RequestBody DatiAnagraficiRichiesta richiesta) {
         RegistrazioneRisposta risposta = utenteService.registraAlloSportello(richiesta);
         return ResponseEntity.created(URI.create("/api/v1/utenti/" + risposta.utente().id())).body(risposta);
     }
 
-    /** EP-09. */
     @PutMapping("/utenti/{id}")
     public UtenteDto correggi(@PathVariable Integer id, @Valid @RequestBody DatiAnagraficiRichiesta richiesta) {
         return utenteService.correggi(id, richiesta);
     }
 
-    /** EP-10. */
     @PostMapping("/utenti/{id}/tessera/attivazione")
     public TesseraDto attiva(@PathVariable Integer id) {
         return tesseraService.attiva(id);
     }
 
-    /** EP-11. */
     @PostMapping("/utenti/{id}/tessera/rinnovo")
     public TesseraDto rinnova(@PathVariable Integer id) {
         return tesseraService.rinnova(id);
     }
 
-    /** EP-12: l'utente e' sempre quello del token (API-03). */
+    /** L'utente è sempre quello del token. */
     @GetMapping("/me/profilo")
     public ProfiloDto profilo(@AuthenticationPrincipal Jwt jwt) {
         return utenteService.profilo(UtenteCorrente.id(jwt));
     }
 
-    /** EP-13: solo l'email (API-12). */
+    /** Solo l'email. */
     @PutMapping("/me/profilo")
     public ProfiloDto modificaProfilo(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProfiloRichiesta richiesta) {
         return utenteService.cambiaEmail(UtenteCorrente.id(jwt), richiesta);

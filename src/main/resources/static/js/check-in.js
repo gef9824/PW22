@@ -1,14 +1,14 @@
 /*
- * S-11 Check-in delle prenotazioni (UC-10; EP-43, EP-44, EP-37). La colonna «Situazione» dice quando si apre e si chiude il
- * check-in, con l'ora del server (intestazione Date) e non quella del computer: e' solo un aiuto (G-06), la decisione e' del
+ * Check-in delle prenotazioni. La colonna «Situazione» dice quando si apre e si chiude il
+ * check-in, con l'ora del server (intestazione Date) e non quella del computer: è solo un aiuto, la decisione è del
  * server, che risponde 409 CHECKIN_NON_ANCORA_APERTO o CHECKIN_SCADUTO se il browser si sbaglia. Dopo ogni 409 si ricarica
- * l'elenco. Mentre la richiesta e' in corso il pulsante e' disabilitato.
+ * l'elenco. Mentre la richiesta è in corso il pulsante è disabilitato.
  */
 (function () {
   'use strict';
   var B = window.Biblioteca;
   var DIMENSIONE = 50;
-  var MINUTI_DI_CHECK_IN = 16; // solo per la scritta «ancora per N minuti»: il limite vero e' del server (RB-19)
+  var MINUTI_DI_CHECK_IN = 16; // solo per la scritta «ancora per N minuti»: il limite vero è del server
   var scarto = 0;              // differenza fra l'orologio del server e quello del browser
   var oggi = null;
   var pagina = 0;

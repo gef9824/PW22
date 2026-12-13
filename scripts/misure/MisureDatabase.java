@@ -20,7 +20,7 @@ import java.util.List;
  * (predefiniti: docs/03-test/misure, 20, 3). Scrive indici-grezzi.csv, indici-riepilogo.csv, indici-explain.txt,
  * memorizzazione-tabelle.csv e memorizzazione-buffer-pool.csv.
  *
- * <p>Metodo: ogni interrogazione e' eseguita dentro una sola sessione {@code mysql}; il tempo e' preso dal server con
+ * <p>Metodo: ogni interrogazione è eseguita dentro una sola sessione {@code mysql}; il tempo è preso dal server con
  * {@code SYSDATE(6)} prima e dopo l'istruzione {@code SELECT COUNT(*) INTO @n FROM (interrogazione) q} (il risultato non
  * viaggia verso il client: si misura il lavoro del database, non la rete). Prima delle misure si fanno le esecuzioni di
  * riscaldamento; se la prima supera 1 s le ripetizioni scendono a 5.
@@ -106,7 +106,7 @@ public class MisureDatabase {
                 "SELECT DATE_FORMAT(data_prima_attivazione, '%Y-%m') AS mese, COUNT(*) AS n FROM tessera WHERE data_prima_attivazione BETWEEN " + DA + " AND " + OGGI + " GROUP BY mese ORDER BY mese",
                 null, "indice tolto (DROP INDEX)", "ix_tessera_prima_attivazione",
                 "ALTER TABLE tessera DROP INDEX ix_tessera_prima_attivazione", "ALTER TABLE tessera ADD KEY ix_tessera_prima_attivazione (data_prima_attivazione)"));
-        // stessi KPI su un periodo breve: con 12 mesi l'indice per data non e' selettivo (quasi tutti i prestiti ricadono nel periodo)
+        // stessi KPI su un periodo breve: con 12 mesi l'indice per data non è selettivo (quasi tutti i prestiti ricadono nel periodo)
         String unMese = "DATE_SUB(CURDATE(), INTERVAL 1 MONTH)";
         c.add(new Caso("KPI 2 prestiti per mese, ultimo mese", "KPI 2 su un periodo breve: ultimo mese",
                 "SELECT DATE_FORMAT(data_inizio, '%Y-%m') AS mese, COUNT(*) AS n FROM prestito WHERE data_inizio BETWEEN " + unMese + " AND " + OGGI + " GROUP BY mese ORDER BY mese",
@@ -194,7 +194,7 @@ public class MisureDatabase {
     }
 
     static String spiega(String query) throws Exception {
-        // il client in modalita' batch scrive «\n» e «\t» come due caratteri: si riportano a capo e tabulazione veri
+        // il client in modalità batch scrive «\n» e «\t» come due caratteri: si riportano a capo e tabulazione veri
         return String.join("\n", sql("EXPLAIN ANALYZE " + query + ";\n")).replace("\\n", "\n").replace("\\t", "\t");
     }
 
@@ -323,8 +323,8 @@ public class MisureDatabase {
         System.out.printf("%-20s %20s dati %8d KB  indici %8d KB (indici/dati = %.2f)%n", "TOTALE", "", totDati, totIdx, (double) totIdx / totDati);
         Files.writeString(uscita.resolve("memorizzazione-tabelle.csv"), tab.toString(), StandardCharsets.UTF_8);
 
-        // cache fredda: si riempie il buffer pool con una tabella grande (tre scansioni a piu' di un secondo l'una dall'altra, oltre
-        // innodb_old_blocks_time, cosi' le sue pagine passano nella parte "giovane" della lista LRU e cacciano quelle del catalogo)
+        // cache fredda: si riempie il buffer pool con una tabella grande (tre scansioni a più di un secondo l'una dall'altra, oltre
+        // innodb_old_blocks_time, così le sue pagine passano nella parte "giovane" della lista LRU e cacciano quelle del catalogo)
         StringBuilder bp = new StringBuilder("ricerca;fase;letture_logiche;letture_da_disco;tempo_ms\n");
         String[][] ricerche = {
                 { "titolo per parole", "SELECT t.id FROM titolo t WHERE MATCH(t.titolo) AGAINST ('+giardino* +mare*' IN BOOLEAN MODE) ORDER BY t.titolo, t.id LIMIT 20" },

@@ -7,7 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Due autori possono essere omonimi (2.2, §2.2.3): nessuna unicita' sul nome. */
+/** Due autori possono essere omonimi: nessuna unicità sul nome. */
 @Entity
 @Table(name = "autore")
 public class Autore {

@@ -1,6 +1,6 @@
 /*
- * S-06 Le mie prenotazioni (UC-09; EP-41, EP-42). «Da fare» = da oggi in poi; «Passate» = gli ultimi 6 mesi fino a ieri.
- * Il pulsante «Annulla» e' disabilitato quando la risposta dice annullabile = false e accanto c'e' il motivo (G-06);
+ * Le mie prenotazioni. «Da fare» = da oggi in poi; «Passate» = gli ultimi 6 mesi fino a ieri.
+ * Il pulsante «Annulla» è disabilitato quando la risposta dice annullabile = false e accanto c'è il motivo;
  * la regola resta del server, che risponde comunque 409 se la pagina era rimasta aperta oltre il limite.
  */
 (function () {
@@ -18,7 +18,7 @@
   }
 
   function ultimoIstanteAnnullabile(limite) {
-    // limiteAnnullamento e' il primo istante rifiutato (per le 10:00 e' 08:01:00): si scrive l'ultimo minuto ammesso
+    // limiteAnnullamento è il primo istante rifiutato (per le 10:00 è 08:01:00): si scrive l'ultimo minuto ammesso
     var minuti = Number(limite.substring(11, 13)) * 60 + Number(limite.substring(14, 16)) - 1;
     var h = Math.floor(minuti / 60), m = minuti % 60;
     return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');

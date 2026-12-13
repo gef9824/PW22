@@ -1,4 +1,4 @@
-/* S-01 Accesso (UC-18, EP-01). */
+/* Accesso. */
 (function () {
   'use strict';
   var B = window.Biblioteca;
@@ -16,7 +16,7 @@
     B.disabilita(invio, true);
     B.chiama('POST', B.URL.accesso, B.valori(modulo)).then(function (r) {
       if (r.ok) {
-        // password provvisoria: prima si cambia (A-04); altrimenti ogni ruolo va alla sua pagina iniziale (G-04)
+        // password provvisoria: prima si cambia; altrimenti ogni ruolo va alla sua pagina iniziale
         window.location.href = r.dati.cambioPasswordRichiesto ? '/password' : B.paginaIniziale(r.dati.ruoli);
         return;
       }

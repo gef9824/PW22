@@ -29,7 +29,7 @@ import it.biblioteca.test.ScriptSql;
 /**
  * Dati non validi per tipo su ogni endpoint con corpo o parametri di catalogo, prestiti, prenotazioni, spazi, accesso e
  * password (V-19, 2.4 §2.4.2): campo mancante, vuoto o di soli spazi, oltre la lunghezza massima, fuori intervallo, formato
- * errato, tipo errato, paginazione fuori limiti. Ogni caso e' un 400 {@code RICHIESTA_NON_VALIDA} che nomina il campo (o,
+ * errato, tipo errato, paginazione fuori limiti. Ogni caso è un 400 {@code RICHIESTA_NON_VALIDA} che nomina il campo (o,
  * quando il corpo non si legge, nessun campo). Quasi tutti i casi puntano a una risorsa che non esiste (id 9999): il 400 di
  * formato vince sul 404 (API-07). I dati non validi di tesseramento, profilo e personale sono in {@code UtentiHttpTest} e
  * {@code PersonaleHttpTest}.
@@ -175,7 +175,7 @@ class ValidazioneHttpTest {
             provaCorpo("EP-26", "POST", "/api/v1/titoli", bibliotecario, titolo(), (String) gruppo[0], casi);
             provaCorpo("EP-27", "PUT", "/api/v1/titoli/9999", bibliotecario, titolo(), (String) gruppo[0], casi);
         }
-        // un elemento non positivo dell'elenco degli autori: il 400 c'e'; il nome del campo e' quello dell'elemento
+        // un elemento non positivo dell'elenco degli autori: il 400 c'è; il nome del campo è quello dell'elemento
         assertRichiestaNonValida(bibliotecario.post("/api/v1/titoli", Json.con(titolo(), "autoreIds", List.of(0))));
         assertRichiestaNonValida(bibliotecario.post("/api/v1/titoli", Json.con(titolo(), "autoreIds", java.util.Arrays.asList(1, null))));
     }
@@ -329,7 +329,7 @@ class ValidazioneHttpTest {
     void unCorpoNonValidoVinceSuUnaRisorsaInesistenteESuUnConflitto() throws Exception {
         String isbnEsistente = jdbc.queryForObject("SELECT isbn FROM titolo WHERE isbn IS NOT NULL LIMIT 1", String.class);
         String spazioEsistente = jdbc.queryForObject("SELECT nome FROM spazio LIMIT 1", String.class);
-        // EP-26: titolo vuoto, genere e autore inesistenti, ISBN gia' usato
+        // EP-26: titolo vuoto, genere e autore inesistenti, ISBN già usato
         assertRichiestaNonValida("EP-26", bibliotecario.post("/api/v1/titoli", Json.oggetto("isbn", isbnEsistente, "titolo", "",
                 "genereId", 99999, "autoreIds", List.of(99999))), "titolo");
         // EP-32: utente inesistente e codice di inventario vuoto
@@ -337,9 +337,9 @@ class ValidazioneHttpTest {
                 "codiceInventario");
         // EP-40: risorsa inesistente e fascia assente
         assertRichiestaNonValida("EP-40", utente.post("/api/v1/prenotazioni", Json.oggetto("risorsaId", 30000)), "inizioFascia");
-        // EP-45: nome gia' usato e tipo assente
+        // EP-45: nome già usato e tipo assente
         assertRichiestaNonValida("EP-45", admin.post("/api/v1/spazi", Json.oggetto("nome", spazioEsistente)), "tipo");
-        // EP-47: spazio inesistente, codice gia' usato e capienza zero
+        // EP-47: spazio inesistente, codice già usato e capienza zero
         assertRichiestaNonValida("EP-47", admin.post("/api/v1/spazi/9999/risorse", Json.oggetto("codice", "L01", "capienza", 0)), "capienza");
         // EP-48: risorsa inesistente e capienza zero
         assertRichiestaNonValida("EP-48", admin.put("/api/v1/risorse/9999", Json.oggetto("codice", "L01", "capienza", 0)), "capienza");

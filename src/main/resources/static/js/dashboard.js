@@ -1,6 +1,6 @@
 /*
- * S-17 Dashboard amministrativa (UC-20, EP-51...EP-57). Nessuna libreria: i grafici sono SVG costruiti qui e ogni numero
- * e' scritto anche in testo (G-10, RNF-07). Si usa solo textContent: nessun dato entra nella pagina come HTML.
+ * Dashboard amministrativa. Nessuna libreria: i grafici sono SVG costruiti qui e ogni numero
+ * è scritto anche in testo. Si usa solo textContent: nessun dato entra nella pagina come HTML.
  * Una percentuale nulla (nessun prestito aperto, nessuna fascia conclusa) si mostra come "n.d.".
  */
 (function () {

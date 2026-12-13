@@ -26,18 +26,18 @@ import it.biblioteca.tesseramento.service.TesseraService;
 import it.biblioteca.tesseramento.service.UtenteService;
 
 /**
- * Prestiti e restituzioni (UC-03, UC-04, UC-05, UC-06).
+ * Prestiti e restituzioni.
  *
- * <p><b>Ordine dei blocchi (C-05).</b> Ogni metodo che scrive prende i blocchi come prima cosa e sempre nello stesso
+ * <p><b>Ordine dei blocchi.</b> Ogni metodo che scrive prende i blocchi come prima cosa e sempre nello stesso
  * ordine: riga dell'utente, poi riga della copia, poi riga del prestito. Un solo ordine evita i blocchi reciproci e
- * serializza le richieste che toccano lo stesso utente (tetto di RB-08) o la stessa copia (RB-07, prestito contro
- * ritiro). Le letture successive vedono quindi quanto gia' confermato dalle richieste precedenti, anche con
+ * serializza le richieste che toccano lo stesso utente (tetto dei prestiti) o la stessa copia (prestito contro
+ * ritiro). Le letture successive vedono quindi quanto già confermato dalle richieste precedenti, anche con
  * l'isolamento REPEATABLE READ. L'indice {@code uq_prestito_copia_aperto} resta come ultima difesa.
  */
 @Service
 public class PrestitoService {
 
-    /** RB-08: massimo di prestiti aperti per utente. */
+    /** Massimo di prestiti aperti per utente. */
     public static final int MAX_PRESTITI_APERTI = 5;
 
     private final PrestitoRepository prestiti;
@@ -56,8 +56,8 @@ public class PrestitoService {
     }
 
     /**
-     * EP-32, SD-1. Ordine dei controlli (UC-03, flusso 2): utente (404), tessera valida, nessun ritardo oltre 15 giorni,
-     * meno di 5 prestiti aperti, copia esistente (404), non ritirata, non gia' in prestito. La tessera e' controllata
+     * Ordine dei controlli: utente (404), tessera valida, nessun ritardo oltre 15 giorni,
+     * meno di 5 prestiti aperti, copia esistente (404), non ritirata, non già in prestito. La tessera è controllata
      * solo da {@code TesseraService.verificaValida}; il ritardo e il conteggio sono le query di {@code UtenteService}.
      */
     @Transactional
@@ -65,22 +65,22 @@ public class PrestitoService {
         LocalDate oggi = LocalDate.now(clock);
         Integer utenteId = richiesta.utenteId();
 
-        utenteService.bloccaRiga(utenteId);                                          // 1. prima lettura: riga dell'utente
-        Optional<Copia> copia = copiaService.bloccaPerCodice(richiesta.codiceInventario()); // 2. subito dopo: riga della copia
+        utenteService.bloccaRiga(utenteId);                                          // prima lettura: riga dell'utente
+        Optional<Copia> copia = copiaService.bloccaPerCodice(richiesta.codiceInventario()); // subito dopo: riga della copia
         utenteService.verificaUtente(utenteId);                                      // l'utente ha il ruolo UTENTE
 
-        tesseraService.verificaValida(utenteId, oggi);                               // RB-04
-        if (utenteService.bloccatoPerRitardo(utenteId, oggi)) {                      // RB-10
+        tesseraService.verificaValida(utenteId, oggi);
+        if (utenteService.bloccatoPerRitardo(utenteId, oggi)) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.UTENTE_BLOCCATO_PER_RITARDO);
         }
-        if (utenteService.prestitiAperti(utenteId) >= MAX_PRESTITI_APERTI) {         // RB-08
+        if (utenteService.prestitiAperti(utenteId) >= MAX_PRESTITI_APERTI) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.LIMITE_PRESTITI_RAGGIUNTO);
         }
         Copia daPrestare = copia.orElseThrow(() -> new RisorsaNonTrovataException(CodiceErrore.COPIA_NON_TROVATA));
-        if (daPrestare.isRitirata()) {                                               // RB-06
+        if (daPrestare.isRitirata()) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.COPIA_RITIRATA);
         }
-        if (prestiti.existsByCopiaIdAndDataRestituzioneIsNull(daPrestare.getId())) { // RB-07
+        if (prestiti.existsByCopiaIdAndDataRestituzioneIsNull(daPrestare.getId())) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.COPIA_GIA_IN_PRESTITO);
         }
 
@@ -88,7 +88,7 @@ public class PrestitoService {
         return PrestitoDto.da(prestito, oggi);
     }
 
-    /** EP-33, SD-2 passo 1: 404 copia inesistente, 404 nessun prestito aperto. */
+    /** Il prestito aperto di una copia, letto al banco prima della restituzione. 404 se la copia o il prestito mancano. */
     @Transactional(readOnly = true)
     public PrestitoDto prestitoAperto(String codiceInventario) {
         LocalDate oggi = LocalDate.now(clock);
@@ -99,9 +99,9 @@ public class PrestitoService {
     }
 
     /**
-     * EP-34, SD-2. Sempre consentita, anche con la tessera scaduta o l'utente bloccato (RB-11): nessun controllo su
-     * tessera e ritardo. Blocchi: copia, poi prestito aperto (409 se non c'e': richiesta ripetuta o concorrente). Con
-     * {@code ritiraCopia} il ritiro avviene nella stessa transazione e dopo la chiusura del prestito (C-09).
+     * Sempre consentita, anche con la tessera scaduta o l'utente bloccato: nessun controllo su
+     * tessera e ritardo. Blocchi: copia, poi prestito aperto (409 se non c'è: richiesta ripetuta o concorrente). Con
+     * {@code ritiraCopia} il ritiro avviene nella stessa transazione e dopo la chiusura del prestito.
      */
     @Transactional
     public PrestitoDto restituisci(RestituzioneRichiesta richiesta) {
@@ -118,7 +118,7 @@ public class PrestitoService {
         return PrestitoDto.da(prestito, oggi);
     }
 
-    /** EP-35: prestiti aperti o in ritardo, di tutti o di un utente, per scadenza crescente. */
+    /** Prestiti aperti o in ritardo, di tutti o di un utente, per scadenza crescente. */
     @Transactional(readOnly = true)
     public Pagina<PrestitoDto> elenca(StatoPrestiti stato, Integer utenteId, int pagina, int dimensione) {
         LocalDate oggi = LocalDate.now(clock);
@@ -127,7 +127,7 @@ public class PrestitoService {
         return Pagina.da(risultato, p -> PrestitoDto.da(p, oggi));
     }
 
-    /** EP-36: i prestiti dell'utente (quello del token) in corso o conclusi. Nessun controllo sulla tessera. */
+    /** I prestiti dell'utente (quello del token) in corso o conclusi. Nessun controllo sulla tessera. */
     @Transactional(readOnly = true)
     public Pagina<PrestitoPersonaleDto> iMiei(Integer utenteId, StatoPrestitiPersonali stato, int pagina, int dimensione) {
         LocalDate oggi = LocalDate.now(clock);

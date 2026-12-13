@@ -14,8 +14,8 @@ import tools.jackson.databind.ValueSerializer;
 import tools.jackson.databind.module.SimpleModule;
 
 /**
- * Formato di date e istanti delle API (API-01, V-16): le date sono {@code AAAA-MM-GG} (e' gia' il formato predefinito di
- * Jackson 3), gli istanti {@code AAAA-MM-GGThh:mm:ss} in ora locale, senza frazioni di secondo ne' fuso. Senza questa
+ * Formato di date e istanti delle API: le date sono {@code AAAA-MM-GG} (è già il formato predefinito di
+ * Jackson 3), gli istanti {@code AAAA-MM-GGThh:mm:ss} in ora locale, senza frazioni di secondo né fuso. Senza questa
  * regola un istante letto da {@code Clock} uscirebbe con i microsecondi.
  */
 @Configuration

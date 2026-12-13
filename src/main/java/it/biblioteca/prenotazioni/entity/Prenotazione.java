@@ -18,9 +18,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * Prenotazione di una risorsa in una fascia (ST-2). Le regole che dipendono solo dai suoi dati stanno qui (C-02); i
- * metodi non leggono l'orologio, ricevono {@code ora} (C-03). La colonna {@code slot_occupato}, che regge l'indice
- * univoco di RB-16, e' generata dal database e non compare nella classe.
+ * Prenotazione di una risorsa in una fascia. Le regole che dipendono solo dai suoi dati stanno qui; i
+ * metodi non leggono l'orologio, ricevono {@code ora}. La colonna {@code slot_occupato}, che regge l'indice
+ * univoco sulle fasce occupate, è generata dal database e non compare nella classe.
  */
 @Entity
 @Table(name = "prenotazione")
@@ -101,13 +101,13 @@ public class Prenotazione {
         return new Fascia(inizioFascia);
     }
 
-    /** Si puo' ancora annullare: confermata e {@code ora < inizio - 119 minuti} (RB-17). */
+    /** Si può ancora annullare: confermata e {@code ora < inizio - 119 minuti}. */
     public boolean annullabile(LocalDateTime ora) {
         return stato == StatoPrenotazione.CONFERMATA && fascia().annullabile(ora);
     }
 
     /**
-     * Annullamento (ST-2, RB-17): solo da CONFERMATA (409 {@code PRENOTAZIONE_NON_CONFERMATA}) e fino a 2 ore prima, al
+     * Annullamento: solo da CONFERMATA (409 {@code PRENOTAZIONE_NON_CONFERMATA}) e fino a 2 ore prima, al
      * minuto (409 {@code ANNULLAMENTO_OLTRE_LIMITE}). La risorsa torna libera.
      */
     public void annulla(LocalDateTime ora) {
@@ -120,7 +120,7 @@ public class Prenotazione {
     }
 
     /**
-     * Check-in (RB-18, RB-19, API-16): solo da CONFERMATA, da hh:00:00 a hh:15:59. Prima dell'inizio 409
+     * Check-in: solo da CONFERMATA, da hh:00:00 a hh:15:59. Prima dell'inizio 409
      * {@code CHECKIN_NON_ANCORA_APERTO}, da hh:16:00 409 {@code CHECKIN_SCADUTO}.
      */
     public void registraCheckIn(LocalDateTime ora) {
@@ -136,7 +136,7 @@ public class Prenotazione {
         checkInIl = ora;
     }
 
-    /** Da CONFERMATA a MANCATA_PRESENTAZIONE. Usata dal job di chiusura, una riga per transazione (C-11). */
+    /** Da CONFERMATA a MANCATA_PRESENTAZIONE. Usata dal job di chiusura, una riga per transazione. */
     public void chiudiPerMancataPresentazione() {
         richiediConfermata();
         stato = StatoPrenotazione.MANCATA_PRESENTAZIONE;

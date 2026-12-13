@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Parametri dell'indice FULLTEXT letti dal server: lunghezza minima delle parole indicizzate e lista predefinita di
- * parole ignorate. Si leggono una volta sola, alla prima ricerca; non si cambia la configurazione del server (2.2).
+ * parole ignorate. Si leggono una volta sola, alla prima ricerca; non si cambia la configurazione del server.
  */
 @Component
 public class ParametriFullText {

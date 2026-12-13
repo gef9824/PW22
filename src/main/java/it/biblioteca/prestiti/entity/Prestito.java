@@ -21,15 +21,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * Prestito di una copia a un utente. Le regole che dipendono solo dai suoi dati stanno qui (C-02); i metodi non
- * leggono l'orologio, ricevono {@code oggi} (C-03). Aperto = senza data di restituzione. Il blocco per ritardo non si
+ * Prestito di una copia a un utente. Le regole che dipendono solo dai suoi dati stanno qui; i metodi non
+ * leggono l'orologio, ricevono {@code oggi}. Aperto = senza data di restituzione. Il blocco per ritardo non si
  * memorizza: si calcola e cessa da solo quando il prestito si chiude.
  */
 @Entity
 @Table(name = "prestito")
 public class Prestito {
 
-    /** RB-09: durata del prestito. Lo stesso valore dello script SQL della colonna generata {@code data_scadenza}. */
+    /** Durata del prestito. Lo stesso valore dello script SQL della colonna generata {@code data_scadenza}. */
     public static final int DURATA_GIORNI = 30;
 
     @Id
@@ -47,7 +47,7 @@ public class Prestito {
     @Column(name = "data_inizio", nullable = false)
     private LocalDate dataInizio;
 
-    /** Colonna generata (inizio + 30 giorni): sola lettura, riletta dopo l'inserimento (V-04, V-05). */
+    /** Colonna generata (inizio + 30 giorni): sola lettura, riletta dopo l'inserimento. */
     @Generated(event = { EventType.INSERT, EventType.UPDATE })
     @Column(name = "data_scadenza", insertable = false, updatable = false)
     private LocalDate dataScadenza;
@@ -80,7 +80,7 @@ public class Prestito {
         return dataInizio;
     }
 
-    /** Valore generato dal database; puo' mancare su un prestito appena creato e non ancora scritto. */
+    /** Valore generato dal database; può mancare su un prestito appena creato e non ancora scritto. */
     public LocalDate getDataScadenza() {
         return dataScadenza;
     }
@@ -89,7 +89,7 @@ public class Prestito {
         return dataRestituzione;
     }
 
-    /** Ultimo giorno utile (RB-09): inizio piu' 30 giorni. Si calcola qui perche' serve alle regole prima della scrittura. */
+    /** Ultimo giorno utile: inizio più 30 giorni. Si calcola qui perché serve alle regole prima della scrittura. */
     public LocalDate scadenza() {
         return dataInizio.plusDays(DURATA_GIORNI);
     }
@@ -98,7 +98,7 @@ public class Prestito {
         return dataRestituzione == null;
     }
 
-    /** In ritardo: aperto e {@code oggi} dopo la scadenza (RB-09). Il giorno della scadenza non e' ancora ritardo. */
+    /** In ritardo: aperto e {@code oggi} dopo la scadenza. Il giorno della scadenza non è ancora ritardo. */
     public boolean inRitardo(LocalDate oggi) {
         return aperto() && oggi.isAfter(scadenza());
     }
@@ -108,7 +108,7 @@ public class Prestito {
         return inRitardo(oggi) ? (int) ChronoUnit.DAYS.between(scadenza(), oggi) : 0;
     }
 
-    /** Restituzione (RB-11, sempre consentita): se e' gia' chiuso, 409 {@code NESSUN_PRESTITO_APERTO}. */
+    /** Restituzione (sempre consentita): se è già chiuso, 409 {@code NESSUN_PRESTITO_APERTO}. */
     public void chiudi(LocalDate oggi) {
         if (!aperto()) {
             throw new RegolaDiBusinessViolataException(CodiceErrore.NESSUN_PRESTITO_APERTO);

@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +35,11 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * Casi limite di 4.4 che gli altri test HTTP non coprono (V-19, RB-04, RB-10, RB-12, RB-13, RB-16): tutte le copie di un
- * titolo in prestito, una sala interamente occupata, la tessera che scade oggi o e' scaduta ieri, la tessera in attesa e
+ * titolo in prestito, una sala interamente occupata, la tessera che scade oggi o è scaduta ieri, la tessera in attesa e
  * l'utente bloccato per ritardo davanti a una prenotazione, la domenica, e un errore interno su un endpoint vero. Gli altri
- * casi limite sono gia' provati: la tabella e' in {@code docs/03-test/4.4_Casi_limite.md}. I giorni sono quelli di
- * {@code PrenotazioniHttpTest}: {@code G0} e' oggi (o domani se oggi e' domenica), {@code g(n)} l'n-esimo giorno di apertura
- * dopo {@code G0}; l'orologio e' fissato alle 8:00 di {@code G0}.
+ * casi limite sono già provati: la tabella è in {@code docs/03-test/4.4_Casi_limite.md}. I giorni sono quelli di
+ * {@code PrenotazioniHttpTest}: {@code G0} è oggi (o domani se oggi è domenica), {@code g(n)} l'n-esimo giorno di apertura
+ * dopo {@code G0}; l'orologio è fissato alle 8:00 di {@code G0}.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
@@ -110,7 +111,8 @@ class CasiLimiteHttpTest {
     // ------------------------------------------------------------------ RB-06, RB-07: tutte le copie in prestito
 
     @Test
-    void conTutteLeCopieDiUnTitoloInPrestitoIlTitoloNonEDisponibileENessunAltroPrestitoRiesce() throws Exception {
+    @DisplayName("Con tutte le copie in prestito il titolo non è disponibile e nessun altro prestito riesce")
+    void tutteLeCopieInPrestitoTitoloNonDisponibile() throws Exception {
         ClienteHttp operatore = come("Marino");
         ClienteHttp visitatore = new ClienteHttp(mvc);
         MvcResult prima = visitatore.get("/api/v1/titoli?q=promessi");
@@ -138,7 +140,8 @@ class CasiLimiteHttpTest {
     // ------------------------------------------------------------------ RB-16: una sala interamente occupata
 
     @Test
-    void unaSalaConTuttiIPostiPrenotatiNonOffreRisorseLibereEUnaCancellazioneNeLiberaUno() throws Exception {
+    @DisplayName("Una sala con tutti i posti prenotati non offre risorse libere e un annullamento ne libera uno")
+    void salaPienaSenzaRisorseLibereFinoAUnAnnullamento() throws Exception {
         ClienteHttp admin = come("Moretti");
         MvcResult spazio = admin.post("/api/v1/spazi", Json.oggetto("nome", "Sala piccola", "tipo", "SALA_LETTURA"));
         assertThat(stato(spazio)).as(corpo(spazio)).isEqualTo(201);
@@ -214,7 +217,8 @@ class CasiLimiteHttpTest {
     // ------------------------------------------------------------------ ERRORE_INTERNO su un endpoint vero
 
     @Test
-    void unErroreDelDatabaseSuUnEndpointVeroDa500ErroreInternoSenzaDettagliEConLIdentificativoDellaRichiesta() throws Exception {
+    @DisplayName("Un errore del database su un endpoint vero dà 500 ERRORE_INTERNO senza dettagli e con l'identificativo della richiesta")
+    void erroreDelDatabaseDa500SenzaDettagli() throws Exception {
         String id = "3f2b6c1e-8d4a-4b7e-9c10-5a6d7e8f9a0b";
         jdbc.execute("RENAME TABLE genere TO genere_provvisorio");
         MvcResult r;

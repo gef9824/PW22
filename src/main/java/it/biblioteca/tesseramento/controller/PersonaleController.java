@@ -23,7 +23,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
-/** EP-14…EP-19: account del personale (solo AMMINISTRATORE, vedi {@code RegoleDiAccesso}). */
+/** Account del personale (solo AMMINISTRATORE, vedi {@code RegoleDiAccesso}). */
 @RestController
 @RequestMapping("/api/v1/personale")
 public class PersonaleController {
@@ -34,7 +34,7 @@ public class PersonaleController {
         this.servizio = servizio;
     }
 
-    /** EP-14: {@code q} facoltativo, come EP-06. */
+    /** {@code q} facoltativo, come nella ricerca degli utenti. */
     @GetMapping
     public Pagina<AccountDto> elenca(
             @RequestParam(required = false) @Size(min = 2, max = 254) String q,
@@ -43,32 +43,28 @@ public class PersonaleController {
         return servizio.elenca(q, pagina, dimensione);
     }
 
-    /** EP-15. */
     @GetMapping("/{id}")
     public AccountDto scheda(@PathVariable Integer id) {
         return servizio.scheda(id);
     }
 
-    /** EP-16: 201 con Location e password provvisoria (mostrata solo qui). */
+    /** 201 con Location e password provvisoria (mostrata solo qui). */
     @PostMapping
     public ResponseEntity<AccountCreatoRisposta> crea(@Valid @RequestBody NuovoAccountRichiesta richiesta) {
         AccountCreatoRisposta risposta = servizio.crea(richiesta);
         return ResponseEntity.created(URI.create("/api/v1/personale/" + risposta.account().id())).body(risposta);
     }
 
-    /** EP-17. */
     @PutMapping("/{id}/ruoli")
     public AccountDto assegnaRuoli(@PathVariable Integer id, @Valid @RequestBody RuoliRichiesta richiesta) {
         return servizio.assegnaRuoli(id, richiesta.ruoli());
     }
 
-    /** EP-18. */
     @PostMapping("/{id}/disattivazione")
     public AccountDto disattiva(@PathVariable Integer id) {
         return servizio.disattiva(id);
     }
 
-    /** EP-19. */
     @PostMapping("/{id}/riattivazione")
     public AccountDto riattiva(@PathVariable Integer id) {
         return servizio.riattiva(id);

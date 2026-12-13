@@ -18,7 +18,7 @@ import it.biblioteca.reportistica.dto.ReportDto.TitoliPiuPrestati;
 import it.biblioteca.reportistica.dto.ReportDto.UtentiAttivi;
 import it.biblioteca.reportistica.service.ReportService;
 
-/** EP-51…EP-57: i KPI della dashboard, solo per l'AMMINISTRATORE (vedi {@code RegoleDiAccesso}). Date nel formato {@code AAAA-MM-GG}. */
+/** I KPI della dashboard, solo per l'AMMINISTRATORE (vedi {@code RegoleDiAccesso}). Date nel formato {@code AAAA-MM-GG}. */
 @RestController
 @RequestMapping("/api/v1/report")
 public class ReportController {
@@ -29,47 +29,40 @@ public class ReportController {
         this.servizio = servizio;
     }
 
-    /** EP-51. */
     @GetMapping("/utenti-attivi")
     public UtentiAttivi utentiAttivi() {
         return servizio.utentiAttivi();
     }
 
-    /** EP-52. */
     @GetMapping("/prestiti-per-mese")
     public PrestitiPerMese prestitiPerMese(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate da,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate a) {
         return servizio.prestitiPerMese(da, a);
     }
 
-    /** EP-53. */
     @GetMapping("/prestiti-in-ritardo")
     public PrestitiInRitardo prestitiInRitardo() {
         return servizio.prestitiInRitardo();
     }
 
-    /** EP-54. */
     @GetMapping("/occupazione")
     public Occupazione occupazione(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate da,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate a) {
         return servizio.occupazione(da, a);
     }
 
-    /** EP-55. */
     @GetMapping("/mancata-presentazione")
     public MancataPresentazione mancataPresentazione(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate da,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate a) {
         return servizio.mancataPresentazione(da, a);
     }
 
-    /** EP-56. */
     @GetMapping("/titoli-piu-prestati")
     public TitoliPiuPrestati titoliPiuPrestati(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate da,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate a) {
         return servizio.titoliPiuPrestati(da, a);
     }
 
-    /** EP-57. */
     @GetMapping("/nuove-iscrizioni")
     public NuoveIscrizioni nuoveIscrizioni(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate da,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate a) {

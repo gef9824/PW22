@@ -1,4 +1,4 @@
-/* S-18 Cambio della password (UC-21, EP-03; sessione con EP-04). */
+/* Cambio della password. */
 (function () {
   'use strict';
   var B = window.Biblioteca;
@@ -7,7 +7,7 @@
   var obbligatorio = false;
   var ruoli = [];
 
-  // Con la password provvisoria il cambio e' obbligatorio: la pagina lo dice e, a cambio avvenuto, prosegue.
+  // Con la password provvisoria il cambio è obbligatorio: la pagina lo dice e, a cambio avvenuto, prosegue.
   B.chiama('GET', B.URL.sessione).then(function (r) {
     if (r.ok && r.dati) {
       ruoli = r.dati.ruoli;

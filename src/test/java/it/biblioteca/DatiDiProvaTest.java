@@ -15,7 +15,7 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * Prova gli script dei dati di prova (V-07) sul database di test: lo schema viene ricreato prima di ogni prova e
- * di nuovo alla fine, cosi' gli altri test trovano le tabelle vuote.
+ * di nuovo alla fine, così gli altri test trovano le tabelle vuote.
  */
 @DatabaseDiTest
 @EnabledIfEnvironmentVariable(named = "BIBLIOTECA_TEST_DB_URL", matches = ".+")
@@ -91,7 +91,7 @@ class DatiDiProvaTest {
         assertThat(conta("SELECT COUNT(*) FROM prenotazione")).isEqualTo(12_000);
 
         // Coerenza con le regole: nessun utente oltre 5 prestiti aperti, nessun prestito aperto su copia ritirata,
-        // nessuna prenotazione confermata con il termine del check-in gia' passato
+        // nessuna prenotazione confermata con il termine del check-in già passato
         assertThat(conta("SELECT COALESCE(MAX(c), 0) FROM (SELECT COUNT(*) c FROM prestito "
                 + "WHERE data_restituzione IS NULL GROUP BY utente_id) x")).isLessThanOrEqualTo(5);
         assertThat(conta("SELECT COUNT(*) FROM prestito p JOIN copia c ON c.id = p.copia_id "

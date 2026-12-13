@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import it.biblioteca.comune.exception.CodiceErrore;
@@ -15,7 +16,7 @@ import it.biblioteca.prenotazioni.entity.Fascia;
 
 /**
  * Le regole di fascia (RB-13, RB-14, RB-17, RB-19) senza database e senza orologio: ogni confronto riceve l'istante.
- * Giorni usati: lunedi' 2026-11-02 … domenica 2026-11-08.
+ * Giorni usati: lunedì 2026-11-02 … domenica 2026-11-08.
  */
 class FasciaTest {
 
@@ -31,7 +32,8 @@ class FasciaTest {
     // ------------------------------------------------------------------ RB-13
 
     @Test
-    void sonoValideLeDieciOrePieneDalleNoveAlleDiciottoDalLunediAlSabato() {
+    @DisplayName("Sono valide le dieci ore piene dalle 9 alle 18, dal lunedì al sabato")
+    void valideLeDieciOrePieneDaLunediASabato() {
         for (int giorno = 0; giorno < 6; giorno++) {
             LocalDate d = LUNEDI.plusDays(giorno);
             assertThat(Fascia.delGiorno(d)).hasSize(10);
@@ -109,7 +111,7 @@ class FasciaTest {
         assertThat(DIECI.annullabile(LUNEDI.atTime(9, 59, 0))).isFalse();
         assertThat(DIECI.annullabile(LUNEDI.atTime(10, 30, 0))).isFalse();
         assertThat(DIECI.limiteAnnullamento()).as("primo istante rifiutato").isEqualTo(LUNEDI.atTime(8, 1, 0));
-        // il giorno prima e' sempre ammesso
+        // il giorno prima è sempre ammesso
         assertThat(DIECI.annullabile(LUNEDI.minusDays(1).atTime(23, 59, 59))).isTrue();
     }
 

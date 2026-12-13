@@ -19,7 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Risposte di 401 e 403 prodotte dal filtro di sicurezza (C-10, API-05): sulle API il solito {@link ErroreDto};
+ * Risposte di 401 e 403 prodotte dal filtro di sicurezza: sulle API il solito {@link ErroreDto};
  * sulle pagine il 401 reindirizza a /accesso e il 403 mostra la pagina di errore.
  */
 public class GestoreAccessi implements AuthenticationEntryPoint, AccessDeniedHandler {
@@ -38,14 +38,14 @@ public class GestoreAccessi implements AuthenticationEntryPoint, AccessDeniedHan
         return richiesta.getRequestURI().startsWith(RegoleDiAccesso.API + "/");
     }
 
-    /** 401: manca l'accesso (o il token e' scaduto). */
+    /** 401: manca l'accesso (o il token è scaduto). */
     @Override
     public void commence(HttpServletRequest richiesta, HttpServletResponse risposta,
             AuthenticationException eccezione) throws IOException {
         if (eApi(richiesta)) {
             scrivi(richiesta, risposta, CodiceErrore.NON_AUTENTICATO);
         } else {
-            // se c'era un cookie ormai non valido la sessione e' scaduta (G-05)
+            // se c'era un cookie ormai non valido la sessione è scaduta
             risposta.sendRedirect(servizioToken.haCookie(richiesta) ? "/accesso?scaduta" : "/accesso");
         }
     }

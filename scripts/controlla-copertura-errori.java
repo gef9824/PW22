@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  *   .\mvnw.cmd test
  *   java scripts/controlla-copertura-errori.java [file.csv] [2.4_Progettazione_API.md]
  *
- * Con una suite parziale (una sola classe) il file e' parziale e il controllo fallisce: e' voluto.
+ * Con una suite parziale (una sola classe) il file è parziale e il controllo fallisce: è voluto.
  */
 public class ControllaCoperturaErrori {
 

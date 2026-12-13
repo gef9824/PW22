@@ -29,7 +29,7 @@ import it.biblioteca.test.ScriptSql;
  * Matrice di autorizzazione di 2.4 §2.4.6 per gli endpoint implementati (EP-01…EP-57): ogni endpoint per ciascuno dei
  * cinque attori, con l'esito atteso <b>Sì</b> (la chiamata supera i controlli di accesso e arriva alla validazione o al
  * servizio, qualunque ne sia l'esito), <b>401</b> ({@code NON_AUTENTICATO}) o <b>403</b> ({@code ACCESSO_NEGATO}).
- * I casi sono generati dalla tabella sotto, che e' la copia della matrice.
+ * I casi sono generati dalla tabella sotto, che è la copia della matrice.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
@@ -121,7 +121,7 @@ class MatriceAccessoTest {
 
     @TestFactory
     Stream<DynamicTest> matriceDiAutorizzazione() throws Exception {
-        // un accesso per ruolo; ogni cella parte da una copia dei cookie (cosi' "uscita" non toglie l'accesso agli altri)
+        // un accesso per ruolo; ogni cella parte da una copia dei cookie (così "uscita" non toglie l'accesso agli altri)
         Map<Attore, ClienteHttp> sessioni = new EnumMap<>(Attore.class);
         ClienteHttp visitatore = new ClienteHttp(mvc).visitaPaginaPubblica();
         sessioni.put(Attore.VISITATORE, visitatore);
@@ -170,7 +170,7 @@ class MatriceAccessoTest {
                 assertThat(codice).isEqualTo("ACCESSO_NEGATO");
             }
             default -> {
-                // "Si'": nessun codice dei controlli di accesso (una risposta 401 CREDENZIALI_ERRATE o 409 e' un esito del servizio)
+                // "Sì": nessun codice dei controlli di accesso (una risposta 401 CREDENZIALI_ERRATE o 409 è un esito del servizio)
                 assertThat(codice).as("%s %s: %s", riga.id(), attore, corpo)
                         .isNotIn("NON_AUTENTICATO", "ACCESSO_NEGATO", "CAMBIO_PASSWORD_RICHIESTO");
             }
@@ -188,7 +188,7 @@ class MatriceAccessoTest {
             if (r.matches("\\| EP-\\d{2} \\| `[A-Z]+ [^`]+` \\|.*")) {
                 String[] celle = r.split("\\|");
                 if (celle.length != 8 || !celle[3].strip().matches("Sì|401|403")) {
-                    continue; // non e' la tabella della matrice (altre tabelle del capitolo hanno le stesse sigle)
+                    continue; // non è la tabella della matrice (altre tabelle del capitolo hanno le stesse sigle)
                 }
                 // celle[0] vuota, [1] ID, [2] endpoint, [3..7] i cinque attori
                 dalDocumento.put(celle[1].strip(), List.of(celle[3].strip(), celle[4].strip(), celle[5].strip(),

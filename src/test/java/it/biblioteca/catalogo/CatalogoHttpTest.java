@@ -12,6 +12,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +62,7 @@ class CatalogoHttpTest {
         return b;
     }
 
-    /** MockMvc codifica da solo l'URL: il testo si passa com'e', senza codificarlo due volte. */
+    /** MockMvc codifica da solo l'URL: il testo si passa com'è', senza codificarlo due volte. */
     private static String q(String testo) {
         return testo;
     }
@@ -99,7 +100,8 @@ class CatalogoHttpTest {
     }
 
     @Test
-    void iTerminiCortiOInListaSonoScartatiEReportatiENonRendonoVuotaLaRicerca() throws Exception {
+    @DisplayName("I termini corti o nella lista sono scartati, riportati nella risposta e non svuotano la ricerca")
+    void terminiCortiOInListaScartatiERiportati() throws Exception {
         MvcResult r = visitatore.get("/api/v1/titoli?q=" + q("la storia"));
         assertThat(titoli(r)).containsExactly("La storia");
         assertThat(lista(r, "$.terminiIgnorati")).containsExactly("la");
@@ -181,7 +183,7 @@ class CatalogoHttpTest {
         MvcResult disponibili = visitatore.get("/api/v1/titoli?criterio=GENERE&soloDisponibili=true&genereId="
                 + jdbc.queryForObject("SELECT id FROM genere WHERE nome = 'Ragazzi'", Integer.class));
         assertThat(titoli(disponibili)).isEmpty();
-        // una copia ritirata non e' disponibile, una in prestito neppure
+        // una copia ritirata non è disponibile, una in prestito neppure
         assertThat(titoli(visitatore.get("/api/v1/titoli?q=promessi&soloDisponibili=true"))).containsExactly("I promessi sposi");
     }
 
@@ -199,18 +201,18 @@ class CatalogoHttpTest {
         assertThat(titoli(visitatore.get("/api/v1/titoli?criterio=GENERE&genereId=" + genere + "&dimensione=4&pagina=2")))
                 .as("pagina oltre l'ultima: vuota, non un errore").isEmpty();
 
-        // le chiavi della pagina sono solo quelle di API-06 piu' terminiIgnorati (V-15)
+        // le chiavi della pagina sono solo quelle di API-06 più terminiIgnorati (V-15)
         assertThat(corpo(prima)).doesNotContain("\"content\"").doesNotContain("pageable").doesNotContain("\"sort\"");
         assertThat(campo(prima, "$.terminiIgnorati")).isEqualTo("[]");
 
-        // ordine per titolo (predefinito) e per anno (dal piu' recente)
+        // ordine per titolo (predefinito) e per anno (dal più recente)
         List<String> perTitolo = titoli(visitatore.get("/api/v1/titoli?criterio=GENERE&genereId=" + genere));
         assertThat(perTitolo).isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER.thenComparing(String::compareTo));
         MvcResult perAnno = visitatore.get("/api/v1/titoli?criterio=GENERE&genereId=" + genere + "&ordina=anno");
         List<Integer> anni = lista(perAnno, "$.contenuto[*].annoPubblicazione");
         assertThat(anni).isSortedAccordingTo(java.util.Comparator.reverseOrder());
 
-        // per disponibilita': prima i titoli con piu' copie libere (I promessi sposi ne ha 2 su 3, Il nome della rosa 3)
+        // per disponibilità: prima i titoli con più copie libere (I promessi sposi ne ha 2 su 3, Il nome della rosa 3)
         MvcResult perDisponibilita = visitatore.get("/api/v1/titoli?criterio=GENERE&genereId=" + genere + "&ordina=disponibilita");
         List<Integer> libere = lista(perDisponibilita, "$.contenuto[*].copieDisponibili");
         assertThat(libere).isSortedAccordingTo(java.util.Comparator.reverseOrder());
@@ -245,7 +247,7 @@ class CatalogoHttpTest {
         MvcResult creato = bibliotecario.post("/api/v1/autori", "{\"cognome\":\"Calvino\",\"nome\":\"Italo\"}");
         assertThat(stato(creato)).as(corpo(creato)).isEqualTo(201);
         assertThat(creato.getResponse().getHeader("Location")).startsWith("/api/v1/autori/");
-        // due autori omonimi sono ammessi; il nome e' facoltativo
+        // due autori omonimi sono ammessi; il nome è facoltativo
         assertThat(stato(bibliotecario.post("/api/v1/autori", "{\"cognome\":\"Calvino\",\"nome\":\"Italo\"}"))).isEqualTo(201);
         MvcResult senzaNome = bibliotecario.post("/api/v1/autori", "{\"cognome\":\"Aa.Vv.\"}");
         assertThat(stato(senzaNome)).isEqualTo(201);
@@ -337,7 +339,8 @@ class CatalogoHttpTest {
     }
 
     @Test
-    void modificareUnTitoloSostituisceTuttoENonEntraInConflittoConSeStesso() throws Exception {
+    @DisplayName("Modificare un titolo sostituisce tutti i dati e non va in conflitto con sé stesso")
+    void modificaTitoloSostituisceTuttoSenzaConflitto() throws Exception {
         int id = idTitolo("Il barone rampante");
         int narrativa = genere("Narrativa");
         int morante = autore("Morante");
@@ -382,7 +385,7 @@ class CatalogoHttpTest {
         assertThat(campo(nuova, "$.ritirata")).isEqualTo("false");
         assertThat(campo(visitatore.get("/api/v1/titoli/" + id), "$.copieInServizio")).isEqualTo("4");
 
-        // codice gia' usato, anche scritto con altre maiuscole e su un altro titolo (RB-05)
+        // codice già usato, anche scritto con altre maiuscole e su un altro titolo (RB-05)
         assertErrore(bibliotecario.post("/api/v1/titoli/" + id + "/copie", "{\"codiceInventario\":\"bc-000123\"}"), 409,
                 "CODICE_INVENTARIO_GIA_PRESENTE");
         assertErrore(bibliotecario.post("/api/v1/titoli/" + idTitolo("La storia") + "/copie", "{\"codiceInventario\":\"INV-000001\"}"),
@@ -402,7 +405,7 @@ class CatalogoHttpTest {
         int inPrestito = jdbc.queryForObject("SELECT id FROM copia WHERE codice_inventario = 'INV-000001'", Integer.class);
         int libera = jdbc.queryForObject("SELECT id FROM copia WHERE codice_inventario = 'INV-000003'", Integer.class);
 
-        // copia con prestito aperto: 409 e la copia resta in servizio (la transazione e' annullata)
+        // copia con prestito aperto: 409 e la copia resta in servizio (la transazione è annullata)
         assertErrore(bibliotecario.post("/api/v1/copie/" + inPrestito + "/ritiro"), 409, "COPIA_CON_PRESTITO_APERTO");
         assertThat(jdbc.queryForObject("SELECT ritirata FROM copia WHERE id = ?", Boolean.class, inPrestito)).isFalse();
 
@@ -416,7 +419,7 @@ class CatalogoHttpTest {
         assertErrore(bibliotecario.post("/api/v1/copie/" + libera + "/ritiro"), 409, "COPIA_RITIRATA");
         assertErrore(bibliotecario.post("/api/v1/copie/9999/ritiro"), 404, "COPIA_NON_TROVATA");
 
-        // se e' gia' ritirata vince COPIA_RITIRATA anche con un prestito (rimasto) aperto
+        // se è già ritirata vince COPIA_RITIRATA anche con un prestito (rimasto) aperto
         jdbc.update("UPDATE copia SET ritirata = TRUE WHERE id = ?", inPrestito);
         assertErrore(bibliotecario.post("/api/v1/copie/" + inPrestito + "/ritiro"), 409, "COPIA_RITIRATA");
     }

@@ -11,7 +11,7 @@ import it.biblioteca.tesseramento.entity.NomeRuolo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** EP-16: creazione di un account del personale. */
+/** Creazione di un account del personale. */
 public record NuovoAccountRichiesta(
         @NotBlank @Size(max = 60) String nome,
         @NotBlank @Size(max = 60) String cognome,

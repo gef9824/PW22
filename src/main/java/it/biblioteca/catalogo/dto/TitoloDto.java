@@ -6,8 +6,8 @@ import java.util.List;
 import it.biblioteca.catalogo.entity.Titolo;
 
 /**
- * Un solo record per la risorsa «titolo»: risultato della ricerca (EP-20), scheda (EP-21) e risposta di inserimento e
- * modifica (EP-26, EP-27). {@code copieDisponibili}: non ritirate e senza prestito aperto (Q-03, RB-06);
+ * Un solo record per la risorsa «titolo»: risultato della ricerca, scheda e risposta di inserimento e
+ * modifica. {@code copieDisponibili}: non ritirate e senza prestito aperto;
  * {@code copieInServizio}: non ritirate.
  */
 public record TitoloDto(Integer id, String titolo, List<AutoreDto> autori, String isbn, String editore,

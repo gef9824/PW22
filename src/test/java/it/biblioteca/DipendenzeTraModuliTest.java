@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * Le regole di dipendenza di 2.1 §2.1.5: nessun ciclo, {@code comune} non dipende da nessuno, {@code tesseramento}
  * solo da {@code comune}, {@code sicurezza} da {@code tesseramento}, {@code prestiti} da {@code tesseramento} e
  * {@code catalogo}, {@code prenotazioni} da {@code tesseramento}; {@code prestiti} e {@code prenotazioni} non si
- * conoscono; {@code reportistica} legge tutti in sola lettura (con le sole classi di {@code comune}: il resto e' SQL).
+ * conoscono; {@code reportistica} legge tutti in sola lettura (con le sole classi di {@code comune}: il resto è SQL).
  * Si controllano le istruzioni {@code import} del codice di produzione.
  */
 class DipendenzeTraModuliTest {
@@ -37,9 +37,9 @@ class DipendenzeTraModuliTest {
     private static final Pattern IMPORT = Pattern.compile("^import (?:static )?it\\.biblioteca\\.(\\w+)\\.", Pattern.MULTILINE);
 
     /**
-     * 2.1 §2.1.7: {@code TesseraService.verificaValida} e' l'unico punto in cui si controlla la tessera. Nel codice di
-     * produzione l'errore {@code TESSERA_NON_VALIDA} e la regola {@code Tessera.valida} compaiono solo li' (e nella
-     * definizione dei codici e dell'entita'): i moduli dei processi non duplicano il controllo.
+     * 2.1 §2.1.7: {@code TesseraService.verificaValida} è l'unico punto in cui si controlla la tessera. Nel codice di
+     * produzione l'errore {@code TESSERA_NON_VALIDA} e la regola {@code Tessera.valida} compaiono solo lì (e nella
+     * definizione dei codici e dell'entità): i moduli dei processi non duplicano il controllo.
      */
     @Test
     void ilControlloDellaTesseraSiTrovaSoloInTesseraService() throws IOException {

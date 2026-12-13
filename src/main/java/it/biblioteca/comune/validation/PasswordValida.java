@@ -12,7 +12,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.Payload;
 
-/** Password da 8 a 72 byte in UTF-8 (RNF-09; BCrypt non legge oltre 72 byte). Nessun altro vincolo. */
+/** Password da 8 a 72 byte in UTF-8 (BCrypt non legge oltre 72 byte). Nessun altro vincolo. */
 @Documented
 @Constraint(validatedBy = PasswordValida.Validatore.class)
 @Target({ ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT })

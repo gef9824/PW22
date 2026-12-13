@@ -77,7 +77,7 @@ Lo scenario S6 (`4.3_Scenari_funzionali.md`) registra un check-in vero solo se p
 java scripts/e2e/ProvaBrowser.java http://localhost:8080 docs/03-test/screenshot scenari
 ```
 
-L'applicazione deve essere in esecuzione su `biblioteca_test` (README §6). Atteso: i passi di S6 «VERIFICATO» e due screenshot del check-in (`checkin-elenco-nella-finestra`, `checkin-registrato`).
+L'applicazione deve essere in esecuzione su `biblioteca_test` (`come-lanciare-le-prove.md`). Atteso: i passi di S6 «VERIFICATO» e due screenshot del check-in (`checkin-elenco-nella-finestra`, `checkin-registrato`).
 
 ## PM-06 – Secondo browser (facoltativa)
 

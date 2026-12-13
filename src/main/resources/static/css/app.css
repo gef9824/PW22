@@ -1,4 +1,4 @@
-/* Biblioteca Civica - stile comune sopra Bootstrap 5.3 (da 2.5, mockup.css) */
+/* Biblioteca Civica - stile comune sopra Bootstrap 5.3 (dai mockup) */
 :root {
   --bs-primary: #1F3A5F;
   --bs-primary-rgb: 31, 58, 95;
@@ -99,7 +99,7 @@ h2, .h5, .h6 { font-weight: 600; }
 
 .navbar .nav-link, .navbar .sessione { white-space: nowrap; }
 
-/* S-17 Dashboard (UC-20): indicatori, grafici SVG e barre; ogni numero e' anche scritto in testo */
+/* Dashboard: indicatori, grafici SVG e barre; ogni numero è anche scritto in testo */
 .indicatore-titolo { font-size: 1rem; font-weight: 600; color: #4A5667; margin: 0 0 .25rem; }
 .indicatore-valore { font-size: 2rem; font-weight: 700; color: #1F3A5F; line-height: 1.2; margin: 0; }
 .indicatore-nota { color: #4A5667; font-size: .875rem; margin: .25rem 0 0; }

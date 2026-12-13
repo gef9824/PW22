@@ -14,12 +14,12 @@ import java.util.regex.Pattern;
  * Uso, dalla radice del progetto:   java scripts/scansione-segreti.java
  *
  * Esamina ogni riga AGGIUNTA in ogni commit di ogni ramo (git log --all -p) e le riga dei file attuali, cercando:
- * assegnazioni di password, chiavi e token con un valore che non e' un segnaposto; chiavi e token con un formato noto
+ * assegnazioni di password, chiavi e token con un valore che non è un segnaposto; chiavi e token con un formato noto
  * (GitHub, AWS, Slack, JWT, chiavi private); stringhe Base64 lunghe; hash BCrypt; indirizzi JDBC con le credenziali; e file
  * che per nome contengono segreti (.env, .pem, .key, application-local.properties...).
  *
  * IMPORTANTE: lo script non stampa MAI il valore trovato: solo categoria, file, commit e numero di riga. Il giudizio finale
- * (falso positivo o no) si da' aprendo il punto indicato.
+ * (falso positivo o no) si dà aprendo il punto indicato.
  */
 public class scansione_segreti {
 
@@ -59,11 +59,11 @@ public class scansione_segreti {
         if (s.matches("[A-Za-z_][A-Za-z_.]*(\\(.*)?") && !s.matches(".*\\d.*")) {
             return true;
         }
-        // Base64 lunga ma e' un percorso, un nome di classe o una riga di codice
+        // Base64 lunga ma è un percorso, un nome di classe o una riga di codice
         if (s.contains("/") && s.matches(".*[./]{2,}.*|.*\\.[a-z]{2,4}") ) {
             return true;
         }
-        // codice: contiene punti e virgola, parentesi, o e' un'espressione
+        // codice: contiene punti e virgola, parentesi, o è un'espressione
         if (s.matches(".*[(){}\\[\\]].*")) {
             return true;
         }

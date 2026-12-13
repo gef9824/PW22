@@ -1,6 +1,6 @@
 package it.biblioteca.prenotazioni.entity;
 
-/** Tipo di spazio (RB-12): la modalita' di prenotazione deriva dal tipo. */
+/** Tipo di spazio: la modalità di prenotazione deriva dal tipo. */
 public enum TipoSpazio {
     /** Posto singolo. */
     SALA_LETTURA,

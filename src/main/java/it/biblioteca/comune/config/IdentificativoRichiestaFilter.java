@@ -16,9 +16,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Dà a ogni richiesta un identificativo ({@code X-Request-Id}): quello del browser se e' un UUID, altrimenti uno nuovo; lo
+ * Dà a ogni richiesta un identificativo ({@code X-Request-Id}): quello del browser se è un UUID, altrimenti uno nuovo; lo
  * mette in MDC come {@code requestId} per i log, lo rimanda nella risposta e lo toglie a fine richiesta. Gira prima della
- * catena di sicurezza, cosi' anche le risposte 401 e 403 e i log del filtro di sicurezza lo portano.
+ * catena di sicurezza, così anche le risposte 401 e 403 e i log del filtro di sicurezza lo portano.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

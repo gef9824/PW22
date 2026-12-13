@@ -10,7 +10,7 @@ import it.biblioteca.tesseramento.entity.Tessera;
 
 public interface TesseraRepository extends JpaRepository<Tessera, Integer> {
 
-    /** Q-01, Q-02: la tessera di un utente, se esiste. */
+    /** La tessera di un utente, se esiste. */
     Optional<Tessera> findByUtenteId(Integer utenteId);
 
     /** Le tessere di un gruppo di utenti, per gli elenchi (una sola interrogazione). */

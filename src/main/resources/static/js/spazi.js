@@ -1,13 +1,13 @@
 /*
- * S-05 Disponibilita' e prenotazione degli spazi (UC-07, UC-08; EP-37, EP-38, EP-39, EP-40, EP-04). Cinque passi:
- * spazio, giorno, fascia, posto, conferma. Il browser non decide nulla: mostra cio' che dicono le API (prenotabile,
- * risorseLibere, aperto) e il server rifa' ogni controllo alla conferma (G-06). Nessun dato entra come HTML.
+ * Disponibilità e prenotazione degli spazi. Cinque passi:
+ * spazio, giorno, fascia, posto, conferma. Il browser non decide nulla: mostra ciò che dicono le API (prenotabile,
+ * risorseLibere, aperto) e il server rifà ogni controllo alla conferma. Nessun dato entra come HTML.
  */
 (function () {
   'use strict';
   var B = window.Biblioteca;
   var TIPI = { SALA_LETTURA: 'Sala lettura', SALA_STUDIO: 'Sala studio', SALA_GRUPPI: 'Sala per gruppi' };
-  var GIORNI_OFFERTI = 8; // oggi e i 7 successivi (RB-14)
+  var GIORNI_OFFERTI = 8; // oggi e i 7 successivi
 
   var scelta = { spazio: null, giorno: null, fascia: null, risorsa: null };
   var oggi = null;
@@ -185,7 +185,7 @@
       B.avviso('err', B.messaggioErrore(r));
       var codice = r.dati && r.dati.codice;
       if (codice === 'RISORSA_GIA_PRENOTATA' || codice === 'CONFLITTO_DI_CONCORRENZA') {
-        // un'altra richiesta ha preso il posto: si ricaricano fasce e posti liberi (SD-3, G-05); la scelta del posto si perde
+        // un'altra richiesta ha preso il posto: si ricaricano fasce e posti liberi; la scelta del posto si perde
         scelta.risorsa = null;
         mostraPasso('passo-conferma', false);
         caricaFasce().then(caricaPosti);

@@ -35,7 +35,7 @@ public class ClienteHttp {
         return new ClienteHttp(mvc);
     }
 
-    /** I POST e i PUT seguenti non inviano X-XSRF-TOKEN (e' il caso "token CSRF mancante"). */
+    /** I POST e i PUT seguenti non inviano X-XSRF-TOKEN (è il caso "token CSRF mancante"). */
     public ClienteHttp senzaCsrf() {
         this.inviaCsrf = false;
         return this;
@@ -54,7 +54,7 @@ public class ClienteHttp {
     }
 
     /**
-     * Un cliente gia' "entrato" con un token emesso direttamente (senza passare dall'accesso e dal suo BCrypt): serve ai
+     * Un cliente già "entrato" con un token emesso direttamente (senza passare dall'accesso e dal suo BCrypt): serve ai
      * test di concorrenza con molti utenti. Il cookie XSRF-TOKEN vale quanto l'intestazione che il cliente rinvia.
      */
     public static ClienteHttp conToken(MockMvc mvc, String token) {
@@ -92,7 +92,7 @@ public class ClienteHttp {
         return esegui(MockMvcRequestBuilders.put(url).contentType(MediaType.APPLICATION_JSON).content(json), false);
     }
 
-    /** Come la prima visita del browser: una pagina pubblica che porta con se' il cookie XSRF-TOKEN. */
+    /** Come la prima visita del browser: una pagina pubblica che porta con sé il cookie XSRF-TOKEN. */
     public ClienteHttp visitaPaginaPubblica() throws Exception {
         get("/accesso");
         return this;

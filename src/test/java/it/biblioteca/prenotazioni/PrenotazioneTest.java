@@ -58,7 +58,7 @@ class PrenotazioneTest {
     void lo_statoSiControllaPrimaDelLimite() {
         Prenotazione p = confermata();
         p.annulla(GIORNO.atTime(7, 0));
-        // gia' annullata e oltre il limite: vince NON_CONFERMATA (SD-4: stato al passo 5, limite al 6)
+        // già annullata e oltre il limite: vince NON_CONFERMATA (SD-4: stato al passo 5, limite al 6)
         atteso(() -> p.annulla(GIORNO.atTime(9, 30)), CodiceErrore.PRENOTAZIONE_NON_CONFERMATA);
     }
 

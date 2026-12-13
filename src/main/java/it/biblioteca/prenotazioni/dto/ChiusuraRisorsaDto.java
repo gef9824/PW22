@@ -1,8 +1,5 @@
 package it.biblioteca.prenotazioni.dto;
 
-/**
- * Risposta di EP-49: la risorsa chiusa e il numero delle prenotazioni confermate che non sono ancora iniziate. Restano
- * valide: la loro gestione e' manuale (API-15, G-11).
- */
+/** La risorsa chiusa e il numero di prenotazioni confermate future, che restano valide e si gestiscono a mano. */
 public record ChiusuraRisorsaDto(RisorsaDto risorsa, long prenotazioniFutureConfermate) {
 }

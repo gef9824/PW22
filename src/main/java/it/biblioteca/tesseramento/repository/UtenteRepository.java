@@ -18,14 +18,14 @@ import jakarta.persistence.LockModeType;
 
 public interface UtenteRepository extends JpaRepository<Utente, Integer> {
 
-    /** RB-03: controllo anticipato (la garanzia e' uq_utente_email). Il confronto non distingue le maiuscole. */
+    /** Controllo anticipato (la garanzia è uq_utente_email). Il confronto non distingue le maiuscole. */
     Optional<Utente> findByEmail(String email);
 
-    /** RB-03: controllo anticipato (la garanzia e' uq_utente_cf). */
+    /** Controllo anticipato (la garanzia è uq_utente_cf). */
     Optional<Utente> findByCodiceFiscale(String codiceFiscale);
 
     /**
-     * Blocco della riga dell'utente: {@code SELECT ... FOR UPDATE} (C-05). Deve essere la prima lettura della
+     * Blocco della riga dell'utente: {@code SELECT ... FOR UPDATE}. Deve essere la prima lettura della
      * transazione.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -33,8 +33,8 @@ public interface UtenteRepository extends JpaRepository<Utente, Integer> {
     Optional<Utente> findByIdForUpdate(@Param("id") Integer id);
 
     /**
-     * Blocca solo la riga dell'utente ({@code SELECT id ... FOR UPDATE}) senza caricare l'entita': la lettura non fa partire
-     * altre interrogazioni (come quella dei ruoli) prima del blocco successivo (C-05, PrestitoService).
+     * Blocca solo la riga dell'utente ({@code SELECT id ... FOR UPDATE}) senza caricare l'entità: la lettura non fa partire
+     * altre interrogazioni (come quella dei ruoli) prima del blocco successivo (vedi PrestitoService).
      */
     @Query(value = "SELECT id FROM utente WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<Integer> bloccaRiga(@Param("id") Integer id);
@@ -43,15 +43,15 @@ public interface UtenteRepository extends JpaRepository<Utente, Integer> {
     @Query("select count(u) from Utente u join u.ruoli r where u.id = :id and r.nome = :ruolo")
     long contaConRuolo(@Param("id") Integer id, @Param("ruolo") NomeRuolo ruolo);
 
-    /** Gli utenti attivi con un dato ruolo, bloccati in ordine di id (API-14: ultimo amministratore). */
+    /** Gli utenti attivi con un dato ruolo, bloccati in ordine di id (controllo dell'ultimo amministratore). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from Utente u where u.attivo = true "
             + "and exists (select r.id from u.ruoli r where r.nome = :ruolo) order by u.id")
     List<Utente> findAttiviConRuoloForUpdate(@Param("ruolo") NomeRuolo ruolo);
 
     /**
-     * Ricerca per EP-06 ed EP-14: tra gli account con almeno uno dei ruoli indicati, per codice fiscale esatto, email
-     * esatta o inizio del cognome (i parametri non usati sono null). {@code prefisso} e' gia' preparato con
+     * Ricerca di utenti e personale: tra gli account con almeno uno dei ruoli indicati, per codice fiscale esatto, email
+     * esatta o inizio del cognome (i parametri non usati sono null). {@code prefisso} è già preparato con
      * {@code !} come carattere di escape e {@code %} finale.
      */
     @Query("select u from Utente u where exists (select r.id from u.ruoli r where r.nome in :ruoli) "
@@ -62,15 +62,15 @@ public interface UtenteRepository extends JpaRepository<Utente, Integer> {
             @Param("email") String email, @Param("prefisso") String prefisso, Pageable pageable);
 
     /**
-     * Q-04, in sola lettura sulla tabella {@code prestito} (stesso schema di C-01: tesseramento non dipende da
-     * prestiti). Il tetto (RB-08) lo applica il servizio, non l'SQL.
+     * Prestiti aperti, letti in sola lettura dalla tabella {@code prestito}: tesseramento non dipende
+     * dal modulo prestiti. Il tetto lo applica il servizio, non l'SQL.
      */
     @Query(value = "SELECT COUNT(*) FROM prestito WHERE utente_id = :utenteId AND data_restituzione IS NULL",
             nativeQuery = true)
     long contaPrestitiAperti(@Param("utenteId") Integer utenteId);
 
     /**
-     * Q-05: i prestiti aperti con scadenza anteriore a {@code soglia}. La soglia (oggi meno 15 giorni, RB-10) la
+     * I prestiti aperti con scadenza anteriore a {@code soglia}. La soglia (oggi meno 15 giorni) la
      * calcola il servizio.
      */
     @Query(value = "SELECT COUNT(*) FROM prestito WHERE utente_id = :utenteId AND data_restituzione IS NULL "

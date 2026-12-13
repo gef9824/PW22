@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -52,7 +53,8 @@ class SorgentiPagineTest {
     }
 
     @Test
-    void iTemplateHannoEtichetteUnSoloH1GliAvvisiEnienteDiInlineNeEsterno() throws IOException {
+    @DisplayName("I template hanno le etichette, un solo h1, gli avvisi e niente di inline né di esterno")
+    void templateConEtichetteUnSoloH1ENienteInline() throws IOException {
         List<String> problemi = new ArrayList<>();
         Pattern campo = Pattern.compile("<(input|select|textarea)\\b([^>]*)>", Pattern.DOTALL);
         for (Path p : file(TEMPLATE, ".html")) {

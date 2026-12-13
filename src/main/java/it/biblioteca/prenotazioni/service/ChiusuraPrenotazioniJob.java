@@ -6,12 +6,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Chiusura automatica delle prenotazioni senza check-in (UC-11, SD-5, D-09). Parte al secondo 0 di ogni minuto (ora di
- * {@code Europe/Rome}) e chiama solo {@link PrenotazioneService#chiudiScadute()}, che legge il {@code Clock} iniettato:
- * il job non ha regole proprie ne' un'ora propria. Se il database da' un errore lo registra e il minuto dopo riprova con
- * lo stesso criterio (dipende dall'orologio, non dall'esito del minuto precedente): nessuna prenotazione si perde.
- * Una sola istanza dell'applicazione (2.1, §2.1.8): non serve un blocco tra piu' job. Nei test la pianificazione e'
- * spenta ({@code biblioteca.pianificazione.attiva=false}) e il job si invoca a mano con {@link #esegui()}.
+ * Chiusura automatica delle prenotazioni senza check-in. Il criterio e l'ora stanno in
+ * {@link PrenotazioneService#chiudiScadute()}: se un giro fallisce, quello del minuto dopo riprova con lo stesso
+ * criterio. Pensato per una sola istanza dell'applicazione.
  */
 @Component
 public class ChiusuraPrenotazioniJob {

@@ -12,7 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/** Esemplare fisico di un titolo (RB-05, RB-06). Si ritira dal servizio ma non si cancella (M-07). */
+/** Esemplare fisico di un titolo. Si ritira dal servizio ma non si cancella. */
 @Entity
 @Table(name = "copia")
 public class Copia {
@@ -56,8 +56,8 @@ public class Copia {
     }
 
     /**
-     * Ritira la copia dal servizio. Il servizio ha gia' escluso, o appena chiuso, il prestito aperto (C-09).
-     * Una copia gia' ritirata non si ritira di nuovo: 409 {@code COPIA_RITIRATA}.
+     * Ritira la copia dal servizio. Il servizio ha già escluso, o appena chiuso, il prestito aperto.
+     * Una copia già ritirata non si ritira di nuovo: 409 {@code COPIA_RITIRATA}.
      */
     public void ritira() {
         if (ritirata) {

@@ -17,7 +17,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
-/** Account di iscritto o di personale (A-06: un solo account per persona). {@code passwordHash} non esce mai in un DTO. */
+/** Account di iscritto o di personale (un solo account per persona). {@code passwordHash} non esce mai in un DTO. */
 @Entity
 @Table(name = "utente")
 public class Utente {
@@ -128,7 +128,7 @@ public class Utente {
         return ruoli.stream().anyMatch(r -> r.getNome() == nome);
     }
 
-    /** Personale: almeno uno tra OPERATORE, BIBLIOTECARIO e AMMINISTRATORE (EP-14, EP-15). */
+    /** Personale: almeno uno tra OPERATORE, BIBLIOTECARIO e AMMINISTRATORE. */
     public boolean personale() {
         return ruoli.stream().anyMatch(r -> r.getNome().diServizio());
     }

@@ -26,8 +26,8 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * Emissione e lettura del token e del suo cookie (A-01, A-02). Claim: soggetto (id dell'utente), ruoli, emissione e
- * scadenza, e {@code cambio_password} solo quando la password e' provvisoria (A-04). Il token vive in un cookie
+ * Emissione e lettura del token e del suo cookie. Claim: soggetto (id dell'utente), ruoli, emissione e
+ * scadenza, e {@code cambio_password} solo quando la password è provvisoria. Il token vive in un cookie
  * {@code HttpOnly}, {@code SameSite=Lax} e {@code Secure} con HTTPS.
  */
 @Component
@@ -66,7 +66,7 @@ public class ServizioToken {
         return encoder.encode(JwtEncoderParameters.from(intestazione, claims.build())).getTokenValue();
     }
 
-    /** Il token valido della richiesta (firma e scadenza controllate); vuoto se manca o non e' valido. */
+    /** Il token valido della richiesta (firma e scadenza controllate); vuoto se manca o non è valido. */
     @SuppressWarnings("unchecked")
     public Optional<Jwt> leggi(HttpServletRequest richiesta) {
         Object memorizzato = richiesta.getAttribute(ATTRIBUTO_RICHIESTA);

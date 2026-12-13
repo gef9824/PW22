@@ -12,7 +12,7 @@ import jakarta.validation.ReportAsSingleViolation;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
-/** Codice fiscale: 16 caratteri alfanumerici maiuscoli (2.4.2). Si controlla il formato, non la cifra di controllo. */
+/** Codice fiscale: 16 caratteri alfanumerici maiuscoli. Si controlla il formato, non la cifra di controllo. */
 @Documented
 @Constraint(validatedBy = {})
 @Target({ ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT })

@@ -22,7 +22,7 @@ import it.biblioteca.test.DatabaseDiTest;
 import it.biblioteca.test.ScriptSql;
 
 /**
- * V-17: ne' le password provvisorie (EP-08, EP-16) ne' quelle scelte dall'utente compaiono nei log, nemmeno con i
+ * V-17: né le password provvisorie (EP-08, EP-16) né quelle scelte dall'utente compaiono nei log, nemmeno con i
  * livelli DEBUG e TRACE di applicazione, Spring (web, security) e Hibernate (istruzioni SQL e valori associati).
  */
 @DatabaseDiTest

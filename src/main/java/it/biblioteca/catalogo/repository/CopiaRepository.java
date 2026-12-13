@@ -13,7 +13,7 @@ import it.biblioteca.catalogo.entity.Copia;
 import jakarta.persistence.LockModeType;
 
 /**
- * Le query native leggono la tabella {@code prestito} in sola lettura (2.3, C-01): {@code catalogo} non importa classi
+ * Le query native leggono la tabella {@code prestito} in sola lettura: {@code catalogo} non importa classi
  * di {@code prestiti} e non scrive mai su {@code prestito}.
  */
 public interface CopiaRepository extends JpaRepository<Copia, Integer> {
@@ -30,7 +30,7 @@ public interface CopiaRepository extends JpaRepository<Copia, Integer> {
 
     /**
      * Blocco della riga della copia ({@code SELECT ... FOR UPDATE}), dal codice di inventario. Senza join con il titolo:
-     * non si bloccano altre tabelle. Serve a serializzare prestito, restituzione e ritiro della stessa copia (C-05).
+     * non si bloccano altre tabelle. Serve a serializzare prestito, restituzione e ritiro della stessa copia.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Copia c where c.codiceInventario = :codice")
@@ -40,13 +40,13 @@ public interface CopiaRepository extends JpaRepository<Copia, Integer> {
     @Query("select c from Copia c where c.id = :id")
     Optional<Copia> findByIdForUpdate(@Param("id") Integer id);
 
-    /** Q-03: copie disponibili di un titolo (non ritirate e senza prestito aperto), RB-06. */
+    /** Copie disponibili di un titolo (non ritirate e senza prestito aperto). */
     @Query(value = "SELECT COUNT(*) FROM copia c WHERE c.titolo_id = :titoloId AND NOT c.ritirata "
             + "AND NOT EXISTS (SELECT 1 FROM prestito p WHERE p.copia_id = c.id AND p.data_restituzione IS NULL)",
             nativeQuery = true)
     long contaDisponibili(@Param("titoloId") Integer titoloId);
 
-    /** Esiste un prestito aperto sulla copia (RB-06, C-09). */
+    /** Esiste un prestito aperto sulla copia. */
     @Query(value = "SELECT COUNT(*) FROM prestito p WHERE p.copia_id = :copiaId AND p.data_restituzione IS NULL",
             nativeQuery = true)
     long contaPrestitiAperti(@Param("copiaId") Integer copiaId);
@@ -56,7 +56,7 @@ public interface CopiaRepository extends JpaRepository<Copia, Integer> {
             + "AND p.data_restituzione IS NULL", nativeQuery = true)
     List<Integer> copieConPrestitoAperto(@Param("copiaIds") Collection<Integer> copiaIds);
 
-    /** Q-03 per un gruppo di titoli: copie in servizio e copie disponibili, in una sola interrogazione. */
+    /** Per un gruppo di titoli: copie in servizio e copie disponibili, in una sola interrogazione. */
     @Query(value = "SELECT c.titolo_id AS titoloId, "
             + "COUNT(CASE WHEN NOT c.ritirata THEN 1 END) AS inServizio, "
             + "COUNT(CASE WHEN NOT c.ritirata AND NOT EXISTS (SELECT 1 FROM prestito p WHERE p.copia_id = c.id "

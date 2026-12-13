@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Voci del menu per ruolo (2.5, G-03). Un account con piu' ruoli vede l'unione delle voci (D-08); l'amministratore
+ * Voci del menu per ruolo. Un account con più ruoli vede l'unione delle voci; l'amministratore
  * non ha le voci dell'operatore (la gerarchia non lo include). I ruoli ricevuti sono i nomi (UTENTE, OPERATORE,
- * BIBLIOTECARIO, AMMINISTRATORE) gia' espansi con la gerarchia: il bibliotecario ha anche OPERATORE. Il menu non offre
- * mai voci non consentite; la regola vera resta nel server (un percorso senza il ruolo giusto risponde 403, G-04).
+ * BIBLIOTECARIO, AMMINISTRATORE) già espansi con la gerarchia: il bibliotecario ha anche OPERATORE. Il menu non offre
+ * mai voci non consentite; la regola vera resta nel server (un percorso senza il ruolo giusto risponde 403).
  *
  * <p>Lavora sui nomi dei ruoli e non sulle classi di {@code tesseramento}: il modulo {@code comune} non dipende da
- * nessun altro (2.3).
+ * nessun altro.
  */
 public final class MenuNavigazione {
 
@@ -52,7 +52,7 @@ public final class MenuNavigazione {
         return voci;
     }
 
-    /** Pagina iniziale dopo l'accesso (G-04): catalogo per visitatori e utenti, banco prestiti per il personale di sportello, dashboard per l'amministratore. */
+    /** Pagina iniziale dopo l'accesso: catalogo per visitatori e utenti, banco prestiti per il personale di sportello, dashboard per l'amministratore. */
     public static String paginaIniziale(Set<String> ruoli) {
         if (ruoli.contains(OPERATORE)) {
             return "/prestiti/registra";

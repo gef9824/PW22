@@ -2,7 +2,7 @@ package it.biblioteca.comune.exception;
 
 import org.springframework.http.HttpStatus;
 
-/** L'identificativo o il codice richiesto non esiste: risponde 404 (C-10). */
+/** L'identificativo o il codice richiesto non esiste: risponde 404. */
 public class RisorsaNonTrovataException extends RuntimeException {
 
     private final CodiceErrore codice;

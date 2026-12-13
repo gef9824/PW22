@@ -23,8 +23,8 @@ import it.biblioteca.prenotazioni.repository.RisorsaRepository;
 import it.biblioteca.prenotazioni.repository.SpazioRepository;
 
 /**
- * Disponibilita' degli spazi (UC-07): la «Smart Query» (Q-08) delle risorse libere. Una prenotazione confermata non
- * ancora chiusa dal job occupa la risorsa solo fino a hh:15:59 (RB-19): la disponibilita' e' quella reale anche prima
+ * Disponibilità degli spazi: le risorse libere per fascia. Una prenotazione confermata non
+ * ancora chiusa dal job occupa la risorsa solo fino a hh:15:59: la disponibilità è quella reale anche prima
  * che il job giri. Legge l'orologio una volta per richiesta; la soglia dei 16 minuti la calcola {@link Fascia}.
  */
 @Service
@@ -43,7 +43,7 @@ public class DisponibilitaService {
         this.clock = clock;
     }
 
-    /** EP-38: le 10 fasce del giorno con le risorse libere; di domenica {@code aperto} e' falso e l'elenco vuoto. */
+    /** Le 10 fasce del giorno con le risorse libere; di domenica {@code aperto} è falso e l'elenco vuoto. */
     @Transactional(readOnly = true)
     public DisponibilitaGiornoDto fasce(Integer spazioId, LocalDate data) {
         LocalDateTime ora = LocalDateTime.now(clock);
@@ -67,7 +67,7 @@ public class DisponibilitaService {
         return new DisponibilitaGiornoDto(data, true, fasce);
     }
 
-    /** EP-39: risorse attive libere nella fascia, per codice. 404 spazio, poi 409 {@code FASCIA_NON_VALIDA}. */
+    /** Risorse attive libere nella fascia, per codice. 404 spazio, poi 409 {@code FASCIA_NON_VALIDA}. */
     @Transactional(readOnly = true)
     public List<RisorsaLiberaDto> risorseLibere(Integer spazioId, LocalDateTime inizioFascia) {
         LocalDateTime ora = LocalDateTime.now(clock);

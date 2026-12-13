@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 import it.biblioteca.tesseramento.entity.Utente;
 
-/** Il proprio profilo (EP-12, EP-13). */
+/** Il proprio profilo. */
 public record ProfiloDto(Integer id, String nome, String cognome, LocalDate dataNascita, String codiceFiscale,
         String email, TesseraDto tessera) {
 

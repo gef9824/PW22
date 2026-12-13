@@ -22,7 +22,7 @@ import it.biblioteca.test.DatabaseDiTest;
 /**
  * Intestazioni di sicurezza (A-03, API-13): nessuna risposta si conserva ({@code Cache-Control: no-store}), in particolare
  * quelle che portano una password provvisoria (EP-08, EP-16), e ogni risposta ha una Content-Security-Policy che consente solo
- * risorse dello stesso sito, senza {@code unsafe-inline} ne' {@code unsafe-eval}.
+ * risorse dello stesso sito, senza {@code unsafe-inline} né {@code unsafe-eval}.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc

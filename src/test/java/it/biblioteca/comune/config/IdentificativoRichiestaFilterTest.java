@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Il filtro di X-Request-Id: accetta solo un UUID, altrimenti ne crea uno; MDC vale durante la richiesta e poi e' vuoto. */
+/** Il filtro di X-Request-Id: accetta solo un UUID, altrimenti ne crea uno; MDC vale durante la richiesta e poi è vuoto. */
 class IdentificativoRichiestaFilterTest {
 
     private static final String FORMA_UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";

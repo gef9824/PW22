@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.Instant;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -136,7 +137,8 @@ class GestoreErroriTest {
     }
 
     @Test
-    void unErroreNonPrevistoSulleApiDaUn500GenericoELoStackTraceVaNelLog(CapturedOutput log) throws Exception {
+    @DisplayName("Un errore non previsto sulle API dà un 500 generico e lo stack trace va nel log")
+    void erroreNonPrevistoSulleApiDa500EStackTraceNelLog(CapturedOutput log) throws Exception {
         mvc.perform(get("/api/prova/errore"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.codice").value("ERRORE_INTERNO"))
@@ -149,7 +151,8 @@ class GestoreErroriTest {
     }
 
     @Test
-    void fuoriDaApiUnErroreNonPrevistoProseguePerLaPaginaDiErroreDelContenitore() {
+    @DisplayName("Fuori da /api un errore non previsto prosegue verso la pagina di errore del contenitore")
+    void fuoriDaApiErroreNonPrevistoVaAllaPaginaDiErrore() {
         assertThatThrownBy(() -> mvc.perform(get("/prova/errore"))).hasRootCauseInstanceOf(IllegalStateException.class);
     }
 
@@ -161,7 +164,8 @@ class GestoreErroriTest {
     }
 
     @Test
-    void gliErroriDel4xxSiRegistranoConMetodoPercorsoCodiceENomiDeiCampiMaiIValori(CapturedOutput log) throws Exception {
+    @DisplayName("Gli errori 4xx si registrano con metodo, percorso, codice e nomi dei campi, mai con i valori")
+    void errori4xxNelLogSenzaValoriDeiCampi(CapturedOutput log) throws Exception {
         mvc.perform(get("/prova/404").param("q", "valore-riservato"));
         assertThat(log.getOut()).contains("GET /prova/404 -> 404 UTENTE_NON_TROVATO").doesNotContain("valore-riservato");
 

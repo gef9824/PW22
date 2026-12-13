@@ -19,9 +19,9 @@ import it.biblioteca.comune.controller.MenuNavigazione.Voce;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * Dati che il guscio Thymeleaf (un solo frammento per menu e piede, V-20) trova in ogni pagina: le voci del menu
+ * Dati che il guscio Thymeleaf trova in ogni pagina: le voci del menu
  * in base ai ruoli della sessione e le etichette dei ruoli. Non serve una libreria di integrazione con Spring Security.
- * Lavora con i nomi dei ruoli: {@code comune} non dipende dalle classi degli altri moduli (2.3).
+ * Lavora con i nomi dei ruoli: {@code comune} non dipende dalle classi degli altri moduli.
  */
 @ControllerAdvice
 public class ModelloGuscio {
@@ -72,7 +72,7 @@ public class ModelloGuscio {
         return ruoliDi(SecurityContextHolder.getContext().getAuthentication(), roleHierarchy);
     }
 
-    /** Nomi dei ruoli (senza prefisso) dell'utente autenticato, con la gerarchia espansa; null se non c'e' accesso. */
+    /** Nomi dei ruoli (senza prefisso) dell'utente autenticato, con la gerarchia espansa; null se non c'è accesso. */
     static Set<String> ruoliDi(Authentication autenticazione, RoleHierarchy gerarchia) {
         if (autenticazione == null || !autenticazione.isAuthenticated()
                 || autenticazione instanceof AnonymousAuthenticationToken) {

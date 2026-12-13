@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Set;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import it.biblioteca.catalogo.service.TerminiDiRicerca;
@@ -27,7 +28,8 @@ class TerminiDiRicercaTest {
     }
 
     @Test
-    void iTerminiDiMenoDiTreCaratteriEQuelliDellaListaSonoScartatiEReportati() {
+    @DisplayName("I termini di meno di tre caratteri e quelli della lista sono scartati e riportati")
+    void terminiCortiEInListaScartatiERiportati() {
         TerminiDiRicerca t = analizza("La storia di Roma");
         assertThat(t.utili()).containsExactly("storia", "roma");
         assertThat(t.ignorati()).containsExactly("la", "di");

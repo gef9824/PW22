@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +28,7 @@ import it.biblioteca.test.DatabaseDiTest;
 
 /**
  * EP-51…EP-57 su uno scenario piccolo costruito dal test, con i valori attesi calcolati a mano. Orologio fissato a
- * giovedi' 15 ottobre 2026, 10:30. Utenti: A, B, C, D. I dati dimostrativi non si caricano: i numeri devono essere
+ * giovedì 15 ottobre 2026, 10:30. Utenti: A, B, C, D. I dati dimostrativi non si caricano: i numeri devono essere
  * quelli dello scenario e non altri.
  */
 @DatabaseDiTest
@@ -112,7 +113,7 @@ class ReportisticaHttpTest {
         accedi();
     }
 
-    /** Il token si emette all'istante del Clock: dopo ogni spostamento indietro dell'orologio si rifa' l'accesso. */
+    /** Il token si emette all'istante del Clock: dopo ogni spostamento indietro dell'orologio si rifà l'accesso. */
     private void accedi() {
         admin = AccessiDiProva.comeId(mvc, jdbc, servizioToken, adminId);
     }
@@ -187,7 +188,7 @@ class ReportisticaHttpTest {
         assertThat(campo(r, "$.prestitiAperti")).isEqualTo("3");
         assertThat(campo(r, "$.inRitardo")).isEqualTo("1");
         assertThat(campo(r, "$.percentuale")).isEqualTo("33.3");
-        // il giorno della scadenza non e' ancora ritardo (scadenza 2 ottobre 2026: il 2 ottobre no, il 3 si')
+        // il giorno della scadenza non è ancora ritardo (scadenza 2 ottobre 2026: il 2 ottobre no, il 3 sì)
         clock.fissa(LocalDateTime.of(2026, 10, 2, 9, 0));
         accedi();
         assertThat(campo(admin.get("/api/v1/report/prestiti-in-ritardo"), "$.inRitardo")).isEqualTo("0");
@@ -209,7 +210,7 @@ class ReportisticaHttpTest {
 
     @Test
     void l_occupazioneContaSoloLeFasceConcluseElaSalaSenzaRisorseENonDisponibile() throws Exception {
-        // 12-14 ottobre: 3 giorni × 10 fasce, tutte concluse. Lettura: 2 posti attivi (il terzo e' chiuso) → 60 fasce
+        // 12-14 ottobre: 3 giorni × 10 fasce, tutte concluse. Lettura: 2 posti attivi (il terzo è chiuso) → 60 fasce
         MvcResult r = admin.get("/api/v1/report/occupazione?da=2026-10-12&a=2026-10-14");
         assertThat(stato(r)).as(corpo(r)).isEqualTo(200);
         assertThat(lista(r, "$.tipi[*].tipo")).containsExactly("SALA_LETTURA", "SALA_STUDIO", "SALA_GRUPPI");
@@ -222,13 +223,13 @@ class ReportisticaHttpTest {
 
     @Test
     void ilGiornoCorrenteContaSoloLeFasceFiniteAllOraDelClock() throws Exception {
-        // fino a oggi (alle 10:30): una fascia conclusa di oggi, 9:00-10:00; quella delle 10:00 non e' conclusa
+        // fino a oggi (alle 10:30): una fascia conclusa di oggi, 9:00-10:00; quella delle 10:00 non è conclusa
         MvcResult r = admin.get("/api/v1/report/occupazione?da=2026-10-12&a=2026-10-15");
         assertThat(lista(r, "$.tipi[*].fasceDisponibili")).containsExactly(62, 31, 0);
         assertThat(lista(r, "$.tipi[*].fasceUtilizzate")).as("conta quella delle 9:00, non quella delle 10:00").containsExactly(4, 1, 0);
         assertThat(campo(r, "$.tipi[0].occupazione")).isEqualTo("6.5");
         assertThat(campo(r, "$.tipi[1].occupazione")).isEqualTo("3.2");
-        // piu' tardi anche la fascia delle 10:00 e' conclusa
+        // più tardi anche la fascia delle 10:00 è conclusa
         clock.fissa(LocalDateTime.of(2026, 10, 15, 11, 0));
         accedi();
         MvcResult dopo = admin.get("/api/v1/report/occupazione?da=2026-10-12&a=2026-10-15");
@@ -237,11 +238,12 @@ class ReportisticaHttpTest {
     }
 
     @Test
-    void unaRisorsaChiusaNonContaNelDenominatoreEUnPeriodoSenzaFasceDaNonDisponibile() throws Exception {
+    @DisplayName("Una risorsa chiusa non conta nel denominatore e un periodo senza fasce non dà una percentuale")
+    void risorsaChiusaNonContaEPeriodoSenzaFasceVuoto() throws Exception {
         jdbc.update("UPDATE risorsa SET attiva = FALSE WHERE codice = 'L2'");
         assertThat(lista(admin.get("/api/v1/report/occupazione?da=2026-10-12&a=2026-10-14"), "$.tipi[*].fasceDisponibili"))
                 .containsExactly(30, 30, 0);
-        // la domenica e' chiusa: nessuna fascia, quindi nessuna percentuale
+        // la domenica è chiusa: nessuna fascia, quindi nessuna percentuale
         MvcResult domenica = admin.get("/api/v1/report/occupazione?da=2026-10-11&a=2026-10-11");
         assertThat(lista(domenica, "$.tipi[*].fasceDisponibili")).containsExactly(0, 0, 0);
         assertThat(lista(domenica, "$.tipi[*].occupazione")).containsExactly(null, null, null);
@@ -254,7 +256,7 @@ class ReportisticaHttpTest {
         assertThat(campo(r, "$.mancate")).isEqualTo("2");
         assertThat(campo(r, "$.utilizzate")).isEqualTo("4");
         assertThat(campo(r, "$.tasso")).isEqualTo("33.3");
-        // la prenotazione confermata e quella annullata non contano; quella di oggi alle 10:00, gia' utilizzata, si'
+        // la prenotazione confermata e quella annullata non contano; quella di oggi alle 10:00, già utilizzata, sì
         MvcResult fino = admin.get("/api/v1/report/mancata-presentazione?da=2026-10-12&a=2026-10-16");
         assertThat(campo(fino, "$.utilizzate")).isEqualTo("6");
         assertThat(campo(fino, "$.tasso")).isEqualTo("25.0");
@@ -295,7 +297,7 @@ class ReportisticaHttpTest {
 
     @Test
     void leNuoveIscrizioniContanoLaPrimaAttivazioneENonIRinnovi() throws Exception {
-        // un rinnovo anticipato di A: la data di inizio validita' cambia, la prima attivazione no
+        // un rinnovo anticipato di A: la data di inizio validità cambia, la prima attivazione no
         jdbc.update("UPDATE tessera SET data_inizio_validita = '2026-10-10' WHERE utente_id = ?", a);
         MvcResult r = admin.get("/api/v1/report/nuove-iscrizioni");
         assertThat(stato(r)).isEqualTo(200);

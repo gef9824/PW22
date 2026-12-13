@@ -23,10 +23,10 @@ import java.util.regex.Pattern;
 /**
  * Misure formali sull'applicazione in esecuzione (INF/01): (c) costo di BCrypt e dell'accesso, (d) tempo di
  * andata e ritorno, dimensione delle risposte, effetto del pool di connessioni, (e) concorrenza fra processi separati.
- * Solo JDK, nessuna dipendenza (per BCrypt direttamente si carica, con un caricatore di classi, il jar gia' presente nella
+ * Solo JDK, nessuna dipendenza (per BCrypt direttamente si carica, con un caricatore di classi, il jar già presente nella
  * cache di Maven del progetto: {@code spring-security-crypto}).
  *
- * <p>L'applicazione deve girare su uno schema {@code _test} con i dati sintetici (README §6), per esempio:
+ * <p>L'applicazione deve girare su uno schema {@code _test} con i dati sintetici (vedi docs/03-test/come-lanciare-le-prove.md), per esempio:
  * {@code ./mvnw spring-boot:run "-Dspring-boot.run.arguments=--spring.datasource.url=$env:BIBLIOTECA_TEST_DB_URL --server.port=8081"}.
  * Non usare mai l'applicazione che gira sui dati veri: la misura (e) crea prestiti e prenotazioni. Serve la variabile d'ambiente
  * BIBLIOTECA_PASSWORD_DEMO (password degli account sintetici, scritta nell'intestazione di dati-sintetici.sql).
@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
  */
 public class MisureApplicazione {
 
-    /** La password degli account sintetici non sta in nessun file: si legge dall'ambiente (il valore e' nell'intestazione di dati-sintetici.sql). */
+    /** La password degli account sintetici non sta in nessun file: si legge dall'ambiente (il valore è nell'intestazione di dati-sintetici.sql). */
     static final String PASSWORD = System.getenv("BIBLIOTECA_PASSWORD_DEMO");
     static final String OPERATORE = "operatore@sintetici.example";
     static String base = "http://localhost:8081";
@@ -156,7 +156,7 @@ public class MisureApplicazione {
         int risc = 5;
         int rip = 40;
 
-        // BCrypt direttamente: il jar e' quello gia' usato dal progetto (cache di Maven)
+        // BCrypt direttamente: il jar è quello già usato dal progetto (cache di Maven)
         Path jar = trovaJarCrypto();
         System.out.println("BCrypt dal jar " + jar.getFileName() + " (fattore usato dal codice: 10, ConfigurazioneCifratura)");
         try (java.net.URLClassLoader cl = new java.net.URLClassLoader(new java.net.URL[] { jar.toUri().toURL() })) {
@@ -256,7 +256,7 @@ public class MisureApplicazione {
         }
     }
 
-    /** Carico per {@code secondi} con {@code client} thread; per «accesso» ogni richiesta e' un accesso, altrimenti un GET. */
+    /** Carico per {@code secondi} con {@code client} thread; per «accesso» ogni richiesta è un accesso, altrimenti un GET. */
     static void caricoDi(String tipo, int client, int secondi, StringBuilder csv) throws Exception {
         ConcurrentLinkedQueue<Long> tempi = new ConcurrentLinkedQueue<>();
         AtomicBoolean fine = new AtomicBoolean(false);
@@ -342,7 +342,7 @@ public class MisureApplicazione {
         Files.writeString(uscita.resolve("carico-ricerca.csv"), carico.toString(), StandardCharsets.UTF_8);
     }
 
-    // ------------------------------------------------------------------ (e) concorrenza con piu' processi
+    // ------------------------------------------------------------------ (e) concorrenza con più processi
 
     static final Pattern ID_RISORSA = Pattern.compile("\\{\"id\":(\\d+),\"codice\":\"(L\\d+)\"");
 
@@ -409,7 +409,7 @@ public class MisureApplicazione {
                             clienti.add(new String[] { OPERATORE, "{\"utenteId\":" + idUtente + ",\"codiceInventario\":\"" + copia + "\"}" });
                         }
                     } else {
-                        // un posto libero nella fascia (i dati sintetici hanno gia' prenotazioni nei giorni vicini): lo dice l'API di disponibilita'
+                        // un posto libero nella fascia (i dati sintetici hanno già prenotazioni nei giorni vicini): lo dice l'API di disponibilità
                         int risorsaId = -1;
                         LocalDate d = null;
                         int ora = 0;

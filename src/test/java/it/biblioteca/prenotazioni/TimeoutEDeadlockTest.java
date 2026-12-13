@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,8 +39,8 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * Timeout di attesa di un blocco (MySQL 1205) e deadlock (1213): entrambi arrivano come {@code PessimisticLockingFailureException} e
- * diventano 409 {@code CONFLITTO_DI_CONCORRENZA} senza dettagli (nessun nuovo tentativo automatico). L'attesa dei blocchi e' di 5 secondi
- * per ogni connessione del pool ({@code connection-init-sql} di Hikari, predefinito MySQL 50 s). La transazione e' annullata per intero:
+ * diventano 409 {@code CONFLITTO_DI_CONCORRENZA} senza dettagli (nessun nuovo tentativo automatico). L'attesa dei blocchi è di 5 secondi
+ * per ogni connessione del pool ({@code connection-init-sql} di Hikari, predefinito MySQL 50 s). La transazione è annullata per intero:
  * la stessa richiesta riprovata dopo il rilascio riesce.
  */
 @DatabaseDiTest
@@ -77,7 +78,8 @@ class TimeoutEDeadlockTest {
     }
 
     @Test
-    void unaRisorsaBloccataDaUnAltroDa409ConflittoDopoCinqueSecondiELaRichiestaRiprovataRiesce() throws Exception {
+    @DisplayName("Una risorsa bloccata da un altro dà 409 dopo cinque secondi e la richiesta riprovata riesce")
+    void risorsaBloccataDa409DopoCinqueSecondi() throws Exception {
         int l20 = risorsa("L20");
         ClienteHttp ferrari = AccessiDiProva.come(mvc, jdbc, servizioToken, "Ferrari");
         try (Connection occupante = dataSource.getConnection()) {
@@ -99,7 +101,7 @@ class TimeoutEDeadlockTest {
                     .doesNotContain("risorsa").doesNotContain("SELECT");
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM prenotazione", Integer.class)).as("transazione annullata").isZero();
         }
-        // dopo il rilascio la stessa richiesta riesce: il timeout non lascia nulla a meta'
+        // dopo il rilascio la stessa richiesta riesce: il timeout non lascia nulla a metà
         MvcResult riuscita = ferrari.post("/api/v1/prenotazioni",
                 "{\"risorsaId\":" + l20 + ",\"inizioFascia\":\"" + giorno.atTime(10, 0) + ":00\"}");
         assertThat(stato(riuscita)).as(corpo(riuscita)).isEqualTo(201);
@@ -109,7 +111,7 @@ class TimeoutEDeadlockTest {
 
     @Test
     void ogniConnessioneDelPoolHaAttesaDiCinqueSecondi() throws Exception {
-        // si prendono piu' connessioni insieme, cosi' si controllano davvero quelle del pool e non una sola
+        // si prendono più connessioni insieme, così si controllano davvero quelle del pool e non una sola
         java.util.List<Connection> aperte = new java.util.ArrayList<>();
         try {
             for (int i = 0; i < 5; i++) {

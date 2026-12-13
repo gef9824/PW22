@@ -1,12 +1,12 @@
 /*
- * S-07 I miei prestiti (UC-05; EP-36). Il ritardo e' scritto in parole, non solo col colore. L'avviso sul blocco usa la
- * stessa soglia di RB-10 (piu' di 15 giorni di ritardo) solo per il testo: il blocco vero lo applica il server al prestito.
+ * I miei prestiti. Il ritardo è scritto in parole, non solo col colore. L'avviso sul blocco usa la
+ * stessa soglia del server (più di 15 giorni di ritardo) solo per il testo: il blocco vero lo applica il server al prestito.
  */
 (function () {
   'use strict';
   var B = window.Biblioteca;
   var DIMENSIONE = 20;
-  var GIORNI_PRIMA_DEL_BLOCCO = 15; // RB-10: dal 16° giorno di ritardo non si prendono nuovi libri
+  var GIORNI_PRIMA_DEL_BLOCCO = 15; // Dal 16° giorno di ritardo non si prendono nuovi libri
   var maxRitardo = 0;
 
   function giorni(n) {

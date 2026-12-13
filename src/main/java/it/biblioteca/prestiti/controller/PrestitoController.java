@@ -28,7 +28,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-/** EP-32…EP-36. Chi puo' chiamare cosa lo decide {@code RegoleDiAccesso}. */
+/** Chi può chiamare cosa lo decide {@code RegoleDiAccesso}. */
 @RestController
 @RequestMapping("/api/v1")
 public class PrestitoController {
@@ -39,7 +39,7 @@ public class PrestitoController {
         this.servizio = servizio;
     }
 
-    /** EP-32: 201 con Location sul prestito aperto della copia (EP-33). */
+    /** 201 con Location sul prestito aperto della copia. */
     @PostMapping("/prestiti")
     public ResponseEntity<PrestitoDto> registra(@Valid @RequestBody PrestitoRichiesta richiesta) {
         PrestitoDto prestito = servizio.registra(richiesta);
@@ -47,19 +47,16 @@ public class PrestitoController {
                 + prestito.copia().codiceInventario())).body(prestito);
     }
 
-    /** EP-33. */
     @GetMapping("/prestiti/aperti")
     public PrestitoDto prestitoAperto(@RequestParam @NotBlank @Size(max = 20) String codiceInventario) {
         return servizio.prestitoAperto(codiceInventario);
     }
 
-    /** EP-34. */
     @PostMapping("/prestiti/restituzioni")
     public PrestitoDto restituisci(@Valid @RequestBody RestituzioneRichiesta richiesta) {
         return servizio.restituisci(richiesta);
     }
 
-    /** EP-35. */
     @GetMapping("/prestiti")
     public Pagina<PrestitoDto> elenca(
             @RequestParam(defaultValue = "APERTI") StatoPrestiti stato,
@@ -69,7 +66,7 @@ public class PrestitoController {
         return servizio.elenca(stato, utenteId, pagina, dimensione);
     }
 
-    /** EP-36: l'utente e' quello del token (API-03). */
+    /** L'utente è quello del token. */
     @GetMapping("/me/prestiti")
     public Pagina<PrestitoPersonaleDto> iMiei(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "IN_CORSO") StatoPrestitiPersonali stato,

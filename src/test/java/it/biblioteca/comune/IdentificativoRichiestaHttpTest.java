@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.util.UUID;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -75,7 +76,8 @@ class IdentificativoRichiestaHttpTest {
     }
 
     @Test
-    void unErrore400VieneRegistratoConLIdentificativoMandatoDalBrowser(CapturedOutput log) throws Exception {
+    @DisplayName("Un errore 400 viene registrato con l'identificativo mandato dal browser")
+    void errore400NelLogConIdentificativoDelBrowser(CapturedOutput log) throws Exception {
         String id = UUID.randomUUID().toString();
         MvcResult r = mvc.perform(get("/api/v1/titoli").param("pagina", "abc").header("X-Request-Id", id)).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);

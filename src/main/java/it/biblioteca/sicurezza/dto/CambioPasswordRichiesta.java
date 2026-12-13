@@ -4,7 +4,7 @@ import it.biblioteca.comune.validation.PasswordValida;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** EP-03: la nuova password ha da 8 a 72 byte (RNF-09). */
+/** La nuova password ha da 8 a 72 byte. */
 public record CambioPasswordRichiesta(
         @NotBlank @Size(max = 200) String passwordAttuale,
         @PasswordValida String passwordNuova) {

@@ -6,7 +6,7 @@ import java.util.Iterator;
 /**
  * Corpi JSON per i test, scritti a mano per poter produrre anche quelli non validi. {@code oggetto("nome", "Mario", "anno",
  * 1990)} diventa {@code {"nome":"Mario","anno":1990}}: testi tra virgolette (con gli apici protetti), numeri e booleani
- * cosi' come sono, {@code null} come {@code null}, collezioni come array. Una coppia con valore {@link #ASSENTE} si salta,
+ * così come sono, {@code null} come {@code null}, collezioni come array. Una coppia con valore {@link #ASSENTE} si salta,
  * per provare un campo mancante.
  */
 public final class Json {

@@ -8,10 +8,10 @@ import it.biblioteca.prenotazioni.entity.TipoSpazio;
 import it.biblioteca.tesseramento.dto.UtenteSinteticoDto;
 
 /**
- * Prenotazione (EP-40…EP-44). {@code annullabile} e {@code limiteAnnullamento} sono calcolati con l'istante letto dal
- * servizio: {@code limiteAnnullamento} e' {@code inizioFascia - 119 minuti}, il primo istante in cui l'annullamento non e'
- * piu' accettato (per le 10:00 e' 08:01:00; l'ultimo accettato e' 08:00:59, RB-17). {@code utente} c'e' solo in EP-43
- * (altrove e' null).
+ * Prenotazione. {@code annullabile} e {@code limiteAnnullamento} sono calcolati con l'istante letto dal
+ * servizio: {@code limiteAnnullamento} è {@code inizioFascia - 119 minuti}, il primo istante in cui l'annullamento non è
+ * più accettato (per le 10:00 è 08:01:00). {@code utente} c'è solo nell'elenco
+ * per il check-in (altrove è null).
  */
 public record PrenotazioneDto(Integer id, RisorsaPrenotataDto risorsa, LocalDateTime inizioFascia,
         StatoPrenotazione stato, LocalDateTime creataIl, LocalDateTime annullataIl, LocalDateTime checkInIl,

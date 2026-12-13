@@ -81,7 +81,7 @@ class TesseraTest {
     @Test
     void rinnovoNelGiornoDellaScadenzaEQuindiDaOggiOScadenza() {
         Tessera t = attivaIl(LocalDate.of(2026, 3, 10));
-        t.rinnova(LocalDate.of(2027, 3, 10)); // ultimo giorno incluso: la tessera e' ancora valida
+        t.rinnova(LocalDate.of(2027, 3, 10)); // ultimo giorno incluso: la tessera è ancora valida
         assertThat(t.getDataInizioValidita()).isEqualTo(LocalDate.of(2027, 3, 10));
         assertThat(t.scadenza()).isEqualTo(LocalDate.of(2028, 3, 10));
     }

@@ -1,6 +1,6 @@
 /*
- * S-08 Il mio profilo (UC-17; EP-12, EP-13). Dati anagrafici in sola lettura; si modifica solo l'email (API-12).
- * Lo stato della tessera e' sempre scritto in parole: il colore del bordo e dell'etichetta lo accompagna soltanto.
+ * Il mio profilo. Dati anagrafici in sola lettura; si modifica solo l'email.
+ * Lo stato della tessera è sempre scritto in parole: il colore del bordo e dell'etichetta lo accompagna soltanto.
  */
 (function () {
   'use strict';

@@ -28,7 +28,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-/** EP-40…EP-44. Chi puo' chiamare cosa lo decide {@code RegoleDiAccesso}. */
+/** Chi può chiamare cosa lo decide {@code RegoleDiAccesso}. */
 @RestController
 @RequestMapping("/api/v1")
 public class PrenotazioneController {
@@ -39,7 +39,7 @@ public class PrenotazioneController {
         this.servizio = servizio;
     }
 
-    /** EP-40: l'utente e' quello del token (API-03). 201 con Location sull'elenco delle proprie prenotazioni. */
+    /** L'utente è quello del token. 201 con Location sull'elenco delle proprie prenotazioni. */
     @PostMapping("/prenotazioni")
     public ResponseEntity<PrenotazioneDto> prenota(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody PrenotazioneRichiesta richiesta) {
@@ -48,7 +48,6 @@ public class PrenotazioneController {
                 + prenotazione.inizioFascia().toLocalDate())).body(prenotazione);
     }
 
-    /** EP-41. */
     @GetMapping("/me/prenotazioni")
     public Pagina<PrenotazioneDto> lePrenotazioni(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate da,
@@ -59,13 +58,11 @@ public class PrenotazioneController {
         return servizio.lePrenotazioniDi(UtenteCorrente.id(jwt), da, a, stato, pagina, dimensione);
     }
 
-    /** EP-42. */
     @PostMapping("/prenotazioni/{id}/annullamento")
     public PrenotazioneDto annulla(@AuthenticationPrincipal Jwt jwt, @PathVariable Integer id) {
         return servizio.annulla(UtenteCorrente.id(jwt), id);
     }
 
-    /** EP-43. */
     @GetMapping("/prenotazioni")
     public Pagina<PrenotazioneDto> elenca(
             @RequestParam @NotNull @DateTimeFormat(iso = ISO.DATE) LocalDate data,
@@ -77,7 +74,6 @@ public class PrenotazioneController {
         return servizio.elenca(data, spazioId, utenteId, stato, pagina, dimensione);
     }
 
-    /** EP-44. */
     @PostMapping("/prenotazioni/{id}/check-in")
     public PrenotazioneDto checkIn(@PathVariable Integer id) {
         return servizio.registraCheckIn(id);

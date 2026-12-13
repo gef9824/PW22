@@ -20,6 +20,7 @@ import java.util.concurrent.Future;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,8 +49,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * V-09 per le prenotazioni (C-05): prenotazioni in conflitto sulla stessa risorsa e fascia (un solo 201, il resto 409),
  * tetto giornaliero (RB-15), check-in contro job di chiusura sulla stessa prenotazione, check-in contro check-in e contro
  * annullamento. I blocchi si prendono sempre nell'ordine utente, risorsa o prenotazione: le richieste si mettono in
- * fila e ognuna vede lo stato lasciato dalla precedente. L'indice {@code uq_prenotazione_slot} e' solo l'ultima difesa:
- * il registro dei vincoli (DEBUG) prova che qui non e' mai lui a fermare una richiesta.
+ * fila e ognuna vede lo stato lasciato dalla precedente. L'indice {@code uq_prenotazione_slot} è solo l'ultima difesa:
+ * il registro dei vincoli (DEBUG) prova che qui non è mai lui a fermare una richiesta.
  */
 @DatabaseDiTest
 @AutoConfigureMockMvc
@@ -172,7 +173,8 @@ class ConcorrenzaPrenotazioniTest {
     // ------------------------------------------------------------------ stessa risorsa e stessa fascia
 
     @Test
-    void ottoRichiesteSimultaneeSullaStessaRisorsaEFasciaDannoUnSoloCreated(CapturedOutput log) throws Exception {
+    @DisplayName("Otto richieste simultanee sulla stessa risorsa e fascia danno un solo 201")
+    void ottoRichiesteSullaStessaFasciaUnSolo201(CapturedOutput log) throws Exception {
         List<Integer> utenti = new ArrayList<>(UTENTI_VALIDI.stream().map(this::utente).toList());
         utenti.add(AccessiDiProva.creaUtenteConTessera(jdbc, "A"));
         utenti.add(AccessiDiProva.creaUtenteConTessera(jdbc, "B"));
@@ -202,13 +204,14 @@ class ConcorrenzaPrenotazioniTest {
         inserisci(utente("Mancini"), "L20", fascia);
         assertThatThrownBy(() -> inserisci(utente("Costa"), "L20", fascia)).isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("uq_prenotazione_slot");
-        // una annullata non occupa: la stessa risorsa e fascia si puo' riprenotare (RB-16)
+        // una annullata non occupa: la stessa risorsa e fascia si può riprenotare (RB-16)
         jdbc.update("UPDATE prenotazione SET stato = 'ANNULLATA', annullata_il = NOW()");
         inserisci(utente("Costa"), "L20", fascia);
     }
 
     @Test
-    void ventiquattroRichiesteSuSeiSlotDiversiDannoSeiPrenotazioniEUnaPerSlot(CapturedOutput log) throws Exception {
+    @DisplayName("Ventiquattro richieste su sei slot diversi danno sei prenotazioni, una per slot")
+    void ventiquattroRichiesteSuSeiSlotSeiPrenotazioni(CapturedOutput log) throws Exception {
         List<Integer> utenti = UTENTI_VALIDI.stream().map(this::utente).toList();
         utenti = new ArrayList<>(utenti);
         utenti.add(AccessiDiProva.creaUtenteConTessera(jdbc, "A"));
@@ -235,7 +238,8 @@ class ConcorrenzaPrenotazioniTest {
     // ------------------------------------------------------------------ RB-15
 
     @Test
-    void conTrePrenotazioniDelGiornoSoloUnaDelleQuattroSimultaneeDiventaLaQuarta(CapturedOutput log) throws Exception {
+    @DisplayName("Con tre prenotazioni nel giorno solo una delle quattro richieste simultanee diventa la quarta")
+    void limiteGiornalieroConRichiesteSimultanee(CapturedOutput log) throws Exception {
         int costa = utente("Costa");
         for (int giro = 0; giro < GIRI; giro++) {
             jdbc.update("DELETE FROM prenotazione");
@@ -363,7 +367,8 @@ class ConcorrenzaPrenotazioniTest {
     }
 
     @Test
-    void annullamentoECheckInSimultaneiSullaStessaPrenotazioneNeAccettanoUno() throws Exception {
+    @DisplayName("Annullamento e check-in simultanei sulla stessa prenotazione: ne viene accettato uno")
+    void annullamentoECheckInSimultaneiNeAccettanoUno() throws Exception {
         LocalDateTime fascia = giorno.atTime(10, 0);
         int proprietario = utente("Ferrari");
         clock.fissa(giorno.atTime(8, 0));
@@ -402,7 +407,8 @@ class ConcorrenzaPrenotazioniTest {
     }
 
     @Test
-    void ilCheckInDopoLaChiusuraDelJobEUnaPrenotazioneNonPiuConfermata() throws Exception {
+    @DisplayName("Il check-in dopo la chiusura del job trova una prenotazione non più confermata")
+    void checkInDopoLaChiusuraDelJobRifiutato() throws Exception {
         LocalDateTime fascia = giorno.atTime(10, 0);
         clock.fissa(giorno.atTime(10, 20));
         ClienteHttp operatore = personale("Marino");

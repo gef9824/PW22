@@ -12,8 +12,8 @@ import org.springframework.stereotype.Repository;
 import it.biblioteca.reportistica.dto.ReportDto.TitoloPrestato;
 
 /**
- * Le query dei sette KPI (2.2, §2.2.7) in SQL nativo di sola lettura: aggregano e non restituiscono mai dati personali.
- * Ogni metodo riceve gia' pronti i confini (date e istanti calcolati dal servizio con il {@code Clock}); i periodi sono
+ * Le query dei sette KPI in SQL nativo di sola lettura: aggregano e non restituiscono mai dati personali.
+ * Ogni metodo riceve già pronti i confini (date e istanti calcolati dal servizio con il {@code Clock}); i periodi sono
  * {@code [da, a]} con gli estremi inclusi, e per gli istanti {@code [da 00:00, a + 1 giorno 00:00)}.
  */
 @Repository
@@ -45,7 +45,7 @@ public class ReportRepository {
                   FROM prestito WHERE data_inizio BETWEEN :da AND :a GROUP BY mese ORDER BY mese""", da, a);
     }
 
-    /** KPI 3: prestiti aperti e, fra questi, quelli con la scadenza precedente a {@code oggi} (RB-09). Restituisce {inRitardo, aperti}. */
+    /** KPI 3: prestiti aperti e, fra questi, quelli con la scadenza precedente a {@code oggi}. Restituisce {inRitardo, aperti}. */
     public long[] prestitiAperti(LocalDate oggi) {
         return jdbc.sql("SELECT COALESCE(SUM(data_scadenza < :oggi), 0), COUNT(*) FROM prestito WHERE data_restituzione IS NULL")
                 .param("oggi", oggi)
@@ -87,7 +87,7 @@ public class ReportRepository {
                 .query((rs, n) -> new long[] { rs.getLong(1), rs.getLong(2) }).single();
     }
 
-    /** KPI 6: i primi {@code quanti} titoli per numero di prestiti iniziati nel periodo; a parita' per titolo alfabetico. */
+    /** KPI 6: i primi {@code quanti} titoli per numero di prestiti iniziati nel periodo; a parità per titolo alfabetico. */
     public List<TitoloPrestato> titoliPiuPrestati(LocalDate da, LocalDate a, int quanti) {
         return jdbc.sql("""
                 SELECT t.id, t.titolo, COUNT(*) AS prestiti

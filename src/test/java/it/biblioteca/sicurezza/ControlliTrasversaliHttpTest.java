@@ -15,6 +15,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,9 +35,9 @@ import it.biblioteca.test.ScriptSql;
 
 /**
  * Controlli che valgono per ogni endpoint e che {@link MatriceAccessoTest} non fa (V-19, API-07, API-08, API-09), generati
- * dalla stessa tabella: CSRF mancante o errato su ogni POST e PUT; password provvisoria su ogni endpoint che non ne e'
+ * dalla stessa tabella: CSRF mancante o errato su ogni POST e PUT; password provvisoria su ogni endpoint che non ne è
  * esente, anche per un ruolo che altrimenti sarebbe rifiutato; identificativo non numerico nel percorso; corpo non
- * leggibile; nomi dei campi del 400 per il corpo vuoto. L'attore di ogni richiesta e' il primo ammesso dalla matrice (o,
+ * leggibile; nomi dei campi del 400 per il corpo vuoto. L'attore di ogni richiesta è il primo ammesso dalla matrice (o,
  * dove serve provare la precedenza, uno non ammesso).
  */
 @DatabaseDiTest
@@ -121,7 +122,8 @@ class ControlliTrasversaliHttpTest {
     // ------------------------------------------------------------------ CSRF (API-08)
 
     @Test
-    void ognipostEOgniPutSenzaIlTokenCsrfODaUnTokenErratoDa403AccessoNegato() throws Exception {
+    @DisplayName("Ogni POST e ogni PUT senza il token CSRF o con un token errato dà 403 ACCESSO_NEGATO")
+    void postEPutSenzaTokenCsrfValidoDanno403() throws Exception {
         List<String> provati = new ArrayList<>();
         for (Riga riga : righe()) {
             if (riga.metodo().equals("GET")) {
@@ -153,13 +155,14 @@ class ControlliTrasversaliHttpTest {
     // ------------------------------------------------------------------ password provvisoria (API-09)
 
     @Test
-    void conLaPasswordProvvisoriaOgniEndpointNonEsenteDa403CambioPasswordRichiestoPrimaDelRuolo() throws Exception {
+    @DisplayName("Con la password provvisoria ogni endpoint non esente dà 403 CAMBIO_PASSWORD_RICHIESTO prima del controllo del ruolo")
+    void passwordProvvisoriaDa403PrimaDelRuolo() throws Exception {
         int provati = 0;
         for (Riga riga : righe()) {
             if (List.of("EP-01", "EP-02", "EP-03", "EP-04").contains(riga.id())) {
                 continue;
             }
-            // un attore rifiutato dalla matrice, se c'e': il 403 della password precede quello del ruolo (API-07)
+            // un attore rifiutato dalla matrice, se c'è: il 403 della password precede quello del ruolo (API-07)
             Attore scelto = null;
             for (Attore a : Attore.values()) {
                 if (a != Attore.VISITATORE && riga.esiti()[a.ordinal()].equals("403")) {
@@ -231,7 +234,8 @@ class ControlliTrasversaliHttpTest {
     }
 
     @Test
-    void ilCorpoVuotoNominaITuttiICampiObbligatoriDiOgniEndpointConCorpo() throws Exception {
+    @DisplayName("Il corpo vuoto nomina tutti i campi obbligatori di ogni endpoint con corpo")
+    void corpoVuotoNominaTuttiICampiObbligatori() throws Exception {
         int provati = 0;
         for (Riga riga : righe()) {
             List<String> attesi = CAMPI_DEL_CORPO_VUOTO.get(riga.id());
@@ -239,7 +243,7 @@ class ControlliTrasversaliHttpTest {
                 continue;
             }
             Attore attore = ammesso(riga);
-            // nessun accesso ne' password provvisoria: l'ordine API-07 porta al 400 (con un id inesistente, il 400 vince sul 404)
+            // nessun accesso né password provvisoria: l'ordine API-07 porta al 400 (con un id inesistente, il 400 vince sul 404)
             MvcResult r = invia(cliente(attore), riga, riga.percorso(), "{}");
             assertRichiestaNonValida(riga.id() + " con corpo vuoto come " + attore + ": " + corpo(r), r, attesi.toArray(String[]::new));
             provati++;
