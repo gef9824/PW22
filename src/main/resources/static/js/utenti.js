@@ -84,7 +84,7 @@
     if (rinnovo && oggi) {
       // Se è valida i giorni residui si sommano (nuova scadenza = scadenza + 12 mesi), se è scaduta si riparte da oggi
       var nuova = t.situazione === 'VALIDA' ? piuUnAnno(t.dataScadenza) : piuUnAnno(oggi);
-      $('t-anteprima').textContent = 'Anteprima della nuova scadenza: ' + B.data(nuova) + ' (vale la data scritta dalla risposta).';
+      $('t-anteprima').textContent = 'Anteprima della nuova scadenza: ' + B.data(nuova) + ' (la data definitiva compare dopo il rinnovo).';
     }
     var bottone = B.el('button', { type: 'button', classe: 'btn btn-primary', testo: rinnovo ? 'Rinnova la tessera' : 'Attiva la tessera' });
     bottone.addEventListener('click', function () { chiediConferma(azione, rinnovo, bottone); });

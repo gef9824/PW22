@@ -12,6 +12,8 @@
   var scelta = { spazio: null, giorno: null, fascia: null, risorsa: null };
   var oggi = null;
   var ruoli = null; // null = visitatore
+  var scarto = 0;   // differenza fra l'orologio del server e quello del browser, solo per l'avviso del passo 5
+  var MINUTI_ANNULLAMENTO = 119; // come Fascia.MINUTI_ANNULLAMENTO: si annulla finché ora < inizio - 119 minuti
 
   function annuncia(testo) {
     document.getElementById('stato-scelta').textContent = testo;
@@ -28,6 +30,18 @@
     });
     bottone.classList.add(classe);
     bottone.setAttribute('aria-pressed', 'true');
+  }
+
+  /** Millisecondi di un istante AAAA-MM-GGThh:mm(:ss) letto senza fuso: serve solo a confrontare due istanti di Roma. */
+  function msLocali(iso) {
+    var p = iso.split(/[-T:.]/).map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4], p[5] || 0);
+  }
+
+  /** Vero se, con l'ora del server, la fascia è già oltre il limite di annullamento (per le 10:00 dalle 08:01:00). */
+  function oltreLimiteAnnullamento(inizioFascia) {
+    var adesso = new Date(Date.now() + scarto).toLocaleString('sv-SE', { timeZone: 'Europe/Rome', hour12: false }).replace(' ', 'T');
+    return msLocali(adesso) >= msLocali(inizioFascia) - MINUTI_ANNULLAMENTO * 60000;
   }
 
   function gestisciErrore(r) {
@@ -140,6 +154,7 @@
         gestisciErrore(r);
         return;
       }
+      scarto = r.scartoMs;
       var zona = document.getElementById('posti');
       B.vuota(zona);
       document.getElementById('nessun-posto').classList.toggle('d-none', r.dati.length > 0);
@@ -149,8 +164,7 @@
         b.addEventListener('click', function () {
           segnaScelto(zona, b, 'scelto');
           scelta.risorsa = p;
-          annuncia('Posto scelto: ' + etichetta);
-          mostraConferma();
+          mostraConferma('Posto scelto: ' + etichetta + '.');
         });
         zona.appendChild(b);
       });
@@ -159,9 +173,20 @@
   }
 
   // ---------------------------------------------------------------- passo 5: conferma
-  function mostraConferma() {
+  function mostraConferma(annuncio) {
     document.getElementById('riepilogo').textContent = scelta.spazio.nome + ', posto ' + scelta.risorsa.codice + ': '
       + B.dataEstesa(scelta.giorno) + ', dalle ' + B.ora(scelta.fascia) + '.';
+    // l'avviso è solo un'anteprima (alla conferma decide il server): si legge nell'annuncio e accanto al pulsante
+    var oltre = oltreLimiteAnnullamento(scelta.fascia);
+    var avviso = document.getElementById('avviso-annullamento');
+    avviso.classList.toggle('d-none', !oltre);
+    var pulsante = document.getElementById('conferma');
+    if (oltre) {
+      pulsante.setAttribute('aria-describedby', 'avviso-annullamento');
+    } else {
+      pulsante.removeAttribute('aria-describedby');
+    }
+    annuncia(oltre ? annuncio + ' ' + avviso.textContent : annuncio);
     var utente = ruoli !== null && ruoli.indexOf('UTENTE') >= 0;
     document.getElementById('azione-utente').classList.toggle('d-none', !utente);
     document.getElementById('azione-visitatore').classList.toggle('d-none', ruoli !== null);

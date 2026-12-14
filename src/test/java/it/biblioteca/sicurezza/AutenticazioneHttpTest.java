@@ -163,6 +163,15 @@ class AutenticazioneHttpTest {
         MvcResult r = browser.post("/api/v1/autenticazione/accesso", "{\"email\":\"\",\"password\":\"x\"}");
         assertErrore(r, 400, "RICHIESTA_NON_VALIDA");
         assertThat(campo(r, "$.campi[0].campo")).isEqualTo("email");
+        assertThat(campo(r, "$.campi[0].messaggio")).isEqualTo("Inserisci l'email");
+        MvcResult senzaPassword = browser.post("/api/v1/autenticazione/accesso", "{\"email\":\"" + UTENTE + "\",\"password\":\"\"}");
+        assertErrore(senzaPassword, 400, "RICHIESTA_NON_VALIDA");
+        assertThat(campo(senzaPassword, "$.campi[0].messaggio")).isEqualTo("Inserisci la password");
+        // gli altri @NotBlank senza messaggio proprio usano ValidationMessages.properties
+        MvcResult senzaNome = browser.post("/api/v1/preiscrizioni", PREISCRIZIONE.replace("\"nome\":\"Mario\"", "\"nome\":\"\""));
+        assertErrore(senzaNome, 400, "RICHIESTA_NON_VALIDA");
+        assertThat(campo(senzaNome, "$.campi[0].campo")).isEqualTo("nome");
+        assertThat(campo(senzaNome, "$.campi[0].messaggio")).isEqualTo("Campo obbligatorio");
     }
 
     // ------------------------------------------------------------------ CSRF (V-14)

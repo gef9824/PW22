@@ -59,6 +59,8 @@ h2, .h5, .h6 { font-weight: 600; }
   .table-cards td { overflow-wrap: anywhere; }
   .table-cards td.azioni { justify-content: flex-end; flex-wrap: wrap; }
   .table-cards td.azioni::before { content: none; }
+  /* la domanda di conferma (Chiudere…? Disattivare…? Ritirare…?) si legge da sinistra, sopra i pulsanti */
+  .table-cards td.azioni > .fw-semibold { flex: 0 0 100%; text-align: left; margin-right: 0 !important; }
 }
 /* risultati del catalogo */
 .titolo-card { background: #fff; border: 1px solid #CBD3DE; border-radius: .5rem; padding: .9rem 1rem; margin-bottom: .75rem; }

@@ -1,6 +1,6 @@
 # Prove manuali (da fare a mano)
 
-Documento della Fase 4 (Test), versione v1.0, 26/10/2026. Elenca le prove che solo chi usa il prototipo può fare: richiedono un telefono vero, uno screen reader, un lettore di codici o un computer su cui non c'è mai stato il progetto. Ogni riga ha passi, esito atteso e tre colonne da compilare (esito, data, note). Non compilare le caselle prima di aver fatto la prova: i campi vuoti dicono «non ancora fatta».
+Documento della Fase 4 (Test), versione v1.1, 14/12/2026. Elenca le prove che solo chi usa il prototipo può fare: richiedono un telefono vero, uno screen reader, un lettore di codici o un computer su cui non c'è mai stato il progetto. Ogni riga ha passi, esito atteso e tre colonne da compilare (esito, data, note). Non compilare le caselle prima di aver fatto la prova: i campi vuoti dicono «non ancora fatta».
 
 **Fonti usate.** 2.6 §2.6.7 (V-25, V-26), 2.5 (G-06, G-07, G-08), `README.md` §1–§6, `4.3_Scenari_funzionali.md`, `docs/02-implementazione/note-per-il-report.md` (limiti delle prove nel browser).
 
@@ -8,9 +8,9 @@ Documento della Fase 4 (Test), versione v1.0, 26/10/2026. Elenca le prove che so
 
 | N. | Prova | Perché serve | Esito | Data | Note |
 | --- | --- | --- | --- | --- | --- |
-| PM-01 | V-25 su un telefono vero: S-05, S-09, S-15 | Le prove a 375 px usano Chrome headless: non provano il dito, la tastiera a schermo, la rotazione | | | |
+| PM-01 | V-25 su un telefono vero: S-05, S-09, S-15 | Le prove a 375 px usano Chrome headless: non provano il dito, la tastiera a schermo, la rotazione | Superato | 14/12/2026 | Pixel 11 Pro con Chrome, applicazione sul PC in HTTP, telefono collegato tramite VPN. Provati la prenotazione di un posto (S-05), prestito e restituzione (S-09) e la richiesta di chiusura di un posto, poi annullata (S-15); l'aggiunta di un posto non è stata provata. La rotazione è stata provata su «Le mie prenotazioni». Nessuno scorrimento orizzontale, la tastiera non copre i campi, nessun problema di tocco segnalato. Trovati sei difetti di interfaccia (`difetti-fase-4.md`, n. 3–8), corretti e riprovati lo stesso giorno |
 | PM-02 | V-26 con uno screen reader (NVDA su Windows): pulsanti disabilitati | I controlli automatici verificano `aria-describedby` e `aria-label`, non ciò che lo screen reader legge | | | |
-| PM-03 | Lettore di codici fisico, o simulato, che manda Tab invece di Invio | S-09 è provata solo con Invio (e con Tab per spostarsi tra i campi) | | | |
+| PM-03 | Lettore di codici fisico, o simulato, che manda Tab invece di Invio | S-09 è provata solo con Invio (e con Tab per spostarsi tra i campi) | Superato | 14/12/2026 | Simulato dalla tastiera del PC con Chrome, senza lettore fisico. Con Tab la ricerca non parte, né per l'utente né per la copia, e il cursore passa al pulsante di ricerca; non compare un messaggio d'errore. **Limite:** il lettore va configurato con il suffisso Invio |
 | PM-04 | Prova del README da zero con privilegi minimi e Maven con la cache vuota | L'avvio da zero del passo 3.9 è stato fatto con l'utente e la cache del computer di sviluppo | | | |
 | PM-05 | Check-in vero con dati veri (solo se lo scenario S6 ha stampato una NOTA) | Lo scenario S6 gira solo tra i minuti 0 e 12 di un'ora tra le 9 e le 18 | | | |
 | PM-06 | (facoltativa) Un secondo browser: Firefox o Edge | Le prove nel browser sono solo con Chrome | | | |

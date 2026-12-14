@@ -257,4 +257,4 @@ La Fase 4 (test) è documentata in `docs/03-test`; il capitolo «Test» del repo
 - **Casi limite:** 30 casi (uno non applicabile: la «tessera sospesa» non esiste nel modello), sette con test nuovi.
 - **Misure:** `docs/03-test/4.5_Misure.md`; concorrenza con 2, 8 e 32 processi, 30 giri, sempre un solo successo.
 - **Difetti della Fase 4:** nessuno del codice di produzione; due difetti di test legati al giorno della settimana (lunedì: n. 1; martedì: n. 2), in `docs/03-test/difetti-fase-4.md`.
-- **Ancora da fare a mano:** prove su telefono vero e con screen reader (V-25, V-26 chiuse in parte), lettore di codici con Tab, avvio del README da zero con cache vuota: `docs/03-test/prove-manuali.md`, caselle dell'esito vuote.
+- **Ancora da fare a mano:** prove su telefono vero e con screen reader (V-25, V-26 chiuse in parte), lettore di codici con Tab, avvio del README da zero con cache vuota: `docs/03-test/prove-manuali.md`, caselle dell'esito vuote. Aggiornamento del 14/12/2026: fatte le prove sul telefono (PM-01, sei difetti di interfaccia corretti) e del lettore di codici con Tab (PM-03); restano screen reader e README da zero.

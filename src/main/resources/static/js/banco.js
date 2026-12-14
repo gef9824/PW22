@@ -62,6 +62,22 @@
     B.pulisciErrori($(id).form);
   }
 
+  /**
+   * Dopo una registrazione: rimette il cursore dove serve e porta in vista l'avviso con l'esito. Sul telefono l'avviso in
+   * cima resta fuori schermo; il focus senza scorrimento evita che la pagina torni giù al campo. Se l'avviso è già
+   * visibile (di solito su desktop) la pagina non si muove.
+   */
+  function mostraEsito(idFocus) {
+    if (idFocus) {
+      $(idFocus).focus({ preventScroll: true });
+    }
+    var banner = $('banner');
+    var r = banner.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      banner.scrollIntoView({ block: 'start' });
+    }
+  }
+
   /** Esegue una richiesta una alla volta; gli errori comuni (401, 403 con cambio password) li gestisce la pagina. */
   function esegui(richiesta, alRitorno) {
     if (inCorso) {
@@ -77,6 +93,7 @@
     }).catch(function () {
       occupato(false);
       B.avviso('err', 'Il server non risponde. Riprova tra poco.');
+      mostraEsito(null);
     });
   }
 
@@ -210,7 +227,7 @@
         blocco.appendChild(B.el('div', { classe: 'mt-1', testo: 'Attenzione: il prestito sarà rifiutato.' }));
       }
       if (oggi) {
-        $('anteprima-scadenza').textContent = 'Scadenza prevista: ' + B.dataEstesa(B.piuGiorni(oggi, GIORNI_DI_PRESTITO)) + ' (anteprima: vale la data scritta dalla risposta).';
+        $('anteprima-scadenza').textContent = 'Scadenza prevista: ' + B.dataEstesa(B.piuGiorni(oggi, GIORNI_DI_PRESTITO)) + ' (anteprima: la data definitiva compare dopo la registrazione).';
       }
       aggiornaPulsanti();
       B.annuncia('Copia trovata: ' + c.titolo.titolo + '. Premi Invio per registrare il prestito.');
@@ -230,7 +247,7 @@
         // i dati inseriti restano; il messaggio è quello del server (tessera, limite, blocco, copia ritirata o già in prestito)
         B.avviso('err', B.messaggioErrore(r));
         B.annuncia('Prestito non registrato. ' + B.messaggioErrore(r));
-        $('registra-prestito').focus();
+        mostraEsito('registra-prestito');
         return;
       }
       var p = r.dati;
@@ -244,7 +261,7 @@
       $('scheda-copia').classList.add('d-none');
       $('anteprima-scadenza').textContent = '';
       aggiornaPulsanti();
-      $('q-utente').focus();
+      mostraEsito('q-utente');
     });
   });
 
@@ -317,9 +334,9 @@
           $('ritira').checked = false;
           aggiornaPulsanti();
           $('form-restituzione').reset();
-          $('codice-restituzione').focus();
+          mostraEsito('codice-restituzione');
         } else {
-          $('registra-restituzione').focus();
+          mostraEsito('registra-restituzione');
         }
         return;
       }
@@ -331,7 +348,7 @@
       $('scheda-prestito').classList.add('d-none');
       $('ritira').checked = false;
       aggiornaPulsanti();
-      $('codice-restituzione').focus();
+      mostraEsito('codice-restituzione');
     });
   });
 

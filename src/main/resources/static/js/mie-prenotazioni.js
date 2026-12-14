@@ -40,7 +40,7 @@
       var motivo = B.el('span', { classe: 'form-text m-0', attr: { id: 'motivo-' + p.id },
         testo: p.annullabile
           ? 'Annullabile fino alle ' + ultimoIstanteAnnullabile(p.limiteAnnullamento) + ' del ' + B.data(p.limiteAnnullamento)
-          : 'Non più annullabile: il limite era le ' + ultimoIstanteAnnullabile(p.limiteAnnullamento) + ' del ' + B.data(p.limiteAnnullamento) });
+          : 'Non più annullabile: il termine era alle ' + ultimoIstanteAnnullabile(p.limiteAnnullamento) + ' del ' + B.data(p.limiteAnnullamento) });
       riga.appendChild(annulla);
       riga.appendChild(motivo);
       annulla.addEventListener('click', function () { chiediConferma(riga, p); });

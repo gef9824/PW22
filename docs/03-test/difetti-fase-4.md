@@ -1,6 +1,6 @@
 # Registro dei difetti trovati nella Fase 4
 
-Versione v1.2 – 27/10/2026 (chiusura della Fase 4). Raccoglie i difetti trovati dai test scritti o eseguiti nella Fase 4 (causa, effetto, correzione). I difetti della Fase 3 sono in `docs/02-implementazione/note-per-il-report.md`.
+Versione v1.3 – 14/12/2026 (aggiunte le prove manuali; chiusura della Fase 4 il 27/10/2026). Raccoglie i difetti trovati dai test scritti o eseguiti nella Fase 4 (causa, effetto, correzione). I difetti della Fase 3 sono in `docs/02-implementazione/note-per-il-report.md`.
 
 Fonti: esecuzioni di `.\mvnw.cmd test` del passo 4.0 (26/10/2026, lunedì) e della verifica di partenza del passo 4.6 (27/10/2026, martedì).
 
@@ -19,6 +19,21 @@ Gli scenari nel browser (4.3, 72 verifiche, 0 fallite), i casi limite (4.4, sett
 
 Durante il passo 4.5 il primo tentativo di misura della concorrenza è fallito per **errori degli strumenti di prova**, non dell'applicazione (4.5 §4.5.6, punto 3): (1) il corpo JSON era alterato dalla riga di comando di Windows e il server rispondeva correttamente 400; (2) alcuni posti scelti per la prova erano già occupati nei dati sintetici e il server rispondeva correttamente 409, quindi in alcuni giri i successi erano 0. Lo script ora passa il corpo in Base64 e sceglie i posti liberi con l'API di disponibilità. Non sono difetti e non sono numerati.
 
+## Prove manuali del 14/12/2026: sei difetti di interfaccia
+
+Trovati provando l'applicazione da un telefono vero (`prove-manuali.md`, PM-01). I test automatici non li potevano vedere: non guardano cosa resta fuori dallo schermo né quanto è chiaro un testo.
+
+| n. | Sintomo | Causa | Correzione |
+| --- | --- | --- | --- |
+| 3 | Al banco prestiti, dopo un prestito o una restituzione, da telefono si vedevano solo i campi svuotarsi | L'avviso con l'esito è in cima alla pagina e restava fuori schermo | La pagina porta in vista l'avviso senza spostare il cursore (`banco.js`) |
+| 4 | Si poteva confermare una prenotazione senza sapere che non si sarebbe potuta annullare | Il passo di conferma non diceva nulla sul limite | Avviso nel riquadro di conferma quando il limite è già passato (`spazi.js`, `spazi.html`) |
+| 5 | Con la password vuota compariva «non deve essere spazio» | Messaggio predefinito di `@NotBlank` | Messaggi propri per l'accesso e `ValidationMessages.properties` per gli altri campi |
+| 6 | «Il limite era le 09:00» | Frase sbagliata | «Il termine era alle 09:00» (`mie-prenotazioni.js`) |
+| 7 | «Vale la data scritta dalla risposta» | Espressione da programmatore | Testo comprensibile per l'operatore (`banco.js`, `utenti.js`) |
+| 8 | La domanda di conferma era allineata a destra sul telefono | La cella delle azioni allinea a destra tutto il contenuto | Domanda a tutta larghezza, allineata a sinistra (`app.css`) |
+
+Dopo le correzioni la suite ha dato 690 test, 0 falliti, 0 errori, 0 saltati e le pagine sono state riprovate sul telefono.
+
 ## Chiusura del registro
 
-Registro chiuso con la Fase 4: 2 difetti, entrambi di test, nessuno del codice di produzione.
+Alla chiusura della Fase 4 il registro aveva 2 difetti, entrambi di test e nessuno del codice di produzione. Le prove manuali del 14/12/2026 ne hanno aggiunti 6 di interfaccia, tutti corretti.
